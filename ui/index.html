@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CheckList</title>
+<style>
+/* VOICE: calm planner, quick to scan. IDEA: index cards per class, ticked off as you go.
+   PICTURE: the list itself. COLOUR/TYPE: white or near-black, indigo accent, red only for overdue; Segoe UI.
+   LAYOUT: one column; header, tabs, cards, done drawer. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f8,#111117);--card:light-dark(#fff,#1b1b24);--ink:light-dark(#16161e,#ececf3);--mute:light-dark(#6a6a7a,#9a9aab);--line:light-dark(#e4e4ec,#2a2a36);--acc:light-dark(#4b47d6,#908dff);--accbg:light-dark(#ecebfd,#24233f);--red:light-dark(#cf3434,#ff7a7a);--redbg:light-dark(#fdeeee,#2a1618);--hl:light-dark(#fff1b8,#4a3f12)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow-x:clip;user-select:none}
+input,textarea,[contenteditable],.sel,q,pre{user-select:text}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:18px 16px 80px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.brand{flex:1;display:flex;flex-direction:column}
+h1{font:600 24px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;margin:0}
+.sub{color:var(--mute);font-size:13px}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:10px;height:38px;min-width:38px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ib:hover{border-color:var(--acc)}
+.ib.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.ib svg{width:16px;height:16px}
+.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.search{position:relative;width:100%;margin-bottom:10px}
+.search input{width:100%;height:40px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px 0 36px;font-size:15px}
+.search svg{position:absolute;left:12px;top:12px;width:16px;height:16px;color:var(--mute)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;flex:1 1 90px}
+.stat b{display:block;font-size:20px;line-height:1.1}
+.stat span{font-size:12px;color:var(--mute)}
+.stat.red b{color:var(--red)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:34px}
+.tab[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tab .n{opacity:.75;margin-left:5px;font-variant-numeric:tabular-nums}
+.sp{flex:1}
+.banner{display:flex;gap:10px;align-items:center;background:var(--accbg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.banner.warn{background:var(--hl)}
+.banner span{flex:1}
+</style>
+<div class="wrap">
+<header>
+  <div class="brand"><h1>CheckList</h1><span class="sub" id="stamp">Loading…</span></div>
+  <button class="ib primary" id="addB" title="Add your own (N)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Add</button>
+  <button class="ib" id="refresh" title="Refresh from Canvas (R)" aria-label="Refresh"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"/></svg></button>
+  <button class="ib" id="gear" title="Settings" aria-label="Settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 4h7M13 4h1M2 12h1M7 12h7"/><circle cx="11" cy="4" r="1.8"/><circle cx="5" cy="12" r="1.8"/></svg></button>
+</header>
+<div id="upd"></div>
+<section id="add" class="panel" hidden>
+  <h2 id="addH">Add an assignment</h2>
+  <form id="addF">
+    <label for="aT">What is it?</label><input class="in" id="aT" required placeholder="e.g. Calc unit 5 practice set" maxlength="160">
+    <label for="aC">Class</label><select class="in" id="aC"></select>
+    <input class="in" id="aCn" placeholder="New class name" hidden style="margin-top:8px" maxlength="40">
+    <div class="two">
+      <div><label for="aD">Due date</label><input class="in" id="aD" type="date" required></div>
+      <div><label for="aTm">Time (optional)</label><input class="in" id="aTm" type="time"></div>
+    </div>
+    <label for="aK">Type</label><select class="in" id="aK"><option value="hw">Assignment</option><option value="test">Test</option></select>
+    <div class="btns"><button class="go" type="submit" id="aSave">Add</button><button class="ib" type="button" id="aX">Cancel</button><span class="sp"></span><button class="ib" type="button" id="aDel" hidden style="color:var(--red)">Delete</button></div>
+  </form>
+</section>
+<section id="sched" class="panel" hidden>
+  <h2>Teacher schedules</h2>
+  <p>For schedules your teacher keeps in a Google Doc. Open the doc, press <b>Ctrl+A</b> then <b>Ctrl+C</b>, click the box below, and press <b>Ctrl+V</b>. Do it again whenever the doc changes.</p>
+  <label for="sC">Which class is it for?</label><select class="in" id="sC"></select>
+  <div class="paste" id="sP" contenteditable="true" role="textbox" aria-label="Paste the schedule here">Click here, then press Ctrl+V</div>
+  <div class="msg" id="sM"></div>
+  <div class="btns"><button class="go" id="sS" disabled>Save schedule</button><button class="ib" id="sX">Close</button></div>
+  <div id="sL" style="margin-top:14px"></div>
+</section>
+<section id="setup" class="panel" hidden></section>
+<div id="main" hidden>
+  <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input id="q" type="search" placeholder="Search assignments, classes, announcements  ( / )" aria-label="Search"></div>
+  <div class="stats" id="stats"></div>
+  <div class="tabs" id="tabs">
+    <button class="tab" data-f="hw">Assignments<span class="n" id="nhw"></span></button>
+    <button class="tab" data-f="test">Tests<span class="n" id="ntest"></span></button>
+    <button class="tab" data-f="all">All</button>
+    <button class="tab" data-f="ann">Announcements<span class="n" id="nann"></span></button>
+    <span class="sp"></span>
+    <button class="tab" id="exitT" title="Hide exit cards and exit tickets">Hide exit cards</button>
+    <button class="tab" id="groupT">By date</button>
+  </div>
+</div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.card.over{border-color:color-mix(in srgb,var(--red) 55%,var(--line));background:var(--redbg)}
+.ch{display:flex;align-items:center;gap:8px;padding:10px 14px 4px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.cn{font-weight:650;font-size:15px;background:none;border:0;padding:2px 0;text-align:left}
+button.cn:hover{text-decoration:underline dotted}
+.over .cn{color:var(--red)}
+.cc{margin-left:auto;color:var(--mute);font-size:12px}
+.ren{border:1px solid var(--acc);border-radius:6px;padding:2px 6px;font-weight:650;width:220px;background:var(--bg)}
+.row{display:flex;align-items:flex-start;gap:12px;padding:10px 10px 10px 14px;border-top:1px solid var(--line);transition:opacity .25s,transform .25s}
+.ch+.row{border-top:0}
+.row.gone{opacity:0;transform:translateX(14px)}
+.ck{flex:none;width:22px;height:22px;margin-top:1px;border-radius:7px;border:2px solid var(--mute);background:none;display:grid;place-items:center;padding:0}
+.ck:hover{border-color:var(--acc);background:var(--accbg)}
+.ck.on{background:var(--acc);border-color:var(--acc)}
+.ck.on::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 2.2px 2.2px;transform:rotate(-45deg) translate(1px,-1px)}
+.ti{flex:1}
+.ti .t{font-weight:500}
+.ti a.t{color:inherit;text-decoration:none}
+.ti a.t:hover{text-decoration:underline}
+.meta{color:var(--mute);font-size:13px;display:flex;gap:4px 10px;flex-wrap:wrap;margin-top:1px}
+.meta .late{color:var(--red);font-weight:600}
+.meta .soon{color:var(--acc);font-weight:600}
+.pill{font-size:11px;font-weight:650;border-radius:99px;padding:1px 8px;background:var(--accbg);color:var(--acc)}
+.pill.me{background:light-dark(#eef7ee,#1b2a1d);color:light-dark(#2e7d32,#7fd18a)}
+.more{flex:none;border:0;background:none;color:var(--mute);width:32px;height:30px;border-radius:8px;font-size:18px;line-height:1;padding:0}
+.more:hover{background:var(--line);color:var(--ink)}
+.empty{text-align:center;color:var(--mute);padding:48px 10px}
+.empty b{display:block;font-size:18px;color:var(--ink);margin-bottom:4px}
+.done{margin-top:18px}
+.done summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 2px;list-style:none}
+.done summary::-webkit-details-marker{display:none}
+.done .row .t{text-decoration:line-through;color:var(--mute)}
+.menu{position:fixed;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0 / .18);padding:5px;min-width:200px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:8px;font-size:14px}
+.menu button:hover{background:var(--accbg)}
+.menu button.danger{color:var(--red)}
+.loading{display:flex;flex-direction:column;gap:10px}
+.sk{height:64px;border-radius:14px;background:linear-gradient(90deg,var(--card),var(--line),var(--card));background-size:200% 100%;animation:sh 1.2s infinite linear}
+@keyframes sh{to{background-position:-200% 0}}
+</style>
+<main id="list"></main>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.panel h2{font:600 18px/1.2 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;margin:0 0 6px}
+.panel h3{font-size:14px;margin:20px 0 2px;padding-top:14px;border-top:1px solid var(--line)}
+.panel p{margin:0 0 10px;color:var(--mute)}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+.in{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.go{margin-top:16px;height:42px;padding:0 20px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:600}
+.go[disabled]{opacity:.5;cursor:default}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btns .ib{margin-top:16px}
+.msg{margin-top:10px;font-size:14px}
+.msg.err{color:var(--red)}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.paste{min-height:90px;border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--mute);margin-top:12px;outline:none}
+.paste:focus{border-color:var(--acc)}
+.sl{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.sl span{flex:1}
+.mini{flex:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;min-height:32px;font-size:13px}
+.mini:hover{border-color:var(--acc)}
+.ann h4{font-size:15px;margin:0 0 2px;padding:0 14px}
+.ann .when{color:var(--mute);font-size:13px;padding:0 14px 8px}
+.hlr{display:flex;gap:10px;align-items:flex-start;padding:8px 14px;border-top:1px solid var(--line)}
+.hlr q{flex:1;quotes:none;background:var(--hl);border-radius:4px;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.af{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 14px 12px;border-top:1px solid var(--line)}
+.af details{flex:1 1 100%;font-size:14px;color:var(--mute)}
+.af summary{cursor:pointer}
+.af pre{white-space:pre-wrap;font:inherit;color:var(--ink);margin:8px 0 0}
+.lnk{color:var(--acc);font-size:13px;background:none;border:0;padding:0;text-decoration:underline}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.sw:first-of-type{border-top:0}
+.sw span{font-size:14px}
+.sw small{display:block;color:var(--mute);font-size:12px}
+.tg{appearance:none;width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .15s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.tg:checked{background:var(--acc)}.tg:checked::after{left:21px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;font-size:14px;z-index:60;max-width:calc(100% - 32px)}
+.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{background:none;border:0;color:var(--acc);font-weight:700;filter:brightness(1.4)}
+</style>
+
+<div id="toast" class="toast" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
+<div id="menu" class="menu" hidden></div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PALETTE = ['#4b47d6','#e0115f','#0e9f6e','#e67e22','#2f80ed','#9b51e0','#c0392b','#16a085','#b8860b'];
+let S = {base:'https://mcpsmd.instructure.com', done:{}, renames:{}, kind:{}, hidden:{}, missingDays:14, aheadDays:14, hideExit:false, byDate:false, filter:'hw', sound:true, cache:null, manual:[], schedules:{}, courses:[], annDone:{}};
+let toastT = null, lastUndo = null, editingId = null, pendingSched = null, query = '', busy = false, version = {version:'', updates:false};
+
+/* ---------- bridge to the app ---------- */
+let seq = 0; const pending = {};
+window.__clDone = (id, ok, res) => { const p = pending[id]; if (!p) return; delete pending[id]; ok ? p.resolve(res) : p.reject(new Error(res)); };
+const api = (method, ...args) => new Promise((resolve, reject) => {
+  if (!window.cl_call) return reject(new Error('not running inside CheckList'));
+  const id = ++seq; pending[id] = {resolve, reject};
+  window.cl_call(id, method, JSON.stringify(args));
+});
+let saveQ = Promise.resolve();
+const saveState = () => (saveQ = saveQ.then(() => api('saveState', JSON.stringify(S))).catch(e => console.error(e)));
+async function loadState() { try { const j = JSON.parse(await api('loadState')); Object.assign(S, j); } catch (e) { console.error(e); } S.hidden = S.hidden || {}; S.manual = S.manual || []; S.schedules = S.schedules || {}; S.annDone = S.annDone || {}; S.courses = S.courses || []; }
+
+/* ---------- names ---------- */
+const cleanTitle = t => {
+  let s = String(t || '');
+  for (let i = 0; i < 3; i++) s = s.replace(/\([^()]*\)/g, ' ').replace(/\[[^\[\]]*\]/g, ' ');
+  s = s.replace(/\s+/g, ' ').replace(/^[\s\-–—:|]+|[\s\-–—:|]+$/g, '').trim();
+  return s || String(t || 'Untitled');
+};
+const SHORT = [[/AP.*LANG/i,'AP Lang'],[/AP.*LIT/i,'AP Lit'],[/AP.*CALC.*BC/i,'AP Calc BC'],[/AP.*CALC/i,'AP Calc'],[/AP.*STAT/i,'AP Stat'],[/AP.*PHYS/i,'AP Physics'],[/AP.*CHEM/i,'AP Chem'],[/AP.*BIO/i,'AP Bio'],[/AP.*(US|U\.S\.|UNITED STATES).*HIST/i,'APUSH'],[/AP.*WORLD/i,'AP World'],[/AP.*GOV/i,'AP Gov'],[/AP.*PSYCH/i,'AP Psych'],[/AP.*COMP.*SCI.*P/i,'AP CSP'],[/AP.*COMP.*SCI/i,'AP CSA'],[/AP.*SPAN/i,'AP Spanish'],[/AP.*FREN/i,'AP French'],[/AP.*ECON|AP.*MACRO|AP.*MICRO/i,'AP Econ']];
+const shortCourse = (id, name) => {
+  if (S.renames[id]) return S.renames[id];
+  const n = String(name || 'Other');
+  for (const [re, v] of SHORT) if (re.test(n)) return v;
+  let s = n.split(/\s[-–|]\s|\(/)[0].replace(/\b(\d{4}|S[12]|Q[1-4]|Sem(ester)? ?\d|Period ?\d+|P\d)\b/gi, '').replace(/\s+/g, ' ').trim();
+  if (s === s.toUpperCase()) s = s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).replace(/\bAp\b/g, 'AP');
+  return s.length > 28 ? s.slice(0, 26) + '…' : (s || n);
+};
+const TEST_RE = /\b(test|exam|quiz|quizzes|assessment|midterm|final|summative|frq|mcq|lab practical)\b/i;
+const NOT_TEST_RE = /\b(exit|warm[-\s]?up|practice|review|study guide|retake form|corrections?|check[-\s]?in)\b/i;
+const EXIT_RE = /\bexit\s*(card|ticket|slip)?\b/i;
+const kindOf = it => S.kind[it.id] || it.k0 || (TEST_RE.test(it.raw) && !NOT_TEST_RE.test(it.raw) ? 'test' : 'hw');
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const dayDiff = d => Math.round((dayStart(d) - dayStart(new Date())) / 864e5);
+const dueLabel = d => {
+  const diff = dayDiff(d);
+  const day = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff === -1 ? 'Yesterday'
+    : d.toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'});
+  const tm = d.getHours() === 23 && d.getMinutes() === 59 ? '' : ' · ' + d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'});
+  return day + tm;
+};
+const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' hr ago'; };
+const inferDate = (m, d, now) => {
+  let best = null;
+  for (const y of [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1]) {
+    const c = new Date(y, m - 1, d);
+    if (!best || Math.abs(c - now) < Math.abs(best - now)) best = c;
+  }
+  return best;
+};
+const atTime = (d, h, mi) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, mi);
+
+/* ---------- Canvas ---------- */
+async function canvas(url) {
+  const r = await api('canvas', S.base, url);
+  if (r.status === 0) throw new Error('Couldn\'t reach Canvas. Check your internet connection.');
+  if (r.status === 401) throw new Error('Canvas didn\'t accept your token. It may have expired: paste a new one in Settings.');
+  if (r.status >= 400) throw new Error('Canvas error ' + r.status + '. Check the Canvas address in Settings.');
+  const next = ((r.link || '').match(/<([^>]+)>;\s*rel="next"/) || [])[1];
+  return {json: JSON.parse(r.body), next};
+}
+async function fetchItems() {
+  const t = new Date();
+  let url = `${S.base}/api/v1/planner/items?start_date=${ymd(addDays(t, -S.missingDays))}&end_date=${ymd(addDays(t, S.aheadDays + 1))}&per_page=100`;
+  const all = [];
+  for (let i = 0; url && i < 10; i++) { const r = await canvas(url); all.push(...r.json); url = r.next; }
+  const keep = new Set(['assignment','quiz','discussion_topic','sub_assignment','calendar_event','assessment_request']);
+  return all.filter(p => keep.has(p.plannable_type)).map(p => {
+    const raw = p.plannable?.title || p.plannable?.name || 'Untitled', sub = p.submissions || {};
+    return {
+      id: p.plannable_type + ':' + p.plannable_id, type: p.plannable_type, raw, title: cleanTitle(raw),
+      course: String(p.course_id || 'other'), courseName: p.context_name || 'Other',
+      due: p.plannable_date || p.plannable?.due_at,
+      url: p.html_url ? (p.html_url.startsWith('http') ? p.html_url : S.base + p.html_url) : '',
+      submitted: !!(sub.submitted || sub.excused || sub.graded || p.planner_override?.marked_complete),
+      submittable: !!p.submissions
+    };
+  }).filter(it => it.due && (it.type !== 'calendar_event' || TEST_RE.test(it.raw)));
+}
+const htmlText = h => { const d = new DOMParser().parseFromString(String(h || ''), 'text/html'); d.querySelectorAll('br').forEach(b => b.replaceWith('\n')); d.querySelectorAll('p,div,li,h1,h2,h3,h4,tr').forEach(p => p.append('\n')); return (d.body.textContent || '').replace(/ /g, ' ').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim(); };
+const ACTION_RE = /\b(due|bring|test|quiz|exam|finish|complete|turn(ed)? in|submit|study|read|sign(ed)?|return|deadline|tomorrow|tonight|make sure|don'?t forget|remember to|needs? to|must|by (mon|tues|wednes|thurs|fri|satur|sun)day)\b|\b\d{1,2}\/\d{1,2}\b/i;
+const WD = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+function guessDate(t) {
+  const now = new Date(), m = t.match(/\b(\d{1,2})\/(\d{1,2})\b/);
+  if (m) return inferDate(+m[1], +m[2], now);
+  if (/\b(today|tonight)\b/i.test(t)) return now;
+  const w = t.toLowerCase().match(/\b(sun|mon|tues|wednes|thurs|fri|satur)day\b/);
+  if (w) { const target = WD.findIndex(x => x.startsWith(w[1])); return addDays(now, (target - now.getDay() + 7) % 7 || 7); }
+  return addDays(now, 1);
+}
+async function fetchAnns() {
+  const r = await canvas(`${S.base}/api/v1/courses?enrollment_state=active&per_page=100`);
+  S.courses = r.json.filter(c => c && c.id && c.name).map(c => ({id: String(c.id), name: c.name}));
+  if (!S.courses.length) return [];
+  const t = new Date(), qs = S.courses.map(c => 'context_codes%5B%5D=course_' + c.id).join('&');
+  const a = await canvas(`${S.base}/api/v1/announcements?${qs}&start_date=${ymd(addDays(t, -7))}&end_date=${ymd(addDays(t, 1))}&per_page=50`);
+  return a.json.map(x => {
+    const course = String(x.context_code || '').replace('course_', ''), text = htmlText(x.message);
+    const flags = text.split(/(?<=[.!?])\s+|\n+/).map(z => z.trim()).filter(z => z.length > 8 && z.length < 320 && ACTION_RE.test(z));
+    return {id: 'ann:' + x.id, course, courseName: (S.courses.find(c => c.id === course) || {}).name || 'Class', title: x.title || 'Announcement', posted: x.posted_at, url: x.html_url || '', text, flags};
+  }).sort((p, q) => new Date(q.posted) - new Date(p.posted));
+}
+
+/* ---------- teacher schedules (Google Doc tables) ---------- */
+function parseSchedule(rows, now) {
+  const days = [], out = [];
+  for (const r of rows) {
+    const m = String(r[0] || '').match(/week of\s*(\d{1,2})\s*\/\s*(\d{1,2})/i);
+    if (!m) continue;
+    const mon = inferDate(+m[1], +m[2], now);
+    for (let i = 0; i < 5; i++) {
+      const lines = (r[i + 1] || []).map(t => String(t).replace(/\s+/g, ' ').trim()).filter(Boolean);
+      const date = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      days.push({date, lines, off: !lines.length || lines.every(l => /no school/i.test(l))});
+    }
+  }
+  const school = days.filter(d => !d.off);
+  school.forEach((d, i) => {
+    const L = d.lines, txt = L.join('\n'), next = school[i + 1]?.date;
+    for (const l of L) {
+      const t = l.match(/^\(\s*N?R\s*\)\s*(.+)$/i);
+      if (t && /\b(quiz|test|exam)\b/i.test(t[1])) out.push({k: 'test', title: t[1].replace(/\s*DEADLINE:.*$/i, '').trim(), date: atTime(d.date, 23, 59)});
+    }
+    const due = txt.match(/DUE:\s*(?:end of class\s*)?(\d{1,2})\s*\/\s*(\d{1,2})/i);
+    if (due) {
+      const dl = txt.match(/DEADLINE:\s*([\d:]+\s*[AP]M\s*)?(\d{1,2}\/\d{1,2})/i);
+      const title = L.find(l => !/^(DUE|DEADLINE|HW)\s*:/i.test(l) && !/^\(\s*N?R\s*\)/i.test(l) && !/early release/i.test(l));
+      out.push({k: 'hw', title: title || 'Assignment', date: atTime(inferDate(+due[1], +due[2], now), 23, 59), note: dl ? 'Deadline ' + (dl[1] ? dl[1].trim() + ' ' : '') + dl[2] : ''});
+    }
+    for (const l of L) {
+      const h = l.match(/^HW\s*:\s*(.+)$/i);
+      if (h && next && !/^(none|study\b|n\/a)/i.test(h[1].trim())) out.push({k: 'hw', title: h[1].trim(), date: atTime(next, 7, 45)});
+    }
+  });
+  const seen = new Set();
+  return out.filter(o => { const key = o.k + o.title + +o.date; if (seen.has(key)) return false; seen.add(key); return true; });
+}
+const normKey = t => { const s = String(t).toLowerCase(), r = s.match(/(\d+\.\d+)(\s*-\s*\d+\.\d+)?/), w = s.match(/\b(quiz|test|review|homework|hw)\b/); return r && w ? (w[1] === 'hw' ? 'homework' : w[1]) + ':' + r[0].replace(/\s/g, '') : null; };
+function schedItems() {
+  const cv = S.cache?.items || [], out = [];
+  for (const [course, sc] of Object.entries(S.schedules || {})) {
+    for (const o of sc.items || []) {
+      const due = new Date(o.date), key = normKey(o.title);
+      if (key && cv.some(c => String(c.course) === course && normKey(c.raw) === key && Math.abs(new Date(c.due) - due) < 8 * 864e5)) continue;
+      const id = 'doc:' + course + ':' + ymd(due) + ':' + o.title.toLowerCase().replace(/[^a-z0-9.]+/g, '');
+      out.push({id, type: 'doc', raw: o.title, title: cleanTitle(o.title).replace(/^AP\s+[A-Za-z]+\.?\s+(?=lesson|unit|chapter|ch\b)/i, ''), course, courseName: sc.name, due: o.date, url: '', submitted: false, submittable: true, k0: o.k, note: o.note || ''});
+    }
+  }
+  return out;
+}
+function tableRows(html) {
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  return [...d.querySelectorAll('tr')].map(tr => [...tr.children].filter(c => /^(TD|TH)$/.test(c.tagName)).map((c, i) => {
+    if (i === 0) return c.textContent;
+    const ps = c.querySelectorAll('p,li');
+    return ps.length ? [...ps].map(p => p.textContent) : c.textContent.split('\n');
+  }));
+}
+
+/* ---------- what to show ---------- */
+const allItems = () => [...(S.cache?.items || []), ...(S.manual || []), ...schedItems()];
+const courseIds = () => [...new Set([...(S.courses || []).map(c => c.id), ...allItems().map(i => String(i.course))])].sort();
+const colorFor = id => PALETTE[Math.max(0, courseIds().indexOf(String(id))) % PALETTE.length];
+const matches = (...xs) => !query || xs.some(x => String(x || '').toLowerCase().includes(query));
+function visible() {
+  const now = new Date(), floor = addDays(dayStart(now), -S.missingDays), ceil = addDays(dayStart(now), S.aheadDays + 1);
+  return allItems().filter(it => {
+    if (it.submitted || S.done[it.id] || S.hidden[it.id]) return false;
+    const d = new Date(it.due);
+    if (isNaN(d) || d < floor || d >= ceil) return false;
+    if (d < now && !it.submittable && it.type !== 'quiz') return false;
+    if (S.hideExit && EXIT_RE.test(it.raw)) return false;
+    if (it.type === 'doc' && d < now && kindOf(it) === 'test') return false;
+    return true;
+  }).map(it => ({...it, d: new Date(it.due), k: kindOf(it), over: new Date(it.due) < now}))
+    .sort((a, b) => a.d - b.d);
+}
+
+/* ---------- render ---------- */
+function rowHTML(it, showClass) {
+  const cls = showClass ? `<span style="color:${colorFor(it.course)};font-weight:600">${esc(shortCourse(it.course, it.courseName))}</span>` : '';
+  const title = it.url.startsWith('https://') ? `<a class="t" href="${esc(it.url)}">${esc(it.title)}</a>` : `<span class="t">${esc(it.title)}</span>`;
+  const dd = dayDiff(it.d), when = it.over ? `<span class="late">Overdue · ${esc(dueLabel(it.d))}</span>` : `<span class="${dd <= 1 ? 'soon' : ''}">${esc(dueLabel(it.d))}</span>`;
+  const tags = (it.k === 'test' && S.filter !== 'test' ? '<span class="pill">Test</span>' : '') + (it.type === 'manual' ? '<span class="pill me">Yours</span>' : '') + (it.type === 'doc' ? '<span class="pill me">From doc</span>' : '');
+  return `<div class="row" data-id="${esc(it.id)}">
+    <button class="ck" aria-label="Mark ${esc(it.title)} done"></button>
+    <div class="ti">${title}<div class="meta">${cls}${when}${it.note ? '<span>' + esc(it.note) + '</span>' : ''}${tags}</div></div>
+    <button class="more" data-more="${esc(it.id)}" aria-label="More options">⋯</button>
+  </div>`;
+}
+function card(title, items, opts = {}) {
+  const head = opts.course != null
+    ? `<span class="dot" style="background:${colorFor(opts.course)}"></span><button class="cn" data-ren="${esc(opts.course)}" title="Click to rename">${esc(title)}</button>`
+    : `<span class="cn">${esc(title)}</span>`;
+  return `<div class="card ${opts.over ? 'over' : ''}"><div class="ch">${head}<span class="cc">${items.length}</span></div>${items.map(i => rowHTML(i, opts.showClass)).join('')}</div>`;
+}
+function annHTML(anns) {
+  if (!anns.length) return `<div class="empty"><b>${query ? 'No matches' : 'No new announcements'}</b>${query ? 'Try a different search.' : 'Nothing from the last 7 days.'}</div>`;
+  return anns.map(a => {
+    const when = new Date(a.posted).toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'});
+    const fl = a.flags.map((f, i) => `<div class="hlr"><q>${esc(f)}</q><button class="mini" data-annadd="${esc(a.id)}|${i}">+ Add</button></div>`).join('');
+    return `<div class="card ann"><div class="ch"><span class="dot" style="background:${colorFor(a.course)}"></span><span class="cn">${esc(shortCourse(a.course, a.courseName))}</span></div>
+      <h4>${esc(a.title)}</h4><div class="when">${esc(when)}${a.flags.length ? '' : ' · nothing that looks like a task'}</div>${fl}
+      <div class="af"><details><summary>Read the whole thing</summary><pre>${esc(a.text)}</pre></details>
+      ${a.url.startsWith('https://') ? `<button class="lnk" data-open="${esc(a.url)}">Open in Canvas</button>` : ''}<span class="sp"></span><button class="mini" data-anndone="${esc(a.id)}">Dismiss</button></div></div>`;
+  }).join('');
+}
+function doneHTML() {
+  const cut = Date.now() - 3 * 864e5;
+  const items = allItems().filter(it => S.done[it.id] && S.done[it.id] > cut && matches(it.title, shortCourse(it.course, it.courseName)))
+    .sort((a, b) => S.done[b.id] - S.done[a.id]).slice(0, 30);
+  if (!items.length) return '';
+  return `<details class="done"><summary>✓ Done in the last 3 days (${items.length}) · click a box to un-check</summary><div class="card">${items.map(it => `<div class="row" data-id="${esc(it.id)}"><button class="ck on" data-un="${esc(it.id)}" aria-label="Un-check ${esc(it.title)}"></button><div class="ti"><span class="t">${esc(it.title)}</span><div class="meta"><span style="color:${colorFor(it.course)};font-weight:600">${esc(shortCourse(it.course, it.courseName))}</span><span>${esc(dueLabel(new Date(it.due)))}</span></div></div></div>`).join('')}</div></details>`;
+}
+function render() {
+  if (!S.cache && !Object.keys(S.schedules).length && !S.manual.length) return;
+  $('#main').hidden = false;
+  const all = visible().filter(i => matches(i.title, i.raw, shortCourse(i.course, i.courseName), i.note));
+  $('#nhw').textContent = all.filter(i => i.k === 'hw').length;
+  $('#ntest').textContent = all.filter(i => i.k === 'test').length;
+  document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.filter));
+  $('#exitT').setAttribute('aria-pressed', S.hideExit);
+  $('#groupT').setAttribute('aria-pressed', S.byDate);
+  const anns = (S.cache?.anns || []).filter(a => !S.annDone[a.id] && matches(a.title, a.text, shortCourse(a.course, a.courseName)));
+  $('#nann').textContent = anns.length || '';
+  const all2 = visible(), today = all2.filter(i => !i.over && dayDiff(i.d) === 0).length, over = all2.filter(i => i.over).length;
+  const week = all2.filter(i => !i.over && dayDiff(i.d) <= 6).length, tests = all2.filter(i => i.k === 'test' && dayDiff(i.d) <= 6 && !i.over).length;
+  $('#stats').innerHTML = `<div class="stat ${over ? 'red' : ''}"><b>${over}</b><span>overdue</span></div><div class="stat"><b>${today}</b><span>due today</span></div><div class="stat"><b>${week}</b><span>this week</span></div><div class="stat"><b>${tests}</b><span>tests this week</span></div>`;
+  const stale = Object.entries(S.schedules || {}).filter(([, v]) => Date.now() - v.at > 2 * 864e5)
+    .map(([, v]) => `<div class="banner warn"><span>Your <b>${esc(v.name)}</b> schedule was pasted ${Math.round((Date.now() - v.at) / 864e5)} days ago. The teacher may have changed it.</span><button class="mini" data-sched="1">Update</button></div>`).join('');
+  if (S.filter === 'ann') { $('#list').innerHTML = stale + annHTML(anns); return stampIt(); }
+  const items = all.filter(i => S.filter === 'all' || i.k === S.filter);
+  const ov = items.filter(i => i.over), up = items.filter(i => !i.over);
+  let html = ov.length ? card('Overdue', ov, {over: true, showClass: true}) : '';
+  if (S.byDate) {
+    const days = new Map();
+    for (const it of up) { const k = ymd(it.d); if (!days.has(k)) days.set(k, []); days.get(k).push(it); }
+    for (const [, its] of days) html += card(dueLabel(atTime(its[0].d, 23, 59)), its, {showClass: true});
+  } else {
+    const byC = new Map();
+    for (const it of up) { if (!byC.has(it.course)) byC.set(it.course, []); byC.get(it.course).push(it); }
+    for (const [c, its] of [...byC].sort((a, b) => a[1][0].d - b[1][0].d)) html += card(shortCourse(c, its[0].courseName), its, {course: c});
+  }
+  const what = S.filter === 'test' ? 'No tests' : S.filter === 'hw' ? 'No assignments' : 'Nothing';
+  $('#list').innerHTML = stale + (html || `<div class="empty"><b>${query ? 'No matches' : 'All caught up'}</b>${query ? 'Try a different search.' : what + ' due in the next ' + S.aheadDays + ' days.'}</div>`) + doneHTML();
+  stampIt();
+}
+function stampIt() {
+  $('#stamp').textContent = S.cache?.at ? 'Updated ' + ago(S.cache.at) + (version.version ? ' · v' + version.version : '') : (version.version ? 'v' + version.version : '');
+}
+function loadingView() {
+  $('#list').innerHTML = '<div class="loading">' + '<div class="sk"></div>'.repeat(4) + '</div>';
+}
+
+/* ---------- refresh ---------- */
+async function refresh(quiet) {
+  if (busy) return; busy = true;
+  const b = $('#refresh'); b.classList.add('spin'); b.disabled = true;
+  if (!S.cache) loadingView();
+  try {
+    const items = await fetchItems();
+    let anns = S.cache?.anns || [];
+    try { anns = await fetchAnns(); } catch (e) { console.error(e); }
+    S.cache = {items, anns, at: Date.now()};
+    pruneOld(); saveState(); hideSetup(); render();
+  } catch (e) {
+    if (S.cache) { render(); if (!quiet) flash(e.message); }
+    else showSetup(e.message, !(await api('hasToken').catch(() => false)));
+  } finally { busy = false; b.classList.remove('spin'); b.disabled = false; }
+}
+function pruneOld() {
+  const cut = Date.now() - 45 * 864e5, live = new Set(allItems().map(i => i.id));
+  for (const m of [S.done, S.kind, S.hidden, S.annDone]) for (const k in m) if (!live.has(k) && (typeof m[k] !== 'number' || m[k] < cut)) delete m[k];
+  S.manual = S.manual.filter(m => !(S.done[m.id] && S.done[m.id] < Date.now() - 30 * 864e5));
+}
+
+/* ---------- toast + sound ---------- */
+function flash(msg, undo) {
+  $('#tmsg').textContent = msg; $('#undo').hidden = !undo; lastUndo = undo || null;
+  $('#toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('#toast').hidden = true, 5000);
+}
+let actx = null;
+function ding() {
+  try {
+    actx = actx || new AudioContext();
+    const t = actx.currentTime;
+    [[880, 0], [1318.5, 0.09]].forEach(([f, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + d);
+      g.gain.exponentialRampToValueAtTime(0.22, t + d + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.35);
+      o.connect(g).connect(actx.destination); o.start(t + d); o.stop(t + d + 0.4);
+    });
+  } catch (e) { console.error(e); }
+}
+
+/* ---------- item menu ---------- */
+function openMenu(btn, id) {
+  const it = allItems().find(i => i.id === id); if (!it) return;
+  const k = kindOf(it), m = $('#menu');
+  const opts = [[k === 'test' ? 'Move to Assignments' : 'Move to Tests', 'flip']];
+  if (it.url.startsWith('https://')) opts.push(['Open in Canvas', 'open']);
+  if (it.type === 'manual') opts.push(['Edit', 'edit'], ['Delete', 'del']);
+  else opts.push(['Hide this for good', 'hide']);
+  m.innerHTML = opts.map(([l, a]) => `<button data-act="${a}" data-id="${esc(id)}" class="${a === 'del' ? 'danger' : ''}">${esc(l)}</button>`).join('');
+  m.hidden = false;
+  const r = btn.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(r.right - mw, innerWidth - mw - 8)) + 'px';
+  m.style.top = (r.bottom + mh + 8 > innerHeight ? r.top - mh - 4 : r.bottom + 4) + 'px';
+  m.querySelector('button').focus();
+}
+const closeMenu = () => { $('#menu').hidden = true; };
+$('#menu').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id, it = allItems().find(i => i.id === id); closeMenu(); if (!it) return;
+  if (b.dataset.act === 'flip') { S.kind[id] = kindOf(it) === 'test' ? 'hw' : 'test'; saveState(); render(); flash('Moved to ' + (S.kind[id] === 'test' ? 'Tests' : 'Assignments')); }
+  if (b.dataset.act === 'open') api('openUrl', it.url).catch(console.error);
+  if (b.dataset.act === 'edit') openAdd({edit: it});
+  if (b.dataset.act === 'del') { const i = S.manual.findIndex(m => m.id === id), was = S.manual[i]; S.manual.splice(i, 1); saveState(); render(); flash('Deleted: ' + it.title, () => { S.manual.splice(i, 0, was); saveState(); render(); }); }
+  if (b.dataset.act === 'hide') { S.hidden[id] = Date.now(); saveState(); render(); flash('Hidden: ' + it.title, () => { delete S.hidden[id]; saveState(); render(); }); }
+});
+document.addEventListener('click', e => { if (!$('#menu').hidden && !e.target.closest('#menu,[data-more]')) closeMenu(); });
+
+/* ---------- list clicks ---------- */
+$('#list').addEventListener('click', async e => {
+  const un = e.target.closest('[data-un]');
+  if (un) { delete S.done[un.dataset.un]; saveState(); render(); return; }
+  const ck = e.target.closest('.ck');
+  if (ck) {
+    const row = ck.closest('.row'), id = row.dataset.id;
+    ck.classList.add('on'); row.classList.add('gone'); S.done[id] = Date.now(); saveState();
+    if (S.sound !== false) ding();
+    setTimeout(render, 260);
+    const it = allItems().find(i => i.id === id);
+    flash('Done: ' + (it ? it.title : ''), () => { delete S.done[id]; saveState(); render(); });
+    return;
+  }
+  const mo = e.target.closest('[data-more]');
+  if (mo) { $('#menu').hidden || $('#menu').querySelector(`[data-id="${CSS.escape(mo.dataset.more)}"]`) === null ? openMenu(mo, mo.dataset.more) : closeMenu(); return; }
+  const a = e.target.closest('a[href]');
+  if (a) { e.preventDefault(); if (a.href.startsWith('https://')) api('openUrl', a.href).catch(console.error); return; }
+  const op = e.target.closest('[data-open]');
+  if (op) { api('openUrl', op.dataset.open).catch(console.error); return; }
+  const aa = e.target.closest('[data-annadd]');
+  if (aa) { const [aid, i] = aa.dataset.annadd.split('|'), an = S.cache.anns.find(x => x.id === aid), f = an.flags[+i];
+    openAdd({title: f.length > 90 ? f.slice(0, 88) + '…' : f, course: an.course, date: guessDate(f)}); return; }
+  const ad = e.target.closest('[data-anndone]');
+  if (ad) { const id = ad.dataset.anndone; S.annDone[id] = Date.now(); saveState(); render(); flash('Dismissed', () => { delete S.annDone[id]; saveState(); render(); }); return; }
+  if (e.target.closest('[data-sched]')) { openSched(); return; }
+  const rn = e.target.closest('[data-ren]');
+  if (rn) {
+    const c = rn.dataset.ren, inp = document.createElement('input');
+    inp.className = 'ren'; inp.value = rn.textContent; inp.maxLength = 40; rn.replaceWith(inp); inp.focus(); inp.select();
+    let fin = false;
+    const done = ok => { if (fin) return; fin = true; if (ok) { const v = inp.value.trim(); if (v) S.renames[c] = v; else delete S.renames[c]; saveState(); } render(); };
+    inp.onkeydown = ev => { if (ev.key === 'Enter') done(true); if (ev.key === 'Escape') done(false); };
+    inp.onblur = () => done(true);
+  }
+});
+
+/* ---------- add / edit your own ---------- */
+function classOptions() {
+  const seen = new Map();
+  for (const c of S.courses || []) seen.set(String(c.id), shortCourse(c.id, c.name));
+  for (const it of allItems()) if (!seen.has(String(it.course))) seen.set(String(it.course), shortCourse(it.course, it.courseName));
+  if (!seen.has('personal')) seen.set('personal', 'Personal');
+  return seen;
+}
+function openAdd(pre) {
+  closePanels();
+  const seen = classOptions();
+  $('#aC').innerHTML = [...seen].sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('') + '<option value="__new">New class…</option>';
+  $('#aC').value = 'personal'; $('#aCn').hidden = true; $('#aCn').value = '';
+  $('#aT').value = ''; $('#aTm').value = ''; $('#aK').value = S.filter === 'test' ? 'test' : 'hw';
+  $('#aD').value = ymd(addDays(new Date(), 1));
+  editingId = null; $('#addH').textContent = 'Add an assignment'; $('#aSave').textContent = 'Add'; $('#aDel').hidden = true;
+  if (pre?.edit) {
+    const it = pre.edit, d = new Date(it.due);
+    editingId = it.id; $('#addH').textContent = 'Edit'; $('#aSave').textContent = 'Save'; $('#aDel').hidden = false;
+    $('#aT').value = it.title; if (seen.has(String(it.course))) $('#aC').value = String(it.course);
+    $('#aD').value = ymd(d); $('#aTm').value = d.getHours() === 23 && d.getMinutes() === 59 ? '' : pad(d.getHours()) + ':' + pad(d.getMinutes());
+    $('#aK').value = kindOf(it);
+  } else if (pre) {
+    $('#aT').value = pre.title; if (seen.has(String(pre.course))) $('#aC').value = String(pre.course); $('#aD').value = ymd(pre.date); $('#aK').value = TEST_RE.test(pre.title) ? 'test' : 'hw';
+  }
+  $('#add').hidden = false; $('#add').scrollIntoView({block: 'nearest', behavior: 'smooth'}); $('#aT').focus();
+}
+$('#aC').onchange = () => { $('#aCn').hidden = $('#aC').value !== '__new'; if (!$('#aCn').hidden) $('#aCn').focus(); };
+$('#aX').onclick = () => { $('#add').hidden = true; };
+$('#aDel').onclick = () => {
+  const i = S.manual.findIndex(m => m.id === editingId); if (i < 0) return;
+  const was = S.manual[i]; S.manual.splice(i, 1); saveState(); $('#add').hidden = true; render();
+  flash('Deleted: ' + was.title, () => { S.manual.splice(i, 0, was); saveState(); render(); });
+};
+$('#addB').onclick = () => $('#add').hidden ? openAdd(null) : ($('#add').hidden = true);
+$('#addF').onsubmit = e => {
+  e.preventDefault();
+  const title = $('#aT').value.trim(); if (!title || !$('#aD').value) return;
+  let course = $('#aC').value, courseName;
+  if (course === '__new') { courseName = $('#aCn').value.trim() || 'Personal'; course = 'custom:' + courseName.toLowerCase(); S.renames[course] = courseName; }
+  else courseName = $('#aC').selectedOptions[0].textContent;
+  const [y, m, d] = $('#aD').value.split('-').map(Number), [hh, mm] = ($('#aTm').value || '23:59').split(':').map(Number);
+  const due = new Date(y, m - 1, d, hh, mm).toISOString();
+  if (editingId) {
+    const it = S.manual.find(x => x.id === editingId);
+    if (it) Object.assign(it, {title, raw: title, course, courseName, due});
+    S.kind[editingId] = $('#aK').value; flash('Saved');
+  } else {
+    const id = 'manual:' + Date.now();
+    S.manual.push({id, type: 'manual', raw: title, title, course, courseName, due, url: '', submitted: false, submittable: true});
+    S.kind[id] = $('#aK').value; flash('Added: ' + title);
+  }
+  saveState(); $('#add').hidden = true; render();
+};
+
+/* ---------- teacher schedules panel ---------- */
+function openSched() {
+  closePanels();
+  const opts = classOptions(); opts.delete('personal');
+  $('#sC').innerHTML = [...opts].sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('');
+  const stat = [...opts].find(([, n]) => /stat/i.test(n)); if (stat) $('#sC').value = stat[0];
+  $('#sP').textContent = 'Click here, then press Ctrl+V'; $('#sM').textContent = ''; $('#sM').className = 'msg'; $('#sS').disabled = true; pendingSched = null;
+  listScheds(); $('#sched').hidden = false; $('#sched').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+}
+function listScheds() {
+  const e = Object.entries(S.schedules || {});
+  $('#sL').innerHTML = e.length ? '<label>Saved</label>' + e.map(([id, v]) => `<div class="sl"><span><b>${esc(v.name)}</b> · ${v.items.length} items · pasted ${esc(new Date(v.at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}))}</span><button class="mini" data-rm="${esc(id)}">Remove</button></div>`).join('') : '';
+}
+$('#sP').addEventListener('focus', () => { if (!pendingSched) $('#sP').textContent = ''; });
+$('#sP').addEventListener('keydown', e => { if (!(e.ctrlKey && (e.key === 'v' || e.key === 'V')) && !['Tab','Shift','Control'].includes(e.key)) e.preventDefault(); });
+$('#sP').addEventListener('paste', e => {
+  e.preventDefault();
+  const html = e.clipboardData.getData('text/html');
+  const items = html ? parseSchedule(tableRows(html), new Date()) : [];
+  const m = $('#sM');
+  if (!items.length) { m.className = 'msg err'; m.textContent = html ? 'Couldn\'t find a "Week of…" table in that. Make sure you copied the whole doc (Ctrl+A first).' : 'That paste had no formatting. Copy straight from the Google Doc with Ctrl+A, Ctrl+C.'; $('#sS').disabled = true; return; }
+  pendingSched = items.map(o => ({...o, date: o.date.toISOString()}));
+  const tests = items.filter(o => o.k === 'test').length;
+  $('#sP').textContent = 'Pasted ✓';
+  m.className = 'msg'; m.textContent = `Found ${items.length} items: ${items.length - tests} assignments and ${tests} quizzes/tests. Press Save.`;
+  $('#sS').disabled = false;
+});
+$('#sS').onclick = () => {
+  if (!pendingSched) return;
+  const id = $('#sC').value, first = !S.schedules[id];
+  S.schedules[id] = {name: $('#sC').selectedOptions[0].textContent, items: pendingSched, at: Date.now()};
+  if (first) { const now = new Date(); for (const it of schedItems()) if (it.course === id && new Date(it.due) < now && !S.done[it.id]) S.done[it.id] = Date.now(); }
+  saveState(); pendingSched = null; $('#sched').hidden = true; render(); flash('Schedule saved');
+};
+$('#sX').onclick = () => { $('#sched').hidden = true; };
+$('#sL').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; delete S.schedules[b.dataset.rm]; saveState(); listScheds(); render(); });
+
+/* ---------- settings / first run ---------- */
+const hideSetup = () => { $('#setup').hidden = true; };
+const closePanels = () => { for (const p of ['#add', '#sched']) $(p).hidden = true; hideSetup(); closeMenu(); };
+async function showSetup(err, first) {
+  closePanels();
+  const p = $('#setup'); p.hidden = false;
+  const auto = await api('getAutostart').catch(() => false);
+  p.innerHTML = `<h2>${first ? 'Connect Canvas' : 'Settings'}</h2>
+    <p>${first ? 'One-time setup. Your token stays on this computer, in the <code>.canvas-todo</code> folder in your user folder.' : 'Switches apply right away. Press Save for everything else.'}</p>
+    <label for="base">Canvas address</label><input class="in" id="base" value="${esc(S.base)}" spellcheck="false">
+    <label for="tok">Access token${first ? '' : ' (leave blank to keep the current one)'}</label>
+    <input class="in" id="tok" type="password" autocomplete="off" placeholder="Paste token" spellcheck="false">
+    <div class="hint">Canvas → Account → Settings → <b>+ New Access Token</b>. Treat it like a password.</div>
+    <div class="two">
+      <div><label for="ahead">Show work due in the next</label><select class="in" id="ahead">${[7,14,21,30].map(n => `<option value="${n}" ${n === S.aheadDays ? 'selected' : ''}>${n} days</option>`).join('')}</select></div>
+      <div><label for="miss">Show overdue work from the last</label><select class="in" id="miss">${[3,7,14,21,30].map(n => `<option value="${n}" ${n === S.missingDays ? 'selected' : ''}>${n} days</option>`).join('')}</select></div>
+    </div>
+    ${first ? '' : `<div style="margin-top:12px">
+      <label class="sw"><span>Sound when you check something off</span><input type="checkbox" class="tg" id="snd" ${S.sound !== false ? 'checked' : ''}></label>
+      <label class="sw"><span>Open CheckList when I sign in to Windows</span><input type="checkbox" class="tg" id="auto" ${auto ? 'checked' : ''}></label>
+    </div>`}
+    <div class="btns"><button class="go" id="save">${first ? 'Connect' : 'Save'}</button>${first ? '' : '<button class="ib" id="cancel">Cancel</button>'}</div>
+    <div class="msg ${err ? 'err' : ''}" id="smsg">${esc(err || '')}</div>
+    ${first ? '' : `<h3>Teacher schedules</h3><p>Pull homework and quiz dates from a teacher's Google Doc.</p><button class="ib" id="schedB">Manage schedules</button>
+    <h3>Updates</h3><p id="vtxt">You're on version ${esc(version.version)}.${version.updates ? '' : ' Automatic updates aren\'t set up in this copy.'}</p>
+    ${version.updates ? '<div class="btns" style="margin-top:-6px"><button class="ib" id="chk">Check for updates</button></div>' : ''}
+    <h3>Reset</h3><div class="btns" style="margin-top:-6px"><button class="ib" id="reset">Un-check everything</button><button class="ib" id="unhide">Show hidden items</button></div>`}`;
+  $('#save').onclick = async () => {
+    const tok = $('#tok').value.trim(), base = $('#base').value.trim().replace(/\/+$/, ''), m = $('#smsg');
+    if (!/^https:\/\/[\w.-]+$/.test(base)) { m.className = 'msg err'; m.textContent = 'Canvas address should look like https://mcpsmd.instructure.com'; return; }
+    if (first && !tok) { m.className = 'msg err'; m.textContent = 'Paste your token first.'; return; }
+    S.base = base; S.aheadDays = +$('#ahead').value; S.missingDays = +$('#miss').value;
+    try { if (tok) await api('setToken', tok); } catch (e) { m.className = 'msg err'; m.textContent = 'Couldn\'t save your token: ' + e.message; return; }
+    await saveState(); hideSetup(); refresh();
+  };
+  if (!first) {
+    $('#cancel').onclick = () => { hideSetup(); render(); };
+    $('#snd').onchange = () => { S.sound = $('#snd').checked; saveState(); if (S.sound) ding(); };
+    $('#auto').onchange = () => api('setAutostart', $('#auto').checked ? 'on' : 'off').then(() => flash($('#auto').checked ? 'CheckList will open when you sign in' : 'CheckList won\'t open at sign-in')).catch(e => flash('Couldn\'t change that: ' + e.message));
+    $('#schedB').onclick = openSched;
+    $('#reset').onclick = () => { const was = S.done; S.done = {}; saveState(); render(); flash('Un-checked everything', () => { S.done = was; saveState(); render(); }); };
+    $('#unhide').onclick = () => { const n = Object.keys(S.hidden).length; S.hidden = {}; saveState(); render(); flash(n ? `Showing ${n} hidden item${n > 1 ? 's' : ''}` : 'Nothing was hidden'); };
+    if ($('#chk')) $('#chk').onclick = async () => {
+      $('#chk').disabled = true; $('#vtxt').textContent = 'Checking…';
+      try { const u = await api('checkUpdate'); $('#vtxt').textContent = u.available ? `Version ${u.version} is available. Downloading…` : `You're up to date (version ${version.version}).`; if (u.available) getUpdate(); }
+      catch (e) { $('#vtxt').textContent = 'Couldn\'t check: ' + e.message; }
+      $('#chk').disabled = false;
+    };
+  }
+  p.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  $(first ? '#tok' : '#base').focus();
+}
+
+/* ---------- updates ---------- */
+let updating = false;
+async function getUpdate() {
+  if (updating) return; updating = true;
+  try {
+    const ok = await api('applyUpdate');
+    if (ok) {
+      const u = await api('checkUpdate').catch(() => ({}));
+      $('#upd').innerHTML = `<div class="banner"><span><b>A new version of CheckList is ready.</b>${u.notes ? ' ' + esc(u.notes) : ''}</span><button class="mini" id="rst">Restart now</button></div>`;
+      $('#rst').onclick = () => api('restart');
+    }
+  } catch (e) { console.error(e); }
+  updating = false;
+}
+async function autoUpdate() {
+  if (!version.updates) return;
+  try { const u = await api('checkUpdate'); if (u.available) getUpdate(); } catch (e) { console.error(e); }
+}
+
+/* ---------- controls ---------- */
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.filter = b.dataset.f; saveState(); render(); });
+$('#exitT').onclick = () => { S.hideExit = !S.hideExit; saveState(); render(); };
+$('#groupT').onclick = () => { S.byDate = !S.byDate; saveState(); render(); };
+$('#refresh').onclick = () => refresh();
+$('#gear').onclick = () => $('#setup').hidden ? showSetup('', false) : (hideSetup(), render());
+$('#undo').onclick = () => { $('#toast').hidden = true; lastUndo?.(); };
+let qT = null;
+$('#q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { query = $('#q').value.trim().toLowerCase(); render(); }, 80); });
+document.addEventListener('keydown', e => {
+  const typing = e.target.closest('input,textarea,select,[contenteditable]');
+  if (e.key === 'Escape') { if (!$('#menu').hidden) return closeMenu(); if (typing && e.target.id === 'q') { e.target.value = ''; query = ''; render(); return e.target.blur(); } closePanels(); render(); return; }
+  if ((e.ctrlKey && e.key.toLowerCase() === 'f') || (!typing && e.key === '/')) { e.preventDefault(); $('#q').focus(); $('#q').select(); return; }
+  if (typing || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openAdd(null); }
+  else if (e.key === 'r' || e.key === 'R' || e.key === 'F5') { e.preventDefault(); refresh(); }
+  else if (['1','2','3','4'].includes(e.key)) { S.filter = ['hw','test','all','ann'][+e.key - 1]; saveState(); render(); }
+});
+document.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea,[contenteditable],q,pre')) e.preventDefault(); });
+window.addEventListener('focus', () => { if (S.cache && Date.now() - S.cache.at > 5 * 6e4) refresh(true); });
+setInterval(() => { if (S.cache) { if (Date.now() - S.cache.at > 15 * 6e4) refresh(true); else stampIt(); } }, 6e4);
+setInterval(autoUpdate, 6 * 36e5);
+
+/* ---------- start ---------- */
+async function boot() {
+  for (let i = 0; !window.cl_call && i < 50; i++) await new Promise(r => setTimeout(r, 40));
+  version = await api('version').catch(() => version);
+  await loadState(); pruneOld();
+  if (!(await api('hasToken').catch(() => false))) { $('#stamp').textContent = 'Welcome'; return showSetup('', true); }
+  if (S.cache) render(); else loadingView();
+  refresh();
+  setTimeout(autoUpdate, 8000);
+}
+boot();
+}
+</script>
+</body>
+</html>

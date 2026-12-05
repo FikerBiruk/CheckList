@@ -97,6 +97,7 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
 
 <style>
 .app{display:grid;grid-template-columns:auto minmax(0,1fr);height:100%}
+.app>nav{grid-column:1}.app>.content{grid-column:2}
 /* ---------- navigation pane ---------- */
 nav{width:clamp(220px,28vw,288px);display:flex;flex-direction:column;padding:4px 4px 8px;overflow:hidden;transition:width .2s cubic-bezier(.1,.9,.2,1)}
 .navtop{display:flex;align-items:center;gap:4px;height:40px;padding:0 2px;margin-bottom:4px}
@@ -362,6 +363,20 @@ button.cd.add:hover{color:var(--t1);background:var(--sub)}
 .sc>img.em-i{width:24px;height:24px}
 .empty img{width:96px;height:96px;margin-bottom:12px;filter:drop-shadow(0 6px 10px rgb(0 0 0/.15))}
 .row{cursor:default}
+.page{container-type:inline-size}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@container (max-width:780px){.cols2{grid-template-columns:minmax(0,1fr)}}
+.th{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--div)}
+.th b{font:600 18px/24px var(--disp)}
+.th span{color:var(--t2);font-size:13px}
+.th .em-i{width:24px;height:24px}
+.tcol .grp{margin-bottom:18px}
+.tcol .gh{font-size:13px;color:var(--t2)}
+.tcol .gh.red{color:var(--red)}
+.tempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:28px 12px;border:1px dashed var(--cardStroke);border-radius:8px;color:var(--t2);font-size:13px}
+.tempty img{width:56px;height:56px;margin-bottom:6px}
+.tempty b{font:600 15px/20px var(--disp);color:var(--t1)}
+.mini .th{margin-bottom:8px;padding-bottom:6px}.mini .th b{font-size:15px}.mini .cols2{gap:8px}.mini .tempty{padding:14px}
 /* ---------- plan board ---------- */
 .wk{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .wk b{font:600 16px/22px var(--disp);min-width:160px}
@@ -1812,22 +1827,21 @@ function countdownsHTML() {
   return `<div class="cds">${list.map(c => { const n = dayDiff(c.d); return `<div class="cd" ${c.item ? `data-open-item="${esc(c.id)}"` : ''}>${emo(c.emoji || 'star', '')}<div class="cb"><b>${esc(c.title)}</b><small>${esc(c.sub || c.d.toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'}))}</small></div><div class="n">${n === 0 ? 'Today' : n === 1 ? '1<small>day</small>' : n + '<small>days</small>'}</div>${c.mine ? `<button class="ibtn x" data-cdx="${esc(c.id)}" aria-label="Remove ${esc(c.title)}">${ico('close')}</button>` : ''}</div>`; }).join('')}<button class="cd add" id="cdAdd">${ico('add')}Countdown</button></div>`;
 }
 function todayHTML() {
-  const vis = visible(), t = ymd(new Date());
+  const vis = visible(), t = ymd(new Date()), isToday = i => dayDiff(i.d) === 0 || S.plan[i.id] === t;
   const over = vis.filter(i => i.over), due = vis.filter(i => !i.over && dayDiff(i.d) === 0), planned = vis.filter(i => !i.over && dayDiff(i.d) !== 0 && S.plan[i.id] === t);
-  const tmr = vis.filter(i => !i.over && dayDiff(i.d) === 1 && S.plan[i.id] !== t), tests = vis.filter(i => i.k === 'test' && !i.over && dayDiff(i.d) > 1 && dayDiff(i.d) <= 7 && S.plan[i.id] !== t);
   const done = S.log[t] || 0, left = over.length + due.length + planned.length, total = done + left, pct = total ? done / total : 1, C = 2 * Math.PI * 28, st = streak();
   let h = '';
   if (!document.documentElement.classList.contains('mini')) {
     h += `<div class="hero"><div class="tile"><svg class="ring" viewBox="0 0 68 68" role="img" aria-label="${Math.round(pct * 100)} percent done"><circle class="bg" cx="34" cy="34" r="28"/><circle class="fg" cx="34" cy="34" r="28" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/><text x="34" y="35">${Math.round(pct * 100)}%</text></svg><div><span class="big">${left ? `${left} left for today` : total ? 'All done for today' : 'Nothing due today'}</span><small>${done ? `${done} finished today` : left ? 'Check things off as you go' : 'Enjoy the free time'}</small></div></div>
       <div class="tile">${emo(st ? 'fire' : 'sleep', 'em')}<div><span class="big">${st} day${st === 1 ? '' : 's'}</span><small>${st ? 'streak. Check something off every school day to keep it going' : 'Check something off to start a streak'}${(S.bestStreak || 0) > st ? ` · best ${S.bestStreak}` : ''}</small></div></div></div>` + countdownsHTML();
   }
-  if (over.length) h += group('Overdue', over, {red: true, showClass: true});
-  if (due.length) h += group('Due today', due, {showClass: true});
-  if (planned.length) h += group('Planned for today', planned, {showClass: true});
-  if (tmr.length) h += group('Due tomorrow', tmr, {showClass: true});
-  if (tests.length) h += group('Tests this week', tests, {showClass: true});
-  if (!over.length && !due.length && !planned.length && !tmr.length && !tests.length) h += `<div class="empty">${emo(done ? 'party' : 'coffee', '')}<b>${done ? 'You cleared today' : 'Nothing on your plate'}</b><span>${done ? 'Take a break, you earned it.' : 'Nothing due today or tomorrow.'}</span></div>`;
-  return h;
+  const sec = (items, groups) => groups.map(([title, f, red]) => { const its = items.filter(f); return its.length ? group(title, its, {showClass: true, red}) : ''; }).join('');
+  const hw = vis.filter(i => i.k === 'hw'), ts = vis.filter(i => i.k === 'test' && dayDiff(i.d) <= 13);
+  const hwH = sec(hw, [['Overdue', i => i.over, true], ['Today', i => !i.over && isToday(i)], ['Tomorrow', i => !i.over && !isToday(i) && dayDiff(i.d) === 1], ['Later this week', i => !i.over && !isToday(i) && dayDiff(i.d) >= 2 && dayDiff(i.d) <= 6]]);
+  const tsH = sec(ts, [['Missed', i => i.over, true], ['Today', i => !i.over && isToday(i)], ['Tomorrow', i => !i.over && !isToday(i) && dayDiff(i.d) === 1], ['This week', i => !i.over && !isToday(i) && dayDiff(i.d) >= 2 && dayDiff(i.d) <= 6], ['Next week', i => !i.over && !isToday(i) && dayDiff(i.d) >= 7]]);
+  const nHw = hw.filter(i => i.over || dayDiff(i.d) <= 6).length;
+  const col = (title, icon, n, body, emptyEmo, emptyT, emptyS) => `<section class="tcol"><div class="th">${emo(icon)}<b>${title}</b><span>${n}</span></div>${body || `<div class="tempty">${emo(emptyEmo, '')}<b>${emptyT}</b><span>${emptyS}</span></div>`}</section>`;
+  return h + `<div class="cols2">${col('Assignments', 'books', nHw, hwH, done ? 'party' : 'coffee', done ? 'You cleared the week' : 'No assignments this week', done ? 'Take a break, you earned it.' : 'Enjoy it while it lasts.')}${col('Tests', 'grad', ts.length, tsH, 'sparkles', 'No tests coming up', 'Nothing in the next two weeks.')}</div>`;
 }
 
 /* ---------- quick add ---------- */

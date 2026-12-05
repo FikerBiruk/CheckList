@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "6ba5cdf79c7f4b58aa2fd21128adda2fff9a74a6ee5f28840f39f2ff9d8b0ff1",
-  "notes": "Today page, Plan board, quick add from anywhere (Ctrl+Shift+Space), reminders, Canvas sync, mini mode, streaks, countdowns, and notes and steps on every assignment."
+  "sha256": "7136511083b07e042d0b6270b50580a47beeed7ed6024521f0afd6ee125063d5",
+  "notes": "Today now shows assignments and tests side by side."
 }

@@ -1,6 +1,6 @@
 {
-  "version": "1.4.1",
+  "version": "1.5.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "7136511083b07e042d0b6270b50580a47beeed7ed6024521f0afd6ee125063d5",
-  "notes": "Today now shows assignments and tests side by side."
+  "sha256": "99cc93ee0c757c48fb2bd074fd40c0286384e99db745eae95edfb59ba716f7c0",
+  "notes": "Custom-drawn icons that follow your accent color, and no more streak."
 }

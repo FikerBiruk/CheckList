@@ -2,7 +2,7 @@
 
 A Windows to-do list that pulls assignments from Canvas, cleans up their names, and groups them by class.
 
-- A Today page with a progress ring, streaks, countdowns and confetti when you finish the day
+- A Today page with assignments and tests side by side, a progress ring, countdowns, and confetti when you finish the day
 - A Plan board: drag work onto the day you'll actually do it
 - Quick add from any app with Ctrl+Shift+Space: type "calc ws fri 7pm" and the class, day and time are filled in
 - Evening reminders and a morning summary as Windows notifications, from the system tray
@@ -52,6 +52,5 @@ Requires Go 1.24+. `./build.sh <version> "<notes>"` cross-compiles from any OS. 
 
 ## Credits
 
-- [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, MIT License
 - [canvas-confetti](https://github.com/catdad/canvas-confetti) by Kiril Vatev, ISC License
 - [go-webview2](https://github.com/jchv/go-webview2), MIT License

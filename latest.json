@@ -1,6 +1,6 @@
 {
-  "version": "1.1.1",
+  "version": "1.2.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "269f057a29bd7db739d7c800511e9837b94794006a84e0802bb890c2a4c0f336",
-  "notes": "Fixed washed-out, hard-to-read colors. Solid background, clearer text."
+  "sha256": "4627ec4a5934ed8fe5cc64ef43da42337f0eaea8715c9295c133d8fd7d91915d",
+  "notes": "Old classes are filtered out, you can hide any class, and a cleaner sidebar and toolbar."
 }

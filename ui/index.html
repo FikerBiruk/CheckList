@@ -92,14 +92,15 @@ nav{width:clamp(220px,28vw,288px);display:flex;flex-direction:column;padding:4px
 .ni .ct{color:var(--t2);font-size:12px;font-variant-numeric:tabular-nums}
 .ni .bd{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--acc);color:var(--onacc);font:600 10px/16px var(--font);text-align:center}
 .ni .dot{width:10px;height:10px;border-radius:50%;flex:none;margin:0 3px}
-.cap{font:600 12px/16px var(--font);color:var(--t2);padding:14px 14px 6px;white-space:nowrap}
+.cap{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;font:600 12px/16px var(--font);color:var(--t2);padding:10px 14px 6px;white-space:nowrap;border-radius:4px;text-align:left}
+.cap:hover{color:var(--t1)}.cap svg{width:12px;height:12px;transition:transform .15s}.cap[aria-expanded=true] svg{transform:rotate(90deg)}
 .sep{height:1px;background:var(--div);margin:6px 4px}
 .ibtn{display:inline-grid;place-items:center;width:36px;height:36px;border:0;border-radius:4px;background:none;color:var(--t1);flex:none}
 .ibtn:hover{background:var(--sub)}.ibtn:active{background:var(--subPress);color:var(--t2)}
 .ibtn[disabled]{color:var(--t3)}
 .compact nav{width:48px}
 .compact .ni{padding:0;justify-content:center;gap:0}
-.compact .ni .lb,.compact .ni .ct,.compact .cap,.compact .brand span{display:none}
+.compact .ni .lb,.compact .cap,.compact .brand span{display:none}
 .compact .ni .bd{position:absolute;top:3px;right:3px;min-width:14px;height:14px;font-size:9px;line-height:14px}
 .compact .ni[aria-current=true]::before{top:12px;bottom:12px}
 .narrow nav{position:fixed;z-index:40;top:0;left:0;bottom:0;width:288px;background:var(--fly);backdrop-filter:blur(40px) saturate(1.3);box-shadow:var(--sh16);border-right:1px solid var(--cardStroke);transform:translateX(-102%);transition:transform .2s cubic-bezier(.1,.9,.2,1)}
@@ -157,6 +158,7 @@ select.tb{appearance:none;padding-right:30px;background-image:linear-gradient(45
 .btn.acc:hover{background:color-mix(in srgb,var(--acc) 90%,var(--base))}.btn.acc:active{background:color-mix(in srgb,var(--acc) 80%,var(--base))}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .btn.crit{color:var(--red)}
+.btn.on{color:var(--acc)}
 .btn[aria-pressed=true]{background:var(--accSub);border-color:color-mix(in srgb,var(--acc) 35%,transparent);color:var(--acc)}
 .seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--ctlStroke);border-radius:5px;background:var(--sub)}
 .seg button{height:26px;padding:0 12px;border:0;border-radius:3px;background:none;color:var(--t2)}
@@ -218,8 +220,7 @@ a.t{color:inherit;text-decoration:none}a.t:hover{text-decoration:underline}
    <div class="cmd" id="cmd">
      <div class="box"><svg class="i"><use href="#i-search"/></svg><input class="tb" id="q" type="search" placeholder="Search" aria-label="Search (/ or Ctrl+F)" spellcheck="false"></div>
      <span class="sp"></span>
-     <div class="seg" id="grpSeg" role="group" aria-label="Group by"><button data-g="class">By class</button><button data-g="date">By date</button></div>
-     <button class="btn" id="exitT" title="Hide exit cards and exit tickets"><svg class="i"><use href="#i-filter"/></svg>Hide exit cards</button>
+     <button class="btn" id="viewB" aria-haspopup="menu" aria-expanded="false" title="Grouping and filters"><svg class="i"><use href="#i-filter"/></svg>View</button>
      <button class="btn acc" id="addB" title="New assignment (N)"><svg class="i"><use href="#i-add"/></svg>New</button>
    </div>
    <main id="list"></main>
@@ -274,6 +275,7 @@ label.fl{display:block;margin:14px 0 6px}
 .fly button{display:flex;align-items:center;gap:12px;width:100%;height:32px;padding:0 12px;border:0;border-radius:4px;background:none;text-align:left}
 .fly button:hover,.fly button:focus-visible{background:var(--sub);outline:none}
 .fly button.crit{color:var(--red)}
+.fly .mk{width:16px;height:16px;display:inline-grid;place-items:center;color:var(--acc)}
 .fly .sep{margin:4px -4px}
 .smoke{position:fixed;inset:0;z-index:70;background:var(--smoke);display:grid;place-items:center;padding:16px;animation:sm .15s}
 @keyframes sm{from{opacity:0}}
@@ -299,7 +301,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const PALETTE = ['#4f6bed','#e3008c','#00a36c','#ca5010','#0099bc','#8764b8','#d13438','#498205','#c19c00','#038387'];
-let S = {base:'https://mcpsmd.instructure.com', done:{}, renames:{}, kind:{}, hidden:{}, missingDays:14, aheadDays:14, hideExit:false, group:'class', view:'upcoming', navCompact:null, sound:true, cache:null, manual:[], schedules:{}, courses:[], annDone:{}};
+let S = {base:'https://mcpsmd.instructure.com', done:{}, renames:{}, kind:{}, hidden:{}, missingDays:14, aheadDays:14, hideExit:false, group:'class', view:'upcoming', navCompact:null, sound:true, cache:null, manual:[], schedules:{}, courses:[], annDone:{}, hiddenClasses:{}, navClassesOpen:true};
 let snackT = null, lastUndo = null, query = '', busy = false, version = {version:'', updates:false}, showDone = false, refreshErr = '', updReady = null, pendingSched = null, dlgClose = null, flyFor = null;
 
 /* ---------- bridge to the app ---------- */
@@ -314,7 +316,7 @@ let saveQ = Promise.resolve();
 const saveState = () => (saveQ = saveQ.then(() => api('saveState', JSON.stringify(S))).catch(e => console.error(e)));
 async function loadState() {
   try { Object.assign(S, JSON.parse(await api('loadState'))); } catch (e) { console.error(e); }
-  for (const k of ['done','renames','kind','hidden','schedules','annDone']) S[k] = S[k] || {};
+  for (const k of ['done','renames','kind','hidden','schedules','annDone','hiddenClasses']) S[k] = S[k] || {};
   S.manual = S.manual || []; S.courses = S.courses || [];
   if (S.filter) { S.view = {hw:'upcoming', test:'tests', all:'all', ann:'ann'}[S.filter] || 'upcoming'; delete S.filter; }
   if ('byDate' in S) { S.group = S.byDate ? 'date' : 'class'; delete S.byDate; }
@@ -420,8 +422,8 @@ function guessDate(t) {
   return addDays(now, 1);
 }
 async function fetchAnns() {
-  const r = await canvas(`${S.base}/api/v1/courses?enrollment_state=active&per_page=100`);
-  S.courses = r.json.filter(c => c && c.id && c.name).map(c => ({id: String(c.id), name: c.name}));
+  const r = await canvas(`${S.base}/api/v1/courses?enrollment_state=active&include%5B%5D=term&per_page=100`);
+  S.courses = r.json.filter(c => c && c.id && c.name).map(c => ({id: String(c.id), name: c.name, start: c.term?.start_at || c.start_at || null, end: c.term?.end_at || c.end_at || null}));
   if (!S.courses.length) return [];
   const t = new Date(), qs = S.courses.map(c => 'context_codes%5B%5D=course_' + c.id).join('&');
   const a = await canvas(`${S.base}/api/v1/announcements?${qs}&start_date=${ymd(addDays(t, -7))}&end_date=${ymd(addDays(t, 1))}&per_page=50`);
@@ -493,11 +495,20 @@ const allItems = () => [...(S.cache?.items || []), ...(S.manual || []), ...sched
 const courseIds = () => [...new Set([...(S.courses || []).map(c => c.id), ...allItems().map(i => String(i.course))])].sort();
 const colorFor = id => PALETTE[Math.max(0, courseIds().indexOf(String(id))) % PALETTE.length];
 const courseName = id => { const c = (S.courses || []).find(x => x.id === String(id)); const it = c ? null : allItems().find(i => String(i.course) === String(id)); return shortCourse(id, c ? c.name : it ? it.courseName : 'Class'); };
+const hasWork = id => allItems().some(i => String(i.course) === id && !S.hidden[i.id]);
+function isRealClass(id) {
+  id = String(id);
+  if (S.hiddenClasses[id]) return false;
+  if (hasWork(id)) return true;
+  const c = (S.courses || []).find(x => x.id === id); if (!c) return false;
+  const end = Date.parse(c.end || ''), start = Date.parse(c.start || '');
+  return !isNaN(end) && end > Date.now() && (isNaN(start) || start < Date.now() + 30 * 864e5);
+}
 const matches = (...xs) => !query || xs.some(x => String(x || '').toLowerCase().includes(query));
 function visible() {
   const now = new Date(), floor = addDays(dayStart(now), -S.missingDays), ceil = addDays(dayStart(now), S.aheadDays + 1);
   return allItems().filter(it => {
-    if (it.submitted || S.done[it.id] || S.hidden[it.id]) return false;
+    if (it.submitted || S.done[it.id] || S.hidden[it.id] || S.hiddenClasses[String(it.course)]) return false;
     const d = new Date(it.due);
     if (isNaN(d) || d < floor || d >= ceil) return false;
     if (d < now && !it.submittable && it.type !== 'quiz') return false;
@@ -507,21 +518,21 @@ function visible() {
   }).map(it => ({...it, d: new Date(it.due), k: kindOf(it), over: new Date(it.due) < now}))
     .sort((a, b) => a.d - b.d);
 }
-const anns = () => (S.cache?.anns || []).filter(a => !S.annDone[a.id]);
+const anns = () => (S.cache?.anns || []).filter(a => !S.annDone[a.id] && isRealClass(a.course));
 const VIEWS = {upcoming: 'Assignments', tests: 'Tests', all: 'Everything', ann: 'Announcements', settings: 'Settings'};
 const isListView = v => v === 'upcoming' || v === 'tests' || v === 'all' || v.startsWith('class:');
 const inView = (it, v = S.view) => v === 'upcoming' ? it.k === 'hw' : v === 'tests' ? it.k === 'test' : v === 'all' ? true : v.startsWith('class:') ? String(it.course) === v.slice(6) : false;
 
 /* ---------- navigation ---------- */
 function renderNav() {
-  const vis = visible(), n = v => vis.filter(i => inView(i, v)).length, na = anns().length;
-  const item = (v, label, icon, count, badge) => `<button class="ni" data-view="${esc(v)}" aria-current="${S.view === v}" title="${esc(label)}">${icon}<span class="lb">${esc(label)}</span>${badge ? `<span class="bd">${badge}</span>` : count ? `<span class="ct">${count}</span>` : ''}</button>`;
-  let h = item('upcoming', 'Assignments', ico('cal'), n('upcoming')) + item('tests', 'Tests', ico('test'), n('tests')) + item('all', 'Everything', ico('all'), n('all')) + item('ann', 'Announcements', ico('ann'), 0, na || '');
-  const cls = courseIds().filter(id => id !== 'other' && (vis.some(i => String(i.course) === id) || (S.courses || []).some(c => c.id === id)));
+  const vis = visible(), na = anns().length;
+  const item = (v, label, icon, badge) => `<button class="ni" data-view="${esc(v)}" aria-current="${S.view === v}" title="${esc(label)}">${icon}<span class="lb">${esc(label)}</span>${badge ? `<span class="bd">${badge}</span>` : ''}</button>`;
+  let h = item('upcoming', 'Assignments', ico('cal')) + item('tests', 'Tests', ico('test')) + item('all', 'Everything', ico('all')) + item('ann', 'Announcements', ico('ann'), na || '');
+  const cls = [...new Set(vis.map(i => String(i.course)))].filter(id => id !== 'other');
   if (cls.length) {
-    h += '<div class="sep"></div><div class="cap">Classes</div>';
-    h += cls.map(id => ({id, name: courseName(id)})).sort((a, b) => a.name.localeCompare(b.name))
-      .map(c => item('class:' + c.id, c.name, `<span class="dot" style="background:${colorFor(c.id)}"></span>`, n('class:' + c.id))).join('');
+    h += `<div class="sep"></div><button class="cap" id="capT" aria-expanded="${S.navClassesOpen}">${ico('chev')}<span>Classes</span></button>`;
+    if (S.navClassesOpen || $('#app').classList.contains('compact')) h += cls.map(id => ({id, name: courseName(id)})).sort((a, b) => a.name.localeCompare(b.name))
+      .map(c => item('class:' + c.id, c.name, `<span class="dot" style="background:${colorFor(c.id)}"></span>`)).join('');
   }
   $('#navlist').innerHTML = h;
   $('#navSet').setAttribute('aria-current', S.view === 'settings');
@@ -545,7 +556,7 @@ $('#navT').onclick = () => {
 };
 $('#hamb').onclick = () => { $('#app').classList.add('navopen'); $('#scrim').hidden = false; $('#navlist .ni')?.focus(); };
 $('#scrim').onclick = closeNav;
-$('#nav').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) go(b.dataset.view); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('#capT')) { S.navClassesOpen = !S.navClassesOpen; saveState(); return renderNav(); } const b = e.target.closest('[data-view]'); if (b) go(b.dataset.view); });
 addEventListener('resize', layout);
 
 /* ---------- render ---------- */
@@ -624,13 +635,11 @@ function render(anim) {
   if ($('#app').classList.contains('first')) return;
   layout(); renderNav();
   const v = S.view, list = isListView(v);
-  $('#h1').innerHTML = v.startsWith('class:') ? `${esc(courseName(v.slice(6)))}<button class="ibtn" id="ren" title="Rename this class" aria-label="Rename class">${ico('edit')}</button>` : esc(VIEWS[v] || 'CheckList');
+  $('#h1').innerHTML = v.startsWith('class:') ? `${esc(courseName(v.slice(6)))}<button class="ibtn" id="ren" title="Rename this class" aria-label="Rename class">${ico('edit')}</button><button class="ibtn" id="hideC" title="Hide this class" aria-label="Hide this class">${ico('hide')}</button>` : esc(VIEWS[v] || 'CheckList');
   $('#subt').textContent = subtitle();
   $('#cmd').hidden = v === 'settings';
-  $('#grpSeg').hidden = !list || v.startsWith('class:');
-  $('#exitT').hidden = !list;
-  document.querySelectorAll('#grpSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === S.group));
-  $('#exitT').setAttribute('aria-pressed', S.hideExit);
+  $('#viewB').hidden = !list;
+  $('#viewB').classList.toggle('on', S.hideExit || S.group === 'date');
   $('#q').placeholder = v === 'ann' ? 'Search announcements' : 'Search';
   $('#bars').innerHTML = v === 'settings' ? '' : barsHTML();
   if (v === 'settings') { if (anim || !$('#list .settings')) $('#list').innerHTML = settingsHTML(); }
@@ -687,18 +696,27 @@ function ding() {
 }
 
 /* ---------- flyout menu ---------- */
-function openFly(btn, id) {
-  const it = allItems().find(i => i.id === id); if (!it) return;
-  const f = $('#fly'), opts = [[kindOf(it) === 'test' ? 'Move to Assignments' : 'Move to Tests', 'flip', 'swap']];
-  if (it.url.startsWith('https://')) opts.push(['Open in Canvas', 'open', 'open']);
-  if (it.type === 'manual') opts.push(['Edit', 'edit', 'edit'], null, ['Delete', 'del', 'del']);
-  else opts.push(null, ['Hide this item', 'hide', 'hide']);
-  f.innerHTML = opts.map(o => o ? `<button role="menuitem" data-act="${o[1]}" data-id="${esc(id)}" class="${o[1] === 'del' ? 'crit' : ''}">${ico(o[2])}${esc(o[0])}</button>` : '<div class="sep"></div>').join('');
+let flyActs = [];
+function openMenu(btn, items) {
+  const f = $('#fly'); flyActs = [];
+  f.innerHTML = items.map(o => {
+    if (!o) return '<div class="sep"></div>';
+    const i = flyActs.push(o.run) - 1, chk = o.checked !== undefined;
+    return `<button role="${chk ? 'menuitemcheckbox' : 'menuitem'}" data-i="${i}" class="${o.crit ? 'crit' : ''}" ${chk ? `aria-checked="${o.checked}"` : ''}>${chk ? `<span class="mk">${o.checked ? ico('check') : ''}</span>` : ico(o.icon)}${esc(o.label)}</button>`;
+  }).join('');
   f.hidden = false; flyFor = btn; btn.setAttribute('aria-expanded', 'true');
   const r = btn.getBoundingClientRect(), mw = f.offsetWidth, mh = f.offsetHeight;
   f.style.left = Math.max(8, Math.min(r.right - mw, innerWidth - mw - 8)) + 'px';
   f.style.top = (r.bottom + mh + 8 > innerHeight ? r.top - mh - 4 : r.bottom + 4) + 'px';
   f.querySelector('button').focus();
+}
+function openFly(btn, id) {
+  const it = allItems().find(i => i.id === id); if (!it) return;
+  const items = [{label: kindOf(it) === 'test' ? 'Move to Assignments' : 'Move to Tests', icon: 'swap', run: () => { S.kind[id] = kindOf(it) === 'test' ? 'hw' : 'test'; saveState(); render(); snack(`Moved to ${S.kind[id] === 'test' ? 'Tests' : 'Assignments'}`); }}];
+  if (it.url.startsWith('https://')) items.push({label: 'Open in Canvas', icon: 'open', run: () => api('openUrl', it.url).catch(console.error)});
+  if (it.type === 'manual') items.push({label: 'Edit', icon: 'edit', run: () => openAdd({edit: it})}, null, {label: 'Delete', icon: 'del', crit: true, run: () => { const i = S.manual.findIndex(m => m.id === id), was = S.manual[i]; S.manual.splice(i, 1); saveState(); render(); snack('Deleted: ' + it.title, () => { S.manual.splice(i, 0, was); saveState(); render(); }); }});
+  else items.push(null, {label: 'Hide this item', icon: 'hide', run: () => { S.hidden[id] = Date.now(); saveState(); render(); snack('Hidden: ' + it.title, () => { delete S.hidden[id]; saveState(); render(); }); }});
+  openMenu(btn, items);
 }
 function closeFly() { $('#fly').hidden = true; flyFor?.setAttribute('aria-expanded', 'false'); flyFor = null; }
 $('#fly').addEventListener('keydown', e => {
@@ -707,16 +725,8 @@ $('#fly').addEventListener('keydown', e => {
   if (e.key === 'ArrowUp') { e.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
   if (e.key === 'Tab') closeFly();
 });
-$('#fly').addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  const id = b.dataset.id, it = allItems().find(i => i.id === id), act = b.dataset.act; closeFly(); if (!it) return;
-  if (act === 'flip') { S.kind[id] = kindOf(it) === 'test' ? 'hw' : 'test'; saveState(); render(); snack(`Moved to ${S.kind[id] === 'test' ? 'Tests' : 'Assignments'}`); }
-  if (act === 'open') api('openUrl', it.url).catch(console.error);
-  if (act === 'edit') openAdd({edit: it});
-  if (act === 'del') { const i = S.manual.findIndex(m => m.id === id), was = S.manual[i]; S.manual.splice(i, 1); saveState(); render(); snack('Deleted: ' + it.title, () => { S.manual.splice(i, 0, was); saveState(); render(); }); }
-  if (act === 'hide') { S.hidden[id] = Date.now(); saveState(); render(); snack('Hidden: ' + it.title, () => { delete S.hidden[id]; saveState(); render(); }); }
-});
-document.addEventListener('mousedown', e => { if (!$('#fly').hidden && !e.target.closest('#fly,[data-more]')) closeFly(); });
+$('#fly').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const run = flyActs[+b.dataset.i]; closeFly(); run?.(); });
+document.addEventListener('mousedown', e => { if (!$('#fly').hidden && !e.target.closest('#fly,[data-more],#viewB')) closeFly(); });
 $('#scroller').addEventListener('scroll', () => { if (!$('#fly').hidden) closeFly(); }, {passive: true});
 
 /* ---------- clicks in the page ---------- */
@@ -783,6 +793,12 @@ $('#bars').addEventListener('click', e => {
   if (gv) { go(gv.dataset.view); if (gv.dataset.goto === 'sched') setTimeout(() => { $('#schedCard')?.scrollIntoView({block: 'center', behavior: 'smooth'}); $('#sP')?.focus(); }, 60); }
 });
 $('#head').addEventListener('click', e => {
+  if (e.target.closest('#hideC')) {
+    const c = S.view.slice(6), n = courseName(c);
+    S.hiddenClasses[c] = Date.now(); saveState(); go('upcoming');
+    snack(`Hid ${n}. Bring it back in Settings`, () => { delete S.hiddenClasses[c]; saveState(); go('class:' + c); });
+    return;
+  }
   if (!e.target.closest('#ren')) return;
   const c = S.view.slice(6), inp = document.createElement('input');
   inp.className = 'tb'; inp.style.cssText = 'font:600 24px/32px var(--disp);height:40px;max-width:360px'; inp.value = courseName(c); inp.maxLength = 40;
@@ -796,8 +812,8 @@ $('#head').addEventListener('click', e => {
 /* ---------- dialog: new / edit ---------- */
 function classOptions() {
   const seen = new Map();
-  for (const c of S.courses || []) seen.set(String(c.id), shortCourse(c.id, c.name));
-  for (const it of allItems()) if (!seen.has(String(it.course))) seen.set(String(it.course), courseName(it.course));
+  for (const c of S.courses || []) if (isRealClass(c.id)) seen.set(String(c.id), shortCourse(c.id, c.name));
+  for (const it of allItems()) if (!seen.has(String(it.course)) && isRealClass(it.course)) seen.set(String(it.course), courseName(it.course));
   seen.delete('other'); if (!seen.has('personal')) seen.set('personal', 'Personal');
   return seen;
 }
@@ -881,6 +897,8 @@ function settingsHTML() {
   <h2>Sound and startup</h2>
   <div class="sc">${ico('sound')}<div class="sb">Completion sound<small>Play a chime when you check something off</small></div>${tgl('snd', S.sound !== false, 'Completion sound')}</div>
   <div class="sc">${ico('power')}<div class="sb">Open at sign-in<small>Start CheckList when you sign in to Windows</small></div>${tgl('auto', false, 'Open at sign-in')}</div>
+  <h2>Classes</h2>
+  ${classRows()}
   <h2>Teacher schedules</h2>
   <div class="sc col" id="schedCard">
     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">${ico('paste')}<div class="sb">Paste a schedule from Google Docs<small>Open the doc, press Ctrl+A then Ctrl+C, pick the class, then paste below with Ctrl+V</small></div><select class="tb" id="sC" aria-label="Class for this schedule">${[...opts].sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${esc(id)}" ${/stat/i.test(n) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
@@ -894,11 +912,20 @@ function settingsHTML() {
   <div class="sc">${ico('reset')}<div class="sb">Start fresh<small>Bring back items you hid, or un-check everything you've completed</small></div><button class="btn" id="unhide">Show hidden items</button><button class="btn" id="reset">Un-check all</button></div>
   </div>`;
 }
-const setTg = (id, on) => { const l = $('#' + id + 'L'); if (l) l.textContent = on ? 'On' : 'Off'; };
+function classRows() {
+  const ids = [...new Set([...(S.courses || []).map(c => c.id), ...allItems().map(i => String(i.course))])].filter(id => id !== 'other' && (isRealClass(id) || S.hiddenClasses[id]));
+  if (!ids.length) return '<div class="sc"><div class="sb">No classes yet<small>Classes show up here once Canvas has work for them</small></div></div>';
+  return ids.map(id => ({id, name: courseName(id)})).sort((a, b) => a.name.localeCompare(b.name)).map(c => {
+    const on = !S.hiddenClasses[c.id], n = allItems().filter(i => String(i.course) === c.id).length;
+    return `<div class="sc"><span class="dot" style="width:12px;height:12px;border-radius:50%;flex:none;background:${colorFor(c.id)}"></span><div class="sb">${esc(c.name)}<small>${on ? (n ? n + ' item' + (n > 1 ? 's' : '') + ' right now' : 'Current class') : 'Hidden'}</small></div>${tgl('cls-' + c.id, on, 'Show ' + c.name)}</div>`;
+  }).join('') + '<div class="hint" style="margin:6px 2px 0">Old classes with no current work, like last year\'s clubs, are left out automatically.</div>';
+}
+const setTg = (id, on) => { const l = document.getElementById(id + 'L'); if (l) l.textContent = on ? 'On' : 'Off'; };
 async function loadSettingsLive() { const on = await api('getAutostart').catch(() => false); const a = $('#auto'); if (a) { a.checked = on; setTg('auto', on); } }
 $('#list').addEventListener('change', e => {
   const id = e.target.id;
   if (id === 'ahead' || id === 'miss') { S[id === 'ahead' ? 'aheadDays' : 'missingDays'] = +e.target.value; saveState(); renderNav(); snack('Saved'); refresh(true); }
+  if (id.startsWith('cls-')) { const c = id.slice(4); if (e.target.checked) delete S.hiddenClasses[c]; else S.hiddenClasses[c] = Date.now(); setTg(id, e.target.checked); saveState(); renderNav(); snack(e.target.checked ? `Showing ${courseName(c)}` : `Hid ${courseName(c)}`); }
   if (id === 'exitS') { S.hideExit = e.target.checked; setTg('exitS', S.hideExit); saveState(); renderNav(); }
   if (id === 'snd') { S.sound = e.target.checked; setTg('snd', S.sound); saveState(); if (S.sound) ding(); }
   if (id === 'auto') { const on = e.target.checked; setTg('auto', on); api('setAutostart', on ? 'on' : 'off').then(() => snack(on ? 'CheckList will open when you sign in' : 'CheckList won\'t open at sign-in')).catch(er => snack('Couldn\'t change that: ' + er.message)); }
@@ -971,8 +998,13 @@ async function getUpdate() {
 async function autoUpdate() { if (!version.updates) return; try { const u = await api('checkUpdate'); if (u.available) getUpdate(); } catch (e) { console.error(e); } }
 
 /* ---------- controls + keys ---------- */
-document.querySelectorAll('#grpSeg button').forEach(b => b.onclick = () => { S.group = b.dataset.g; saveState(); render(true); });
-$('#exitT').onclick = () => { S.hideExit = !S.hideExit; saveState(); render(); };
+$('#viewB').onclick = () => {
+  const b = $('#viewB'); if (flyFor === b) return closeFly();
+  const items = [];
+  if (!S.view.startsWith('class:')) items.push({label: 'Group by class', checked: S.group === 'class', run: () => { S.group = 'class'; saveState(); render(true); }}, {label: 'Group by date', checked: S.group === 'date', run: () => { S.group = 'date'; saveState(); render(true); }}, null);
+  items.push({label: 'Hide exit cards', checked: S.hideExit, run: () => { S.hideExit = !S.hideExit; saveState(); render(); snack(S.hideExit ? 'Exit cards hidden' : 'Exit cards shown'); }});
+  closeFly(); openMenu(b, items);
+};
 $('#refresh').onclick = () => { refreshErr = ''; refresh(); };
 let qT = null;
 $('#q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { query = $('#q').value.trim().toLowerCase(); render(); }, 80); });

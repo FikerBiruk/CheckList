@@ -36,6 +36,8 @@ button{cursor:default}
 ::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-thumb{background:var(--t3);border:4px solid transparent;border-radius:99px;background-clip:content-box}::-webkit-scrollbar-thumb:hover{border-width:3px}
 svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
 @keyframes spin{to{transform:rotate(360deg)}}
+html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
+.nomotion *,.nomotion *::before,.nomotion *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -73,6 +75,16 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
   <symbol id="i-filter" viewBox="0 0 16 16"><path d="M2 3h12l-4.5 5.5v4.5l-3 1.5V8.5z"/></symbol>
   <symbol id="i-reset" viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3"/></symbol>
   <symbol id="i-update" viewBox="0 0 16 16"><path d="M8 2v8.5M4.5 7L8 10.5 11.5 7M2.5 13.5h11"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 16 16"><path d="M8 1.75a6.25 6.25 0 1 0 0 12.5c1 0 1.4-.7 1.1-1.5-.4-1 .1-2 1.2-2h1.4a2.6 2.6 0 0 0 2.55-2.6C14.25 4.6 11.5 1.75 8 1.75z"/><circle cx="5" cy="7" r=".8"/><circle cx="7.5" cy="4.6" r=".8"/><circle cx="10.6" cy="5.4" r=".8"/></symbol>
+  <symbol id="i-text" viewBox="0 0 16 16"><path d="M2 13l3.5-9 3.5 9M3.3 9.7h4.4M10 13l2.25-6 2.25 6M10.8 11h2.9"/></symbol>
+  <symbol id="i-rows" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="4.5" rx="1"/><rect x="2" y="9" width="12" height="4.5" rx="1"/></symbol>
+  <symbol id="i-corner" viewBox="0 0 16 16"><path d="M2.5 13.5V8a5.5 5.5 0 0 1 5.5-5.5h5.5"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 16 16"><path d="M8 1.75s4.5 4.6 4.5 7.75a4.5 4.5 0 0 1-9 0C3.5 6.35 8 1.75 8 1.75z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 16 16"><path d="M8 1.5l1.4 4.1 4.1 1.4-4.1 1.4L8 12.5 6.6 8.4 2.5 7l4.1-1.4zM13 11.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 16 16"><path d="M2.5 7.5L8 2.5l5.5 5v6a1 1 0 0 1-1 1h-3v-4h-3v4h-3a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 16 16"><path d="M2 2.5v5l6.5 6.5 5-5L7 2.5zM5 5.5h.01"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 16 16"><path d="M2.5 6v4h2.5l3.5 3V3L5 6zM11 5.5a3.5 3.5 0 0 1 0 5"/></symbol>
   <symbol id="i-logo" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="3.5" fill="currentColor" stroke="none"/><path d="M4.4 8.3l2.3 2.3 4.9-5.2" stroke="#fff" stroke-width="1.7"/></symbol>
 </svg>
 
@@ -275,6 +287,17 @@ label.fl{display:block;margin:14px 0 6px}
 .fly button{display:flex;align-items:center;gap:12px;width:100%;height:32px;padding:0 12px;border:0;border-radius:4px;background:none;text-align:left}
 .fly button:hover,.fly button:focus-visible{background:var(--sub);outline:none}
 .fly button.crit{color:var(--red)}
+.compactRows .row{min-height:44px;padding-top:4px;padding-bottom:4px}.compactRows .items{gap:2px}.compactRows .ni{height:32px}.compactRows .grp{margin-bottom:16px}.compactRows .sc{min-height:54px;padding-top:7px;padding-bottom:7px}
+.square .row,.square .sc,.square .ann,.square .bar,.square .welcome,.square .dlg,.square .fly,.square .snack,.square .content,.square .sk{border-radius:0}.square .btn,.square .tb,.square .seg,.square .seg button,.square .ni,.square .ibtn,.square .badge,.square .hl,.square .cap{border-radius:2px}.square .ck{border-radius:3px}
+.noClass .meta .cl{display:none}.noSrc .meta .src{display:none}.noTime .due .tm{display:none}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.swb{width:28px;height:28px;border-radius:50%;border:2px solid transparent;padding:0;display:grid;place-items:center;font:600 10px/1 var(--font);color:#fff}
+.swb[aria-pressed=true]{box-shadow:0 0 0 2px var(--base),0 0 0 4px var(--t1)}
+input.cpick{appearance:none;-webkit-appearance:none;width:28px;height:28px;border:1px dashed var(--t2);border-radius:50%;padding:2px;background:none;cursor:default}
+input.cpick::-webkit-color-swatch-wrapper{padding:0}input.cpick::-webkit-color-swatch{border:0;border-radius:50%}
+input.cdot{width:18px;height:18px;border:0;padding:0;flex:none}
+input.cdot::-webkit-color-swatch{border:2px solid var(--card);border-radius:50%;box-shadow:0 0 0 1px var(--ctlStroke)}
+input[type=range]{accent-color:var(--acc);width:140px}
 .fly .mk{width:16px;height:16px;display:inline-grid;place-items:center;color:var(--acc)}
 .fly .sep{margin:4px -4px}
 .smoke{position:fixed;inset:0;z-index:70;background:var(--smoke);display:grid;place-items:center;padding:16px;animation:sm .15s}
@@ -301,7 +324,9 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const PALETTE = ['#4f6bed','#e3008c','#00a36c','#ca5010','#0099bc','#8764b8','#d13438','#498205','#c19c00','#038387'];
-let S = {base:'https://mcpsmd.instructure.com', done:{}, renames:{}, kind:{}, hidden:{}, missingDays:14, aheadDays:14, hideExit:false, group:'class', view:'upcoming', navCompact:null, sound:true, cache:null, manual:[], schedules:{}, courses:[], annDone:{}, hiddenClasses:{}, navClassesOpen:true};
+const UI_DEF = {theme:'system', accent:'windows', zoom:1, density:'comfy', corners:'round', tint:false, motion:true, startView:'last', dates:'relative', clock:'12', showClass:true, showSource:true, showTime:true, sound:'chime', volume:0.6, refreshMin:15, nav:'auto'};
+let winAccent = null;
+let S = {ui:{}, classColors:{}, base:'https://mcpsmd.instructure.com', done:{}, renames:{}, kind:{}, hidden:{}, missingDays:14, aheadDays:14, hideExit:false, group:'class', view:'upcoming', navCompact:null, sound:true, cache:null, manual:[], schedules:{}, courses:[], annDone:{}, hiddenClasses:{}, navClassesOpen:true};
 let snackT = null, lastUndo = null, query = '', busy = false, version = {version:'', updates:false}, showDone = false, refreshErr = '', updReady = null, pendingSched = null, dlgClose = null, flyFor = null;
 
 /* ---------- bridge to the app ---------- */
@@ -317,7 +342,12 @@ const saveState = () => (saveQ = saveQ.then(() => api('saveState', JSON.stringif
 async function loadState() {
   try { Object.assign(S, JSON.parse(await api('loadState'))); } catch (e) { console.error(e); }
   for (const k of ['done','renames','kind','hidden','schedules','annDone','hiddenClasses']) S[k] = S[k] || {};
-  S.manual = S.manual || []; S.courses = S.courses || [];
+  S.manual = S.manual || []; S.courses = S.courses || []; S.classColors = S.classColors || {};
+  const savedUI = S.ui || {};
+  S.ui = {...UI_DEF, ...savedUI};
+  if (S.sound === false && !('sound' in savedUI)) S.ui.sound = 'off';
+  delete S.sound;
+  if (S.navCompact === true && S.ui.nav === 'auto') S.ui.nav = 'compact';
   if (S.filter) { S.view = {hw:'upcoming', test:'tests', all:'all', ann:'ann'}[S.filter] || 'upcoming'; delete S.filter; }
   if ('byDate' in S) { S.group = S.byDate ? 'date' : 'class'; delete S.byDate; }
   if (!S.view || S.view === 'settings') S.view = 'upcoming';
@@ -329,17 +359,29 @@ const toHex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0'))
 const mixC = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
 async function applyTheme() {
-  try {
-    const t = (await api('theme')) || {};
-    if (/^#[0-9a-f]{6}$/i.test(t.accent || '')) {
-      let L = hex2(t.accent), D = hex2(t.accent);
-      for (let i = 0; lum(L) > .16 && i < 20; i++) L = mixC(L, [0, 0, 0], .15);
-      for (let i = 0; lum(D) < .42 && i < 20; i++) D = mixC(D, [255, 255, 255], .15);
-      const r = document.documentElement.style; r.setProperty('--acc-l', toHex(L)); r.setProperty('--acc-d', toHex(D));
-    }
-  } catch (e) { console.error(e); }
-  const mq = matchMedia('(prefers-color-scheme: dark)');
-  mq.addEventListener('change', () => api('setDark', mq.matches ? 'on' : 'off').catch(() => {}));
+  try { const t = (await api('theme')) || {}; winAccent = /^#[0-9a-f]{6}$/i.test(t.accent || '') ? t.accent : null; } catch (e) { console.error(e); }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.ui.theme === 'system') applyUI(); });
+}
+function setAccent(hex) {
+  const r = document.documentElement.style;
+  if (!/^#[0-9a-f]{6}$/i.test(hex || '')) { r.removeProperty('--acc-l'); r.removeProperty('--acc-d'); return; }
+  let L = hex2(hex), D = hex2(hex);
+  for (let i = 0; lum(L) > .16 && i < 20; i++) L = mixC(L, [0, 0, 0], .15);
+  for (let i = 0; lum(D) < .42 && i < 20; i++) D = mixC(D, [255, 255, 255], .15);
+  r.setProperty('--acc-l', toHex(L)); r.setProperty('--acc-d', toHex(D));
+}
+let lastZoom = null;
+function applyUI() {
+  const u = S.ui, root = document.documentElement;
+  if (u.theme === 'system') delete root.dataset.theme; else root.dataset.theme = u.theme;
+  const dark = u.theme === 'dark' || (u.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  api('setDark', dark ? 'on' : 'off').catch(() => {});
+  setAccent(u.accent === 'windows' ? winAccent : u.accent);
+  const cl = {compactRows: u.density === 'compact', square: u.corners === 'square', tint: !!u.tint, nomotion: !u.motion, noClass: !u.showClass, noSrc: !u.showSource, noTime: !u.showTime};
+  for (const k in cl) root.classList.toggle(k, cl[k]);
+  if (u.zoom !== lastZoom) { lastZoom = u.zoom; api('zoom', String(u.zoom)).catch(() => {}); }
+  S.navCompact = u.nav === 'auto' ? null : u.nav === 'compact';
+  layout();
 }
 
 /* ---------- names ---------- */
@@ -369,8 +411,8 @@ const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const dayDiff = d => Math.round((dayStart(d) - dayStart(new Date())) / 864e5);
-const dayName = d => { const x = dayDiff(d); return x === 0 ? 'Today' : x === 1 ? 'Tomorrow' : x === -1 ? 'Yesterday' : x > 1 && x < 7 ? d.toLocaleDateString(undefined, {weekday: 'long'}) : d.toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'}); };
-const timeOf = d => d.getHours() === 23 && d.getMinutes() === 59 ? '' : d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
+const dayName = d => { const x = dayDiff(d); if (S.ui.dates === 'absolute') return d.toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'}); return x === 0 ? 'Today' : x === 1 ? 'Tomorrow' : x === -1 ? 'Yesterday' : x > 1 && x < 7 ? d.toLocaleDateString(undefined, {weekday: 'long'}) : d.toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'}); };
+const timeOf = d => d.getHours() === 23 && d.getMinutes() === 59 ? '' : d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit', hour12: S.ui.clock !== '24'});
 const dueLabel = d => dayName(d) + (timeOf(d) ? ' · ' + timeOf(d) : '');
 const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'Updated just now' : m < 60 ? `Updated ${m} min ago` : `Updated ${Math.round(m / 60)} hr ago`; };
 const inferDate = (m, d, now) => {
@@ -493,7 +535,7 @@ function tableRows(html) {
 /* ---------- what to show ---------- */
 const allItems = () => [...(S.cache?.items || []), ...(S.manual || []), ...schedItems()];
 const courseIds = () => [...new Set([...(S.courses || []).map(c => c.id), ...allItems().map(i => String(i.course))])].sort();
-const colorFor = id => PALETTE[Math.max(0, courseIds().indexOf(String(id))) % PALETTE.length];
+const colorFor = id => S.classColors[String(id)] || PALETTE[Math.max(0, courseIds().indexOf(String(id))) % PALETTE.length];
 const courseName = id => { const c = (S.courses || []).find(x => x.id === String(id)); const it = c ? null : allItems().find(i => String(i.course) === String(id)); return shortCourse(id, c ? c.name : it ? it.courseName : 'Class'); };
 const hasWork = id => allItems().some(i => String(i.course) === id && !S.hidden[i.id]);
 function isRealClass(id) {
@@ -552,7 +594,7 @@ function layout() {
 const closeNav = () => { $('#app').classList.remove('navopen'); $('#scrim').hidden = true; };
 $('#navT').onclick = () => {
   if ($('#app').classList.contains('narrow')) return closeNav();
-  S.navCompact = !$('#app').classList.contains('compact'); layout(); saveState();
+  S.ui.nav = $('#app').classList.contains('compact') ? 'expanded' : 'compact'; applyUI(); saveState();
 };
 $('#hamb').onclick = () => { $('#app').classList.add('navopen'); $('#scrim').hidden = false; $('#navlist .ni')?.focus(); };
 $('#scrim').onclick = closeNav;
@@ -572,7 +614,7 @@ function rowHTML(it, showClass) {
   return `<div class="row" data-id="${esc(it.id)}">
     <button class="ck" aria-label="Mark ${esc(it.title)} done">${ico('check')}</button>
     <div class="ti">${title}<div class="meta">${meta}</div></div>
-    <div class="due ${cls}"><b>${esc(it.over ? 'Overdue' : dayName(it.d))}</b>${esc(it.over ? dayName(it.d) : timeOf(it.d))}</div>
+    <div class="due ${cls}"><b>${esc(it.over ? 'Overdue' : dayName(it.d))}</b>${it.over ? esc(dayName(it.d)) : `<span class="tm">${esc(timeOf(it.d))}</span>`}</div>
     <button class="ibtn more" data-more="${esc(it.id)}" aria-label="More options for ${esc(it.title)}" aria-haspopup="menu" aria-expanded="false">${ico('more')}</button>
   </div>`;
 }
@@ -680,18 +722,26 @@ function snack(msg, undo) {
 $('#undo').onclick = () => { $('#snack').hidden = true; lastUndo?.(); };
 $('#snackX').onclick = () => { $('#snack').hidden = true; };
 let actx = null;
-function ding() {
+const SOUNDS = {
+  chime: [['sine', 880, 0, .35], ['sine', 1318.5, .09, .35]],
+  pop: [['sine', 520, 0, .12, 980]],
+  click: [['triangle', 1800, 0, .035]],
+  marimba: [['triangle', 523.25, 0, .3], ['triangle', 783.99, .08, .35]],
+  sparkle: [['sine', 1046.5, 0, .25], ['sine', 1318.5, .06, .25], ['sine', 1568, .12, .4]]
+};
+function ding(kind = S.ui.sound) {
+  const notes = SOUNDS[kind]; if (!notes) return;
   try {
     actx = actx || new AudioContext();
-    const t = actx.currentTime;
-    [[880, 0], [1318.5, 0.09]].forEach(([f, d]) => {
+    const t = actx.currentTime, peak = Math.max(.0002, .32 * (S.ui.volume ?? .6));
+    for (const [type, f, d, len, f2] of notes) {
       const o = actx.createOscillator(), g = actx.createGain();
-      o.type = 'sine'; o.frequency.value = f;
+      o.type = type; o.frequency.setValueAtTime(f, t + d); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d + len);
       g.gain.setValueAtTime(0.0001, t + d);
-      g.gain.exponentialRampToValueAtTime(0.22, t + d + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.35);
-      o.connect(g).connect(actx.destination); o.start(t + d); o.stop(t + d + 0.4);
-    });
+      g.gain.exponentialRampToValueAtTime(peak, t + d + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + len);
+      o.connect(g).connect(actx.destination); o.start(t + d); o.stop(t + d + len + .05);
+    }
   } catch (e) { console.error(e); }
 }
 
@@ -739,7 +789,7 @@ $('#list').addEventListener('click', async e => {
     const row = ck.closest('.row'), id = row.dataset.id;
     if (row.classList.contains('gone')) return;
     ck.classList.add('on'); row.classList.add('gone'); S.done[id] = Date.now(); saveState();
-    if (S.sound !== false) ding();
+    ding();
     setTimeout(render, 620);
     const it = allItems().find(i => i.id === id);
     snack('Completed: ' + (it ? it.title : ''), () => { delete S.done[id]; saveState(); render(); });
@@ -767,6 +817,12 @@ $('#list').addEventListener('click', async e => {
     try { await api('setToken', tok); $('#tok').value = ''; $('#tokRow').hidden = true; $('#tokS').textContent = 'New token saved on this PC.'; refreshErr = ''; snack('Token saved'); refresh(); }
     catch (er) { snack('Couldn\'t save the token: ' + er.message); }
   }
+  const sg = t.closest('[data-ui]');
+  if (sg) { const k = sg.dataset.ui; S.ui[k] = k === 'zoom' ? +sg.dataset.val : sg.dataset.val; applyUI(); saveState(); refreshSettings(); return; }
+  const ac = t.closest('[data-accent]');
+  if (ac) { S.ui.accent = ac.dataset.accent; applyUI(); saveState(); refreshSettings(); return; }
+  if (t.closest('#sndTest')) ding();
+  if (t.closest('#resetUI')) { const was = {ui: S.ui, cc: S.classColors}; S.ui = {...UI_DEF}; S.classColors = {}; applyUI(); saveState(); refreshSettings(); renderNav(); snack('Look and feel reset', () => { S.ui = was.ui; S.classColors = was.cc; applyUI(); saveState(); refreshSettings(); renderNav(); }); return; }
   if (t.closest('#reset')) { const was = S.done; S.done = {}; saveState(); renderNav(); snack('Un-checked everything', () => { S.done = was; saveState(); renderNav(); }); }
   if (t.closest('#unhide')) { const n = Object.keys(S.hidden).length; S.hidden = {}; saveState(); renderNav(); snack(n ? `Showing ${n} hidden item${n > 1 ? 's' : ''} again` : 'Nothing was hidden'); }
   if (t.closest('#rst2')) api('restart');
@@ -886,6 +942,22 @@ function settingsHTML() {
   const opts = classOptions(); opts.delete('personal');
   const sch = Object.entries(S.schedules || {});
   return `<div class="settings fadein">
+  <h2>Personalize</h2>
+  <div class="sc">${ico('sun')}<div class="sb">Theme<small>Follow Windows, or pick one</small></div>${seg('theme', [['system','System'],['light','Light'],['dark','Dark']])}</div>
+  <div class="sc col"><div style="display:flex;align-items:center;gap:16px">${ico('palette')}<div class="sb">Accent color<small>Used for buttons, checkmarks and highlights</small></div></div>
+    <div class="swatches" style="padding-left:36px"><button class="swb" data-accent="windows" aria-pressed="${S.ui.accent === 'windows'}" title="Match Windows" style="background:${esc(winAccent || '#005fb8')}">W</button>${ACCENTS.map(c => `<button class="swb" data-accent="${c}" aria-pressed="${S.ui.accent === c}" title="${c}" style="background:${c}"></button>`).join('')}<input type="color" class="cpick" id="ui-accent" value="${esc(/^#/.test(S.ui.accent) ? S.ui.accent : (winAccent || '#005fb8'))}" title="Pick any color" aria-label="Custom accent color"></div></div>
+  <div class="sc">${ico('text')}<div class="sb">Text size<small>Makes everything bigger or smaller</small></div>${seg('zoom', [['0.9','Small'],['1','Medium'],['1.12','Large'],['1.25','Extra large']])}</div>
+  <div class="sc">${ico('rows')}<div class="sb">Density<small>How much room each item gets</small></div>${seg('density', [['comfy','Comfortable'],['compact','Compact']])}</div>
+  <div class="sc">${ico('corner')}<div class="sb">Corners</div>${seg('corners', [['round','Rounded'],['square','Square']])}</div>
+  <div class="sc">${ico('drop')}<div class="sb">Tinted background<small>Blend a little of your accent color into the background</small></div>${tgl('ui-tint', S.ui.tint, 'Tinted background')}</div>
+  <div class="sc">${ico('spark')}<div class="sb">Animations</div>${tgl('ui-motion', S.ui.motion, 'Animations')}</div>
+  <h2>List</h2>
+  <div class="sc">${ico('home')}<div class="sb">Start page<small>What CheckList opens to</small></div>${sel('startView', [['last','Where I left off'],['upcoming','Assignments'],['tests','Tests'],['all','Everything'],['ann','Announcements']])}</div>
+  <div class="sc">${ico('cal')}<div class="sb">Dates</div>${sel('dates', [['relative','Today, Tomorrow, Monday'],['absolute','Fri, Dec 5']])}</div>
+  <div class="sc">${ico('clock')}<div class="sb">Time format</div>${sel('clock', [['12','9:30 PM'],['24','21:30']])}</div>
+  <div class="sc">${ico('tag')}<div class="sb">Show class names<small>Under each item when it isn't grouped by class</small></div>${tgl('ui-showClass', S.ui.showClass, 'Show class names')}</div>
+  <div class="sc">${ico('doc')}<div class="sb">Show where items came from<small>"Added by you" and "Teacher's doc" labels</small></div>${tgl('ui-showSource', S.ui.showSource, 'Show sources')}</div>
+  <div class="sc">${ico('clock')}<div class="sb">Show due times<small>The time under each due date</small></div>${tgl('ui-showTime', S.ui.showTime, 'Show due times')}</div>
   <h2>Canvas</h2>
   <div class="sc">${ico('link')}<div class="sb">Canvas address<small>Your school's Canvas site</small></div><input class="tb" id="base" value="${esc(S.base)}" spellcheck="false" style="width:min(300px,100%)"></div>
   <div class="sc">${ico('key')}<div class="sb">Access token<small id="tokS">Saved on this PC. Replace it if Canvas stops accepting it.</small></div><button class="btn" id="tokB">Replace token</button></div>
@@ -894,9 +966,13 @@ function settingsHTML() {
   <div class="sc">${ico('cal')}<div class="sb">Look ahead<small>How far ahead to show work</small></div><select class="tb" id="ahead" aria-label="Look ahead">${[7,14,21,30].map(n => `<option value="${n}" ${n === S.aheadDays ? 'selected' : ''}>${n} days</option>`).join('')}</select></div>
   <div class="sc">${ico('clock')}<div class="sb">Overdue window<small>Older overdue work stays hidden, so year-old "missing" items don't show up</small></div><select class="tb" id="miss" aria-label="Overdue window">${[3,7,14,21,30].map(n => `<option value="${n}" ${n === S.missingDays ? 'selected' : ''}>${n} days</option>`).join('')}</select></div>
   <div class="sc">${ico('filter')}<div class="sb">Hide exit cards<small>Leave out exit cards and exit tickets</small></div>${tgl('exitS', S.hideExit, 'Hide exit cards')}</div>
-  <h2>Sound and startup</h2>
-  <div class="sc">${ico('sound')}<div class="sb">Completion sound<small>Play a chime when you check something off</small></div>${tgl('snd', S.sound !== false, 'Completion sound')}</div>
+  <h2>Sound</h2>
+  <div class="sc">${ico('sound')}<div class="sb">Check-off sound</div>${sel('sound', [['chime','Chime'],['marimba','Marimba'],['sparkle','Sparkle'],['pop','Pop'],['click','Click'],['off','None']])}<button class="btn" id="sndTest" ${S.ui.sound === 'off' ? 'disabled' : ''}>Play</button></div>
+  <div class="sc">${ico('vol')}<div class="sb">Volume</div><input type="range" id="ui-volume" min="0.05" max="1" step="0.05" value="${S.ui.volume}" aria-label="Volume" ${S.ui.sound === 'off' ? 'disabled' : ''}></div>
+  <h2>Startup and refresh</h2>
   <div class="sc">${ico('power')}<div class="sb">Open at sign-in<small>Start CheckList when you sign in to Windows</small></div>${tgl('auto', false, 'Open at sign-in')}</div>
+  <div class="sc">${ico('menu')}<div class="sb">Navigation pane<small>Automatic shrinks it to icons on small windows</small></div>${sel('nav', [['auto','Automatic'],['expanded','Always open'],['compact','Icons only']])}</div>
+  <div class="sc">${ico('sync')}<div class="sb">Auto refresh<small>How often to check Canvas while CheckList is open</small></div>${sel('refreshMin', [['5','Every 5 minutes'],['15','Every 15 minutes'],['30','Every 30 minutes'],['60','Every hour'],['0','Only when I click refresh']])}</div>
   <h2>Classes</h2>
   ${classRows()}
   <h2>Teacher schedules</h2>
@@ -910,30 +986,51 @@ function settingsHTML() {
   <div class="sc">${ico('update')}<div class="sb">CheckList ${esc(version.version || '')}<small id="vtxt">${updReady ? `Version ${esc(updReady.version)} is ready to install.` : version.updates ? 'Updates download automatically and install when you restart.' : 'Automatic updates aren\'t set up in this copy.'}</small></div>${updReady ? '<button class="btn acc" id="rst2">Restart to update</button>' : version.updates ? '<button class="btn" id="chk">Check for updates</button>' : ''}</div>
   <h2>Reset</h2>
   <div class="sc">${ico('reset')}<div class="sb">Start fresh<small>Bring back items you hid, or un-check everything you've completed</small></div><button class="btn" id="unhide">Show hidden items</button><button class="btn" id="reset">Un-check all</button></div>
+  <div class="sc">${ico('palette')}<div class="sb">Reset look and feel<small>Theme, colors, text size, sounds and list options go back to default</small></div><button class="btn" id="resetUI">Reset</button></div>
   </div>`;
 }
+const ACCENTS = ['#0078d4','#0063b1','#8764b8','#744da9','#e3008c','#c30052','#e81123','#ca5010','#ff8c00','#107c10','#00b294','#038387','#2d7d9a','#767676'];
+const seg = (key, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-ui="${key}" data-val="${v}" aria-pressed="${String(S.ui[key]) === v}">${esc(l)}</button>`).join('')}</div>`;
+const sel = (key, opts) => `<select class="tb" id="ui-${key}" aria-label="${esc(key)}">${opts.map(([v, l]) => `<option value="${v}" ${String(S.ui[key]) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+function refreshSettings() { const st = $('#scroller').scrollTop; $('#list').innerHTML = settingsHTML(); loadSettingsLive(); $('#scroller').scrollTop = st; }
 function classRows() {
   const ids = [...new Set([...(S.courses || []).map(c => c.id), ...allItems().map(i => String(i.course))])].filter(id => id !== 'other' && (isRealClass(id) || S.hiddenClasses[id]));
   if (!ids.length) return '<div class="sc"><div class="sb">No classes yet<small>Classes show up here once Canvas has work for them</small></div></div>';
   return ids.map(id => ({id, name: courseName(id)})).sort((a, b) => a.name.localeCompare(b.name)).map(c => {
     const on = !S.hiddenClasses[c.id], n = allItems().filter(i => String(i.course) === c.id).length;
-    return `<div class="sc"><span class="dot" style="width:12px;height:12px;border-radius:50%;flex:none;background:${colorFor(c.id)}"></span><div class="sb">${esc(c.name)}<small>${on ? (n ? n + ' item' + (n > 1 ? 's' : '') + ' right now' : 'Current class') : 'Hidden'}</small></div>${tgl('cls-' + c.id, on, 'Show ' + c.name)}</div>`;
-  }).join('') + '<div class="hint" style="margin:6px 2px 0">Old classes with no current work, like last year\'s clubs, are left out automatically.</div>';
+    return `<div class="sc"><input type="color" class="cdot" id="col-${esc(c.id)}" value="${esc(colorFor(c.id))}" title="Change ${esc(c.name)}'s color" aria-label="${esc(c.name)} color"><div class="sb">${esc(c.name)}<small>${on ? (n ? n + ' item' + (n > 1 ? 's' : '') + ' right now' : 'Current class') : 'Hidden'}</small></div>${tgl('cls-' + c.id, on, 'Show ' + c.name)}</div>`;
+  }).join('') + '<div class="hint" style="margin:6px 2px 0">Click a dot to change a class\'s color. Old classes with no current work, like last year\'s clubs, are left out automatically.</div>';
 }
 const setTg = (id, on) => { const l = document.getElementById(id + 'L'); if (l) l.textContent = on ? 'On' : 'Off'; };
 async function loadSettingsLive() { const on = await api('getAutostart').catch(() => false); const a = $('#auto'); if (a) { a.checked = on; setTg('auto', on); } }
 $('#list').addEventListener('change', e => {
   const id = e.target.id;
   if (id === 'ahead' || id === 'miss') { S[id === 'ahead' ? 'aheadDays' : 'missingDays'] = +e.target.value; saveState(); renderNav(); snack('Saved'); refresh(true); }
+  if (id.startsWith('ui-')) {
+    const key = id.slice(3), el = e.target;
+    let v = el.type === 'checkbox' ? el.checked : el.value;
+    if (['volume', 'refreshMin'].includes(key)) v = +v;
+    if (key === 'accent') { S.ui.accent = v; applyUI(); saveState(); return refreshSettings(); }
+    S.ui[key] = v; if (el.type === 'checkbox') setTg(id, v);
+    applyUI(); saveState(); renderNav();
+    if (key === 'sound') { $('#sndTest').disabled = v === 'off'; $('#ui-volume').disabled = v === 'off'; ding(); }
+    if (key === 'volume') ding();
+    return;
+  }
+  if (id.startsWith('col-')) { S.classColors[id.slice(4)] = e.target.value; saveState(); renderNav(); return; }
   if (id.startsWith('cls-')) { const c = id.slice(4); if (e.target.checked) delete S.hiddenClasses[c]; else S.hiddenClasses[c] = Date.now(); setTg(id, e.target.checked); saveState(); renderNav(); snack(e.target.checked ? `Showing ${courseName(c)}` : `Hid ${courseName(c)}`); }
   if (id === 'exitS') { S.hideExit = e.target.checked; setTg('exitS', S.hideExit); saveState(); renderNav(); }
-  if (id === 'snd') { S.sound = e.target.checked; setTg('snd', S.sound); saveState(); if (S.sound) ding(); }
   if (id === 'auto') { const on = e.target.checked; setTg('auto', on); api('setAutostart', on ? 'on' : 'off').then(() => snack(on ? 'CheckList will open when you sign in' : 'CheckList won\'t open at sign-in')).catch(er => snack('Couldn\'t change that: ' + er.message)); }
   if (id === 'base') {
     const v = e.target.value.trim().replace(/\/+$/, '');
     if (!/^https:\/\/[\w.-]+$/.test(v)) { snack('The Canvas address should look like https://mcpsmd.instructure.com'); e.target.value = S.base; return; }
     if (v !== S.base) { S.base = v; saveState(); snack('Canvas address saved'); refresh(); }
   }
+});
+$('#list').addEventListener('input', e => {
+  const id = e.target.id;
+  if (id.startsWith('col-')) { S.classColors[id.slice(4)] = e.target.value; document.querySelectorAll('#navlist .ni[data-view="class:' + CSS.escape(id.slice(4)) + '"] .dot').forEach(d => d.style.background = e.target.value); }
+  if (id === 'ui-accent') setAccent(e.target.value);
 });
 $('#list').addEventListener('keydown', e => {
   if (e.target.id === 'sP' && !(e.ctrlKey && /^v$/i.test(e.key)) && !['Tab','Shift','Control','Escape'].includes(e.key)) e.preventDefault();
@@ -1028,7 +1125,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea,[contenteditable],q,pre')) e.preventDefault(); });
 addEventListener('focus', () => { if (S.cache && Date.now() - S.cache.at > 5 * 6e4) refresh(true); });
-setInterval(() => { if (S.cache) { if (Date.now() - S.cache.at > 15 * 6e4) refresh(true); else stampIt(); } }, 6e4);
+setInterval(() => { if (S.cache) { if (S.ui.refreshMin && Date.now() - S.cache.at > S.ui.refreshMin * 6e4) refresh(true); else stampIt(); } }, 6e4);
 setInterval(autoUpdate, 6 * 36e5);
 
 /* ---------- start ---------- */
@@ -1037,7 +1134,9 @@ async function boot() {
   layout();
   await applyTheme();
   version = await api('version').catch(() => version);
-  await loadState(); pruneOld(); layout();
+  await loadState(); pruneOld();
+  if (S.ui.startView !== 'last') S.view = S.ui.startView;
+  applyUI();
   if (!(await api('hasToken').catch(() => false))) return showWelcome('');
   render(true);
   refresh();

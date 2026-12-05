@@ -19,3 +19,16 @@ func (w *webview) SetTransparentBackground() bool {
 	}
 	return c2.PutDefaultBackgroundColor(edge.COREWEBVIEW2_COLOR{A: 0}) == nil
 }
+
+// SetZoom scales the whole page (1.0 = 100%).
+func (w *webview) SetZoom(f float64) bool {
+	c, ok := w.browser.(*edge.Chromium)
+	if !ok {
+		return false
+	}
+	ctl := c.GetController()
+	if ctl == nil {
+		return false
+	}
+	return ctl.SetZoom(f)
+}

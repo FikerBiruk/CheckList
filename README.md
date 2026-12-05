@@ -9,7 +9,8 @@ A Windows to-do list that pulls assignments from Canvas, cleans up their names, 
 - Homework and quiz dates pasted from a teacher's Google Doc schedule
 - A page for each class, which you can rename
 - Search, keyboard shortcuts, a check-off sound, and automatic updates
-- Windows 11 look: Mica background, your accent color, light and dark mode
+- Windows 11 look that follows your accent color and light or dark mode
+- Personalize almost everything: theme, accent and class colors, text size, density, corners, check-off sounds, date and time formats, start page and more
 
 ## Install
 
@@ -38,4 +39,4 @@ To release: `./build.sh 1.0.1 "What changed"`, then commit `CheckList.exe`, `lat
 
 ## Build
 
-Requires Go 1.24+. `./build.sh <version> "<notes>"` cross-compiles from any OS. `third_party/go-webview2` is a copy of github.com/jchv/go-webview2 with one addition (`transparent.go`) that lets the Mica backdrop show through.
+Requires Go 1.24+. `./build.sh <version> "<notes>"` cross-compiles from any OS. `third_party/go-webview2` is a copy of github.com/jchv/go-webview2 with two small additions (`transparent.go`, `pkg/edge/zoom.go`) for page background and text size.

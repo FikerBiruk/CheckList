@@ -124,6 +124,18 @@ func dispatch(method string, raw json.RawMessage) (any, error) {
 		return s
 	}
 	switch method {
+	case "zoom":
+		var f float64
+		fmt.Sscan(str(0), &f)
+		if f < 0.7 || f > 1.6 {
+			return nil, errors.New("zoom out of range")
+		}
+		ok := make(chan bool, 1)
+		w.Dispatch(func() {
+			z, is := w.(interface{ SetZoom(float64) bool })
+			ok <- is && z.SetZoom(f)
+		})
+		return <-ok, nil
 	case "theme":
 		return currentTheme, nil
 	case "setDark":

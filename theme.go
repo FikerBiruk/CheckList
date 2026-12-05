@@ -13,7 +13,6 @@ import (
 var (
 	dwmapi                    = windows.NewLazySystemDLL("dwmapi.dll")
 	procDwmSetWindowAttribute = dwmapi.NewProc("DwmSetWindowAttribute")
-	procDwmExtendFrame        = dwmapi.NewProc("DwmExtendFrameIntoClientArea")
 )
 
 const (
@@ -68,12 +67,10 @@ func applyTheme(hwnd uintptr, transparent func() bool) themeInfo {
 	if t.Dark {
 		setDWMInt(hwnd, dwmwaUseImmersiveDarkMode, 1)
 	}
+	// Mica on the title bar only. The page keeps its own solid background:
+	// a see-through page over an extended frame rendered white on some PCs.
 	if t.Build >= 22621 {
-		margins := [4]int32{-1, -1, -1, -1}
-		r, _, _ := procDwmExtendFrame.Call(hwnd, uintptr(unsafe.Pointer(&margins)))
-		if r == 0 && setDWMInt(hwnd, dwmwaSystemBackdropType, dwmsbtMainWindow) {
-			t.Mica = transparent()
-		}
+		setDWMInt(hwnd, dwmwaSystemBackdropType, dwmsbtMainWindow)
 	}
 	currentTheme = t
 	return t

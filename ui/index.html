@@ -79,7 +79,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <style>
 .app{display:grid;grid-template-columns:auto minmax(0,1fr);height:100%}
 /* ---------- navigation pane ---------- */
-nav{width:288px;display:flex;flex-direction:column;padding:4px 4px 8px;overflow:hidden;transition:width .2s cubic-bezier(.1,.9,.2,1)}
+nav{width:clamp(220px,28vw,288px);display:flex;flex-direction:column;padding:4px 4px 8px;overflow:hidden;transition:width .2s cubic-bezier(.1,.9,.2,1)}
 .navtop{display:flex;align-items:center;gap:4px;height:40px;padding:0 2px;margin-bottom:4px}
 .brand{display:flex;align-items:center;gap:10px;font:600 12px/16px var(--font);white-space:nowrap}
 .brand svg{width:18px;height:18px;color:var(--acc)}
@@ -329,7 +329,6 @@ const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ?
 async function applyTheme() {
   try {
     const t = (await api('theme')) || {};
-    if (t.mica) document.documentElement.classList.add('mica');
     if (/^#[0-9a-f]{6}$/i.test(t.accent || '')) {
       let L = hex2(t.accent), D = hex2(t.accent);
       for (let i = 0; lum(L) > .16 && i < 20; i++) L = mixC(L, [0, 0, 0], .15);
@@ -536,8 +535,8 @@ function go(v) {
 }
 function layout() {
   const w = innerWidth, app = $('#app');
-  app.classList.toggle('narrow', w < 640);
-  app.classList.toggle('compact', w >= 640 && (S.navCompact ?? w < 900));
+  app.classList.toggle('narrow', w < 600);
+  app.classList.toggle('compact', w >= 600 && (S.navCompact ?? w < 720));
 }
 const closeNav = () => { $('#app').classList.remove('navopen'); $('#scrim').hidden = true; };
 $('#navT').onclick = () => {

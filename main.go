@@ -92,12 +92,7 @@ func main() {
 	defer w.Destroy()
 	w.SetSize(380, 480, webview2.HintMin)
 	hwnd := uintptr(w.Window())
-	applyTheme(hwnd, func() bool {
-		if t, ok := w.(interface{ SetTransparentBackground() bool }); ok {
-			return t.SetTransparentBackground()
-		}
-		return false
-	})
+	applyTheme(hwnd, nil)
 	w.Bind("cl_call", func(id int, method string, args string) {
 		go func() {
 			res, err := dispatch(method, json.RawMessage(args))

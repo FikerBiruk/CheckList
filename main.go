@@ -82,7 +82,7 @@ func main() {
 		AutoFocus: true,
 		DataPath:  webDataDir,
 		WindowOptions: webview2.WindowOptions{
-			Title: "CheckList", Width: 560, Height: 860, IconId: 1, Center: true,
+			Title: "CheckList", Width: 1000, Height: 740, IconId: 1, Center: true,
 		},
 	})
 	if w == nil {
@@ -90,7 +90,14 @@ func main() {
 		return
 	}
 	defer w.Destroy()
-	w.SetSize(400, 480, webview2.HintMin)
+	w.SetSize(380, 480, webview2.HintMin)
+	hwnd := uintptr(w.Window())
+	applyTheme(hwnd, func() bool {
+		if t, ok := w.(interface{ SetTransparentBackground() bool }); ok {
+			return t.SetTransparentBackground()
+		}
+		return false
+	})
 	w.Bind("cl_call", func(id int, method string, args string) {
 		go func() {
 			res, err := dispatch(method, json.RawMessage(args))
@@ -122,6 +129,12 @@ func dispatch(method string, raw json.RawMessage) (any, error) {
 		return s
 	}
 	switch method {
+	case "theme":
+		return currentTheme, nil
+	case "setDark":
+		dark := str(0) == "on"
+		w.Dispatch(func() { setDarkTitleBar(uintptr(w.Window()), dark) })
+		return true, nil
 	case "version":
 		return map[string]any{"version": Version, "updates": UpdateRepo != ""}, nil
 	case "loadState":

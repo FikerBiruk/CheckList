@@ -7,7 +7,9 @@ A Windows to-do list that pulls assignments from Canvas, cleans up their names, 
 - Your own assignments, with edit and delete
 - Canvas announcements, with task-like sentences highlighted
 - Homework and quiz dates pasted from a teacher's Google Doc schedule
+- A page for each class, which you can rename
 - Search, keyboard shortcuts, a check-off sound, and automatic updates
+- Windows 11 look: Mica background, your accent color, light and dark mode
 
 ## Install
 
@@ -24,7 +26,8 @@ To uninstall, use **Settings → Apps → Installed apps → CheckList**.
 | `N` | Add an assignment |
 | `R` / `F5` | Refresh from Canvas |
 | `/` or `Ctrl+F` | Search |
-| `1`–`4` | Assignments, Tests, All, Announcements |
+| `1`–`4` | Assignments, Tests, Everything, Announcements |
+| `Ctrl+,` | Settings |
 | `Esc` | Close panels / clear search |
 
 ## Updates
@@ -35,4 +38,4 @@ To release: `./build.sh 1.0.1 "What changed"`, then commit `CheckList.exe`, `lat
 
 ## Build
 
-Requires Go 1.24+. `./build.sh <version> "<notes>"` cross-compiles from any OS.
+Requires Go 1.24+. `./build.sh <version> "<notes>"` cross-compiles from any OS. `third_party/go-webview2` is a copy of github.com/jchv/go-webview2 with one addition (`transparent.go`) that lets the Mica backdrop show through.

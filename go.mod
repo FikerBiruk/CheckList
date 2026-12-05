@@ -17,3 +17,4 @@ require (
 )
 
 replace golang.org/x/image => github.com/golang/image v0.24.0
+replace github.com/jchv/go-webview2 => ./third_party/go-webview2

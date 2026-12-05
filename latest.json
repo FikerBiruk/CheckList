@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "98d18c8f3c057f769ee2425d728e1588128b5df92beaf144bf93df47c6887522",
-  "notes": "First release."
+  "sha256": "14a8f04f07b5fd65917bb6d063d9038538e2e376cc1a70d6f66503d596e0f5f0",
+  "notes": "New Windows 11 design: Mica, your accent color, navigation pane, class pages and a proper settings page."
 }

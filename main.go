@@ -57,6 +57,14 @@ func main() {
 		uninstall()
 		return
 	}
+	for _, a := range os.Args[1:] {
+		if a == "--background" {
+			startHidden = true
+		}
+		if strings.HasPrefix(strings.ToLower(a), "checklist:") {
+			pendingLaunch = a
+		}
+	}
 	self, _ := os.Executable()
 	if !strings.EqualFold(filepath.Clean(self), filepath.Clean(installExe)) {
 		if err := install(self); err != nil {
@@ -93,6 +101,7 @@ func main() {
 	w.SetSize(380, 480, webview2.HintMin)
 	hwnd := uintptr(w.Window())
 	applyTheme(hwnd, nil)
+	setupDesktop(hwnd)
 	w.Bind("cl_call", func(id int, method string, args string) {
 		go func() {
 			res, err := dispatch(method, json.RawMessage(args))
@@ -136,6 +145,24 @@ func dispatch(method string, raw json.RawMessage) (any, error) {
 			ok <- is && z.SetZoom(f)
 		})
 		return <-ok, nil
+	case "notify":
+		return true, notify(str(0), str(1))
+	case "setCloseToTray":
+		closeToTray = str(0) != "off"
+		return true, nil
+	case "setHotkey":
+		ok := make(chan bool, 1)
+		w.Dispatch(func() { ok <- setHotkey(str(0)) })
+		return <-ok, nil
+	case "setMini":
+		done := make(chan bool, 1)
+		w.Dispatch(func() { setMini(str(0) == "on"); done <- miniOn })
+		return <-done, nil
+	case "quit":
+		w.Dispatch(quitApp)
+		return true, nil
+	case "canvasWrite":
+		return canvasWrite(str(0), str(1), str(2), str(3))
 	case "theme":
 		return currentTheme, nil
 	case "setDark":
@@ -189,7 +216,7 @@ func dispatch(method string, raw json.RawMessage) (any, error) {
 		}
 		defer k.Close()
 		if str(0) == "on" {
-			return true, k.SetStringValue("CheckList", `"`+installExe+`"`)
+			return true, k.SetStringValue("CheckList", `"`+installExe+`" --background`)
 		}
 		k.DeleteValue("CheckList")
 		return true, nil
@@ -228,6 +255,31 @@ func canvasGet(base, url string) (any, error) {
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 20<<20))
 	return map[string]any{"status": resp.StatusCode, "link": resp.Header.Get("Link"), "body": string(body)}, nil
+}
+
+// canvasWrite marks items done or not done in Canvas's own planner. Only the
+// planner-overrides endpoint is allowed.
+func canvasWrite(method, base, url, body string) (any, error) {
+	base = strings.TrimRight(base, "/")
+	if (method != "POST" && method != "PUT") || !strings.HasPrefix(base, "https://") || !strings.HasPrefix(url, base+"/api/v1/planner/overrides") {
+		return nil, errors.New("not allowed")
+	}
+	b, err := os.ReadFile(authPath)
+	if err != nil {
+		return map[string]any{"status": 401}, nil
+	}
+	tok := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(string(b)), "Authorization: Bearer"))
+	req, _ := http.NewRequest(method, url, strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+tok)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("User-Agent", "CheckList/"+Version)
+	resp, err := httpc.Do(req)
+	if err != nil {
+		return map[string]any{"status": 0, "error": err.Error()}, nil
+	}
+	defer resp.Body.Close()
+	rb, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	return map[string]any{"status": resp.StatusCode, "body": string(rb)}, nil
 }
 
 // ---------- updates (from github.com/<UpdateRepo>, file latest.json on main) ----------
@@ -366,6 +418,11 @@ func uninstall() {
 	ps(`$s=@([Environment]::GetFolderPath('Programs'),[Environment]::GetFolderPath('Desktop'))
 foreach($p in $s){ $f=Join-Path $p 'CheckList.lnk'; if(Test-Path $f){ Remove-Item $f } }`)
 	registry.DeleteKey(registry.CURRENT_USER, uninstallKey)
+	registry.DeleteKey(registry.CURRENT_USER, `Software\Classes\checklist\shell\open\command`)
+	registry.DeleteKey(registry.CURRENT_USER, `Software\Classes\checklist\shell\open`)
+	registry.DeleteKey(registry.CURRENT_USER, `Software\Classes\checklist\shell`)
+	registry.DeleteKey(registry.CURRENT_USER, `Software\Classes\checklist`)
+	registry.DeleteKey(registry.CURRENT_USER, `Software\Classes\AppUserModelId\`+appID)
 	if k, err := registry.OpenKey(registry.CURRENT_USER, runKey, registry.SET_VALUE); err == nil {
 		k.DeleteValue("CheckList")
 		k.Close()

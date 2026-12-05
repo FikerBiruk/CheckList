@@ -2,6 +2,13 @@
 
 A Windows to-do list that pulls assignments from Canvas, cleans up their names, and groups them by class.
 
+- A Today page with a progress ring, streaks, countdowns and confetti when you finish the day
+- A Plan board: drag work onto the day you'll actually do it
+- Quick add from any app with Ctrl+Shift+Space: type "calc ws fri 7pm" and the class, day and time are filled in
+- Evening reminders and a morning summary as Windows notifications, from the system tray
+- Check-offs sync to Canvas's own To Do
+- Mini mode: a small always-on-top window of today's list
+- Notes and checklist steps on every assignment
 - Assignments and tests from Canvas, sorted by class or by date
 - Overdue work from the last two weeks, in red
 - Your own assignments, with edit and delete
@@ -24,10 +31,12 @@ To uninstall, use **Settings → Apps → Installed apps → CheckList**.
 
 | Key | Action |
 | --- | --- |
-| `N` | Add an assignment |
+| `N` | Quick add |
+| `Ctrl+Shift+Space` | Quick add from any app |
+| `M` | Mini mode |
 | `R` / `F5` | Refresh from Canvas |
 | `/` or `Ctrl+F` | Search |
-| `1`–`4` | Assignments, Tests, Everything, Announcements |
+| `1`–`6` | Today, Plan, Assignments, Tests, Everything, Announcements |
 | `Ctrl+,` | Settings |
 | `Esc` | Close panels / clear search |
 
@@ -40,3 +49,9 @@ To release: `./build.sh 1.0.1 "What changed"`, then commit `CheckList.exe`, `lat
 ## Build
 
 Requires Go 1.24+. `./build.sh <version> "<notes>"` cross-compiles from any OS. `third_party/go-webview2` is a copy of github.com/jchv/go-webview2 with two small additions (`transparent.go`, `pkg/edge/zoom.go`) for page background and text size.
+
+## Credits
+
+- [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, MIT License
+- [canvas-confetti](https://github.com/catdad/canvas-confetti) by Kiril Vatev, ISC License
+- [go-webview2](https://github.com/jchv/go-webview2), MIT License

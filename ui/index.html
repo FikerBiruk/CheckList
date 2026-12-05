@@ -104,6 +104,11 @@ nav{width:clamp(220px,28vw,288px);display:flex;flex-direction:column;padding:4px
 .ni .ct{color:var(--t2);font-size:12px;font-variant-numeric:tabular-nums}
 .ni .bd{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--acc);color:var(--onacc);font:600 10px/16px var(--font);text-align:center}
 .ni .dot{width:10px;height:10px;border-radius:50%;flex:none;margin:0 3px}
+.nrow{position:relative}
+.nhide{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:4px;background:none;color:var(--t2);display:grid;place-items:center;opacity:0}
+.nrow:hover .nhide,.nhide:focus-visible{opacity:1}.nhide:hover{background:var(--sub);color:var(--t1)}
+.nrow:hover .ni .lb{padding-right:28px}
+.compact .nhide{display:none}
 .cap{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;font:600 12px/16px var(--font);color:var(--t2);padding:10px 14px 6px;white-space:nowrap;border-radius:4px;text-align:left}
 .cap:hover{color:var(--t1)}.cap svg{width:12px;height:12px;transition:transform .15s}.cap[aria-expanded=true] svg{transform:rotate(90deg)}
 .sep{height:1px;background:var(--div);margin:6px 4px}
@@ -326,7 +331,7 @@ const ico = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const PALETTE = ['#4f6bed','#e3008c','#00a36c','#ca5010','#0099bc','#8764b8','#d13438','#498205','#c19c00','#038387'];
 const UI_DEF = {theme:'system', accent:'windows', zoom:1, density:'comfy', corners:'round', tint:false, motion:true, startView:'last', dates:'relative', clock:'12', showClass:true, showSource:true, showTime:true, sound:'chime', volume:0.6, refreshMin:15, nav:'auto'};
 let winAccent = null;
-let S = {ui:{}, classColors:{}, base:'https://mcpsmd.instructure.com', done:{}, renames:{}, kind:{}, hidden:{}, missingDays:14, aheadDays:14, hideExit:false, group:'class', view:'upcoming', navCompact:null, sound:true, cache:null, manual:[], schedules:{}, courses:[], annDone:{}, hiddenClasses:{}, navClassesOpen:true};
+let S = {ui:{}, classColors:{}, base:'https://mcpsmd.instructure.com', done:{}, renames:{}, kind:{}, hidden:{}, missingDays:14, aheadDays:14, hideExit:false, group:'class', view:'upcoming', navCompact:null, sound:true, cache:null, manual:[], schedules:{}, courses:[], annDone:{}, hiddenClasses:{}, shownClasses:{}, navClassesOpen:true};
 let snackT = null, lastUndo = null, query = '', busy = false, version = {version:'', updates:false}, showDone = false, refreshErr = '', updReady = null, pendingSched = null, dlgClose = null, flyFor = null;
 
 /* ---------- bridge to the app ---------- */
@@ -341,7 +346,7 @@ let saveQ = Promise.resolve();
 const saveState = () => (saveQ = saveQ.then(() => api('saveState', JSON.stringify(S))).catch(e => console.error(e)));
 async function loadState() {
   try { Object.assign(S, JSON.parse(await api('loadState'))); } catch (e) { console.error(e); }
-  for (const k of ['done','renames','kind','hidden','schedules','annDone','hiddenClasses']) S[k] = S[k] || {};
+  for (const k of ['done','renames','kind','hidden','schedules','annDone','hiddenClasses','shownClasses']) S[k] = S[k] || {};
   S.manual = S.manual || []; S.courses = S.courses || []; S.classColors = S.classColors || {};
   const savedUI = S.ui || {};
   S.ui = {...UI_DEF, ...savedUI};
@@ -538,13 +543,19 @@ const courseIds = () => [...new Set([...(S.courses || []).map(c => c.id), ...all
 const colorFor = id => S.classColors[String(id)] || PALETTE[Math.max(0, courseIds().indexOf(String(id))) % PALETTE.length];
 const courseName = id => { const c = (S.courses || []).find(x => x.id === String(id)); const it = c ? null : allItems().find(i => String(i.course) === String(id)); return shortCourse(id, c ? c.name : it ? it.courseName : 'Class'); };
 const hasWork = id => allItems().some(i => String(i.course) === id && !S.hidden[i.id]);
+const courseOf = id => (S.courses || []).find(x => x.id === String(id));
+function isEnded(id) { const c = courseOf(id), end = Date.parse(c?.end || ''); return !isNaN(end) && end < Date.now(); }
 function isRealClass(id) {
   id = String(id);
   if (S.hiddenClasses[id]) return false;
-  if (hasWork(id)) return true;
-  const c = (S.courses || []).find(x => x.id === id); if (!c) return false;
-  const end = Date.parse(c.end || ''), start = Date.parse(c.start || '');
-  return !isNaN(end) && end > Date.now() && (isNaN(start) || start < Date.now() + 30 * 864e5);
+  if (S.shownClasses[id] || hasWork(id)) return true;
+  return !!courseOf(id) && !isEnded(id);
+}
+const knownClasses = () => [...new Set([...(S.courses || []).map(c => c.id), ...allItems().map(i => String(i.course))])].filter(id => id !== 'other');
+function hideClass(c) {
+  const n = courseName(c); S.hiddenClasses[c] = Date.now(); delete S.shownClasses[c]; saveState();
+  if (S.view === 'class:' + c) go('upcoming'); else render();
+  snack(`Hid ${n}`, () => { delete S.hiddenClasses[c]; saveState(); render(); });
 }
 const matches = (...xs) => !query || xs.some(x => String(x || '').toLowerCase().includes(query));
 function visible() {
@@ -570,11 +581,11 @@ function renderNav() {
   const vis = visible(), na = anns().length;
   const item = (v, label, icon, badge) => `<button class="ni" data-view="${esc(v)}" aria-current="${S.view === v}" title="${esc(label)}">${icon}<span class="lb">${esc(label)}</span>${badge ? `<span class="bd">${badge}</span>` : ''}</button>`;
   let h = item('upcoming', 'Assignments', ico('cal')) + item('tests', 'Tests', ico('test')) + item('all', 'Everything', ico('all')) + item('ann', 'Announcements', ico('ann'), na || '');
-  const cls = [...new Set(vis.map(i => String(i.course)))].filter(id => id !== 'other');
+  const cls = knownClasses().filter(isRealClass);
   if (cls.length) {
     h += `<div class="sep"></div><button class="cap" id="capT" aria-expanded="${S.navClassesOpen}">${ico('chev')}<span>Classes</span></button>`;
     if (S.navClassesOpen || $('#app').classList.contains('compact')) h += cls.map(id => ({id, name: courseName(id)})).sort((a, b) => a.name.localeCompare(b.name))
-      .map(c => item('class:' + c.id, c.name, `<span class="dot" style="background:${colorFor(c.id)}"></span>`)).join('');
+      .map(c => `<div class="nrow">${item('class:' + c.id, c.name, `<span class="dot" style="background:${colorFor(c.id)}"></span>`)}<button class="nhide" data-hidecls="${esc(c.id)}" title="Hide ${esc(c.name)}" aria-label="Hide ${esc(c.name)}">${ico('hide')}</button></div>`).join('');
   }
   $('#navlist').innerHTML = h;
   $('#navSet').setAttribute('aria-current', S.view === 'settings');
@@ -598,7 +609,7 @@ $('#navT').onclick = () => {
 };
 $('#hamb').onclick = () => { $('#app').classList.add('navopen'); $('#scrim').hidden = false; $('#navlist .ni')?.focus(); };
 $('#scrim').onclick = closeNav;
-$('#nav').addEventListener('click', e => { if (e.target.closest('#capT')) { S.navClassesOpen = !S.navClassesOpen; saveState(); return renderNav(); } const b = e.target.closest('[data-view]'); if (b) go(b.dataset.view); });
+$('#nav').addEventListener('click', e => { const hc = e.target.closest('[data-hidecls]'); if (hc) return hideClass(hc.dataset.hidecls); if (e.target.closest('#capT')) { S.navClassesOpen = !S.navClassesOpen; saveState(); return renderNav(); } const b = e.target.closest('[data-view]'); if (b) go(b.dataset.view); });
 addEventListener('resize', layout);
 
 /* ---------- render ---------- */
@@ -849,12 +860,7 @@ $('#bars').addEventListener('click', e => {
   if (gv) { go(gv.dataset.view); if (gv.dataset.goto === 'sched') setTimeout(() => { $('#schedCard')?.scrollIntoView({block: 'center', behavior: 'smooth'}); $('#sP')?.focus(); }, 60); }
 });
 $('#head').addEventListener('click', e => {
-  if (e.target.closest('#hideC')) {
-    const c = S.view.slice(6), n = courseName(c);
-    S.hiddenClasses[c] = Date.now(); saveState(); go('upcoming');
-    snack(`Hid ${n}. Bring it back in Settings`, () => { delete S.hiddenClasses[c]; saveState(); go('class:' + c); });
-    return;
-  }
+  if (e.target.closest('#hideC')) return hideClass(S.view.slice(6));
   if (!e.target.closest('#ren')) return;
   const c = S.view.slice(6), inp = document.createElement('input');
   inp.className = 'tb'; inp.style.cssText = 'font:600 24px/32px var(--disp);height:40px;max-width:360px'; inp.value = courseName(c); inp.maxLength = 40;
@@ -994,12 +1000,13 @@ const seg = (key, opts) => `<div class="seg" role="group">${opts.map(([v, l]) =>
 const sel = (key, opts) => `<select class="tb" id="ui-${key}" aria-label="${esc(key)}">${opts.map(([v, l]) => `<option value="${v}" ${String(S.ui[key]) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
 function refreshSettings() { const st = $('#scroller').scrollTop; $('#list').innerHTML = settingsHTML(); loadSettingsLive(); $('#scroller').scrollTop = st; }
 function classRows() {
-  const ids = [...new Set([...(S.courses || []).map(c => c.id), ...allItems().map(i => String(i.course))])].filter(id => id !== 'other' && (isRealClass(id) || S.hiddenClasses[id]));
-  if (!ids.length) return '<div class="sc"><div class="sb">No classes yet<small>Classes show up here once Canvas has work for them</small></div></div>';
-  return ids.map(id => ({id, name: courseName(id)})).sort((a, b) => a.name.localeCompare(b.name)).map(c => {
-    const on = !S.hiddenClasses[c.id], n = allItems().filter(i => String(i.course) === c.id).length;
-    return `<div class="sc"><input type="color" class="cdot" id="col-${esc(c.id)}" value="${esc(colorFor(c.id))}" title="Change ${esc(c.name)}'s color" aria-label="${esc(c.name)} color"><div class="sb">${esc(c.name)}<small>${on ? (n ? n + ' item' + (n > 1 ? 's' : '') + ' right now' : 'Current class') : 'Hidden'}</small></div>${tgl('cls-' + c.id, on, 'Show ' + c.name)}</div>`;
-  }).join('') + '<div class="hint" style="margin:6px 2px 0">Click a dot to change a class\'s color. Old classes with no current work, like last year\'s clubs, are left out automatically.</div>';
+  const ids = knownClasses();
+  if (!ids.length) return '<div class="sc"><div class="sb">No classes yet<small>They show up here after CheckList connects to Canvas</small></div></div>';
+  return ids.map(id => ({id, name: courseName(id)})).sort((a, b) => (isRealClass(b.id) - isRealClass(a.id)) || a.name.localeCompare(b.name)).map(c => {
+    const on = isRealClass(c.id), n = allItems().filter(i => String(i.course) === c.id).length;
+    const why = S.hiddenClasses[c.id] ? 'Hidden by you' : !on && isEnded(c.id) ? 'Ended. Hidden automatically' : n ? `${n} item${n > 1 ? 's' : ''} right now` : 'Nothing due right now';
+    return `<div class="sc"><input type="color" class="cdot" id="col-${esc(c.id)}" value="${esc(colorFor(c.id))}" title="Change ${esc(c.name)}'s color" aria-label="${esc(c.name)} color"><div class="sb">${esc(c.name)}<small>${why}</small></div>${tgl('cls-' + c.id, on, 'Show ' + c.name)}</div>`;
+  }).join('') + '<div class="hint" style="margin:6px 2px 0">Click a dot to change a class\'s color. You can also hide a class by hovering over it in the left pane.</div>';
 }
 const setTg = (id, on) => { const l = document.getElementById(id + 'L'); if (l) l.textContent = on ? 'On' : 'Off'; };
 async function loadSettingsLive() { const on = await api('getAutostart').catch(() => false); const a = $('#auto'); if (a) { a.checked = on; setTg('auto', on); } }
@@ -1018,7 +1025,7 @@ $('#list').addEventListener('change', e => {
     return;
   }
   if (id.startsWith('col-')) { S.classColors[id.slice(4)] = e.target.value; saveState(); renderNav(); return; }
-  if (id.startsWith('cls-')) { const c = id.slice(4); if (e.target.checked) delete S.hiddenClasses[c]; else S.hiddenClasses[c] = Date.now(); setTg(id, e.target.checked); saveState(); renderNav(); snack(e.target.checked ? `Showing ${courseName(c)}` : `Hid ${courseName(c)}`); }
+  if (id.startsWith('cls-')) { const c = id.slice(4), on = e.target.checked; if (on) { delete S.hiddenClasses[c]; S.shownClasses[c] = Date.now(); } else { S.hiddenClasses[c] = Date.now(); delete S.shownClasses[c]; } saveState(); renderNav(); refreshSettings(); snack(on ? `Showing ${courseName(c)}` : `Hid ${courseName(c)}`); }
   if (id === 'exitS') { S.hideExit = e.target.checked; setTg('exitS', S.hideExit); saveState(); renderNav(); }
   if (id === 'auto') { const on = e.target.checked; setTg('auto', on); api('setAutostart', on ? 'on' : 'off').then(() => snack(on ? 'CheckList will open when you sign in' : 'CheckList won\'t open at sign-in')).catch(er => snack('Couldn\'t change that: ' + er.message)); }
   if (id === 'base') {

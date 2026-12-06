@@ -13,7 +13,7 @@ A Windows to-do list that pulls assignments from Canvas, cleans up their names, 
 - Overdue work from the last two weeks, in red
 - Your own assignments, with edit and delete
 - Canvas announcements, with task-like sentences highlighted
-- Homework and quiz dates pasted from a teacher's Google Doc schedule
+- Homework and quiz dates from a teacher's Google Doc schedule, synced automatically through a small Apps Script in your own Google account, or updated in one click
 - A page for each class, which you can rename
 - Search, keyboard shortcuts, a check-off sound, and automatic updates
 - Windows 11 look that follows your accent color and light or dark mode

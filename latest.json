@@ -1,6 +1,6 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "99cc93ee0c757c48fb2bd074fd40c0286384e99db745eae95edfb59ba716f7c0",
-  "notes": "Custom-drawn icons that follow your accent color, and no more streak."
+  "sha256": "44374b7a402389b4bbe051905b1340a201c9052352f26d1828c49ff288b95cdd",
+  "notes": "Teacher schedules can sync automatically, or update in one click. Fewer out-of-date warnings."
 }

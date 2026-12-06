@@ -163,6 +163,22 @@ func dispatch(method string, raw json.RawMessage) (any, error) {
 		return true, nil
 	case "canvasWrite":
 		return canvasWrite(str(0), str(1), str(2), str(3))
+	case "clipSeq":
+		return clipSeq(), nil
+	case "clipHTML":
+		return clipHTML()
+	case "fetchSchedule":
+		u := str(0)
+		if !strings.HasPrefix(u, "https://script.google.com/macros/s/") {
+			return nil, errors.New("that isn't an Apps Script web app link")
+		}
+		resp, err := httpc.Get(u)
+		if err != nil {
+			return map[string]any{"status": 0, "error": err.Error()}, nil
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
+		return map[string]any{"status": resp.StatusCode, "type": resp.Header.Get("Content-Type"), "body": string(b)}, nil
 	case "theme":
 		return currentTheme, nil
 	case "setDark":

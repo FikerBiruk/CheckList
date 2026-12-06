@@ -163,6 +163,8 @@ func dispatch(method string, raw json.RawMessage) (any, error) {
 		return true, nil
 	case "canvasWrite":
 		return canvasWrite(str(0), str(1), str(2), str(3))
+	case "setClip":
+		return true, setClipText(str(0))
 	case "clipSeq":
 		return clipSeq(), nil
 	case "clipHTML":

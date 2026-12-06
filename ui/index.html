@@ -2112,6 +2112,12 @@ async function autoSync(force) {
   S.syncAt = Date.now(); S.syncErr = n ? '' : 'Connected, but no "Week of…" tables were found in the docs.'; saveState();
   return n;
 }
+async function copyText(text) {
+  try { await api('setClip', text); return; } catch (e) { console.warn(e); }
+  try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return; } } catch (e) { console.warn(e); }
+  const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; document.body.append(ta); ta.select();
+  const ok = document.execCommand('copy'); ta.remove(); if (!ok) throw new Error('your clipboard is blocked');
+}
 function scriptCode() {
   const docs = {}; for (const [k, v] of Object.entries(S.schedules || {})) { const d = docId(v.url); if (d) docs[k] = d; }
   return `// CheckList schedule sync. Runs as you and reads only the docs listed here.
@@ -2295,7 +2301,7 @@ $('#list').addEventListener('click', async e => {
   if (su) return quickUpdate(su.dataset.supd);
   if (t.closest('#copyScript')) {
     if (!Object.values(S.schedules).some(v => docId(v.url))) return snack('Add a doc link to a schedule first, so the script knows which doc to read.');
-    try { await navigator.clipboard.writeText(scriptCode()); snack('Setup script copied'); } catch (er) { snack('Couldn\'t copy: ' + er.message); }
+    try { await copyText(scriptCode()); snack('Setup script copied'); } catch (er) { snack('Couldn\'t copy: ' + er.message); }
   }
   if (t.closest('#openGas')) api('openUrl', 'https://script.google.com/home/projects/create').catch(console.error);
   if (t.closest('#syncGo') || t.closest('#syncNow')) {

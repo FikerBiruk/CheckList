@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 var (
@@ -70,4 +72,36 @@ func clipHTML() (string, error) {
 		return raw[i:], nil
 	}
 	return "", nil
+}
+
+var (
+	procEmptyClipboard   = user32.NewProc("EmptyClipboard")
+	procSetClipboardData = user32.NewProc("SetClipboardData")
+	procGlobalAlloc      = kernel32.NewProc("GlobalAlloc")
+)
+
+// setClipText puts plain text on the clipboard (for the "Copy setup script" button).
+func setClipText(s string) error {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	u, err := windows.UTF16FromString(s)
+	if err != nil {
+		return err
+	}
+	if r, _, _ := procOpenClipboard.Call(0); r == 0 {
+		return errors.New("clipboard busy, try again")
+	}
+	defer procCloseClipboard.Call()
+	procEmptyClipboard.Call()
+	h, _, _ := procGlobalAlloc.Call(0x0002 /* GMEM_MOVEABLE */, uintptr(len(u)*2))
+	if h == 0 {
+		return errors.New("out of memory")
+	}
+	p, _, _ := procGlobalLock.Call(h)
+	copy(unsafe.Slice((*uint16)(unsafe.Pointer(p)), len(u)), u)
+	procGlobalUnlock.Call(h)
+	if r, _, _ := procSetClipboardData.Call(13 /* CF_UNICODETEXT */, h); r == 0 {
+		return errors.New("couldn't set the clipboard")
+	}
+	return nil
 }

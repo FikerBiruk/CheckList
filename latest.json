@@ -1,6 +1,6 @@
 {
-  "version": "1.6.0",
+  "version": "1.6.1",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "44374b7a402389b4bbe051905b1340a201c9052352f26d1828c49ff288b95cdd",
-  "notes": "Teacher schedules can sync automatically, or update in one click. Fewer out-of-date warnings."
+  "sha256": "44670221dee3996ef8ba36e6fd7d8e1b6fcbbf1f3f56022d40e188002118038c",
+  "notes": "Fixed the Copy setup script button."
 }

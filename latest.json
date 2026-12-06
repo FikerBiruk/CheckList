@@ -1,6 +1,6 @@
 {
-  "version": "1.7.0",
+  "version": "1.7.1",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "fa4c0c0fc5ab6d02084e4181c05349966953a2389ca8c7d8354e59a552a2b9d6",
-  "notes": "Teacher schedules: paste the doc link once, sign in to Google once, and they stay up to date on their own."
+  "sha256": "6cffa6fb6feb6e9e92979a5178b07f60fb0ba18073996ce68ec2dce54b4338db",
+  "notes": "Teacher docs are matched to the right class automatically, and a doc filed under the wrong class gets moved."
 }

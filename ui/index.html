@@ -1730,6 +1730,7 @@ function barsHTML() {
   let h = '';
   if (updReady) h += `<div class="bar info">${ico('update')}<div class="bt"><b>Update ready</b>CheckList ${esc(updReady.version)} is downloaded.${updReady.notes ? ' ' + esc(updReady.notes) : ''}</div><button class="btn acc" data-act="restart">Restart now</button></div>`;
   if (refreshErr) h += `<div class="bar err">${ico('err')}<div class="bt"><b>Couldn't refresh</b>${esc(refreshErr)}</div>${/token/i.test(refreshErr) ? '<button class="btn" data-view="settings">Settings</button>' : ''}<button class="btn" data-act="retry">Try again</button></div>`;
+  for (const v of Object.values(S.schedules || {})) if (v.mismatch) h += `<div class="bar warn">${ico('warn')}<div class="bt"><b>Check ${esc(v.name)}</b>It's connected to a doc titled "${esc(v.docTitle)}", which looks like a different class.</div><button class="btn" data-view="settings" data-goto="sched">Fix it</button></div>`;
   if (S.needsSignIn && linkedIds().length) h += `<div class="bar warn">${ico('warn')}<div class="bt"><b>Google signed you out</b>Sign in again so your teacher schedules keep updating.</div><button class="btn" data-gsign="1">Sign in</button></div>`;
   for (const [id, v] of Object.entries(S.schedules || {})) {
     const why = schedStale(id); if (!why) continue;
@@ -2102,7 +2103,7 @@ async function quickUpdate(id) {
   }, 700);
 }
 let pendingConnect = false;
-const linkedIds = () => [...new Set(Object.values(S.schedules || {}).map(v => docId(v.url)).filter(Boolean))];
+const linkedIds = () => [...new Set([...Object.values(S.schedules || {}).map(v => docId(v.url)), ...Object.keys(S.pendingDocs || {})].filter(Boolean))];
 async function docSync(force) {
   const ids = linkedIds();
   if (!ids.length || !S.googleOk || (!force && Date.now() - (S.syncAt || 0) < 3 * 36e5)) return;
@@ -2113,15 +2114,44 @@ function connectDoc(id) {
   api('docSignIn', id).catch(e => { pendingConnect = false; snack('Couldn\'t open Google: ' + e.message); });
   snack('Sign in with your school Google account in the window that opened. You only do this once.', null, 14000);
 }
+const SUBJ = [['calc', /calc/i], ['stat', /stat/i], ['lang', /\blang|english/i], ['lit', /\blit/i], ['phys', /phys/i], ['chem', /chem/i], ['bio', /\bbio/i], ['hist', /hist|apush/i], ['gov', /\bgov/i], ['econ', /econ/i], ['psych', /psych/i], ['span', /span/i], ['french', /french/i], ['comp', /comp.*sci|\bcs[ap]\b/i]];
+const subjOf = t => (SUBJ.find(([, re]) => re.test(String(t || ''))) || [])[0] || null;
+function guessClass(title, text) {
+  const ds = subjOf(title) || subjOf(text); if (!ds) return null;
+  const hits = [...classOptions()].filter(([cid, n]) => cid !== 'personal' && isRealClass(cid) && subjOf(n) === ds);
+  return hits.length ? hits[0][0] : null;
+}
 window.__docLoaded = (id, html) => {
-  const items = parseSchedule(tableRows(html), new Date());
-  const keys = Object.keys(S.schedules).filter(k => docId(S.schedules[k].url) === id);
-  S.googleOk = true; S.needsSignIn = false;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const title = (doc.title || '').replace(/\s*-\s*Google Docs\s*$/i, '').trim(), text = (doc.body?.textContent || '').slice(0, 600);
+  const items = parseSchedule(tableRows(html), new Date()), guess = guessClass(title, text), notes = [];
+  S.googleOk = true; S.needsSignIn = false; S.pendingDocs = S.pendingDocs || {};
+  let keys = Object.keys(S.schedules).filter(k => docId(S.schedules[k].url) === id);
+  const pend = S.pendingDocs[id];
+  if (pend) {
+    const taken = guess && S.schedules[guess] && docId(S.schedules[guess].url) && docId(S.schedules[guess].url) !== id;
+    if (guess && !taken) { delete S.pendingDocs[id]; S.schedules[guess] = {...(S.schedules[guess] || {}), name: courseName(guess), items: S.schedules[guess]?.items || [], at: Date.now(), url: pend.url}; keys = [guess]; notes.push(`Found "${title}" and added it to ${courseName(guess)}`); }
+    else { pend.title = title || 'Untitled doc'; pend.items = items.length; pend.taken = taken ? guess : null; }
+  }
+  for (const k of [...keys]) {
+    const sc = S.schedules[k]; sc.docTitle = title;
+    if (!sc.pinned && guess && guess !== k && subjOf(courseName(k)) !== subjOf(courseName(guess))) {
+      const was = S.schedules[guess];
+      if (!was || !docId(was.url) || docId(was.url) === id) {
+        S.schedules[guess] = {...sc, name: courseName(guess)}; delete S.schedules[k];
+        keys = keys.map(x => x === k ? guess : x);
+        notes.push(`Moved "${title}" from ${courseName(k)} to ${courseName(guess)}`);
+      }
+    }
+  }
+  for (const k of keys) { const sc = S.schedules[k]; if (!sc) continue; const ds = subjOf(title), cs = subjOf(courseName(k)); sc.docTitle = title; sc.mismatch = !!(ds && cs && ds !== cs); }
   if (items.length) {
     for (const k of keys) saveSchedule(k, items, {auto: true});
     S.syncAt = Date.now(); S.syncErr = '';
-    if (pendingConnect) snack(`Connected. ${keys.map(courseName).join(', ') || 'Schedule'} synced, ${items.length} items. It stays up to date on its own now.`, null, 8000);
-  } else S.syncErr = 'Signed in, but that doc has no "Week of…" table CheckList can read.';
+    if (notes.length) snack(notes.join('. ') + '.', null, 9000);
+    else if (pendingConnect && keys.length) snack(`Connected. ${keys.map(courseName).join(', ')} synced, ${items.length} items. It stays up to date on its own now.`, null, 8000);
+  } else S.syncErr = `Signed in, but "${title || 'that doc'}" has no "Week of…" table CheckList can read.`;
+  if (pend && S.pendingDocs[id]) snack(pend.taken ? `"${title}" looks like ${courseName(pend.taken)}, which already has a doc. Pick its class in Settings.` : `Couldn't tell which class "${title || 'that doc'}" is for. Pick it in Settings.`, null, 9000);
   pendingConnect = false; saveState(); render(); if (S.view === 'settings') refreshSettings();
 };
 window.__docNeedsSignIn = () => { S.googleOk = false; S.needsSignIn = true; saveState(); render(); if (S.view === 'settings') refreshSettings(); };
@@ -2277,16 +2307,23 @@ $('#list').addEventListener('click', async e => {
   if (t.closest('#sS')) {
     const id = $('#sC').value, link = $('#sLink').value.trim(), d = docId(link);
     if (!d) return snack('That doesn\'t look like a Google Doc link.');
-    if (!S.schedules[id]) S.schedules[id] = {name: $('#sC').selectedOptions[0].textContent, items: [], at: Date.now()};
-    saveSchedule(id, null, {url: link}); refreshSettings(); renderNav();
+    const dupe = Object.entries(S.schedules).find(([k, v]) => docId(v.url) === d);
+    if (dupe && (id === 'auto' || dupe[0] !== id)) return snack(`That doc is already connected to ${courseName(dupe[0])}.`);
+    S.pendingDocs = S.pendingDocs || {};
+    if (id === 'auto') { S.pendingDocs[d] = {url: link, at: Date.now()}; saveState(); }
+    else { if (!S.schedules[id]) S.schedules[id] = {name: $('#sC').selectedOptions[0].textContent, items: [], at: Date.now()}; saveSchedule(id, null, {url: link, pinned: true}); }
+    refreshSettings(); renderNav();
     if (S.googleOk) { pendingConnect = true; api('docFetch', JSON.stringify([d])).catch(console.error); snack('Connecting…'); } else connectDoc(d);
     return;
   }
+  const rd = t.closest('[data-rmdoc]');
+  if (rd) { delete S.pendingDocs[rd.dataset.rmdoc]; saveState(); return refreshSettings(); }
   const gc = t.closest('[data-gconn]');
   if (gc) return connectDoc(docId(S.schedules[gc.dataset.gconn]?.url));
   if (t.closest('#syncNow')) { snack('Syncing…'); return docSync(true); }
   if (t.closest('#sPs') && pendingSched) {
     const id = $('#sC').value;
+    if (!id || id === 'auto') { $('#sC').focus(); return snack('Pick which class this pasted schedule is for in the dropdown above.'); }
     if (!S.schedules[id]) S.schedules[id] = {name: $('#sC').selectedOptions[0].textContent, items: [], at: Date.now()};
     saveSchedule(id, pendingSched.map(o => ({...o, date: new Date(o.date)}))); pendingSched = null; refreshSettings(); renderNav(); snack('Schedule saved');
     return;
@@ -2439,11 +2476,12 @@ function settingsHTML() {
   ${classRows()}
   <h2>Teacher schedules</h2>
   <div class="sc col" id="schedCard">
-    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">${ico('link')}<div class="sb">Add a teacher's Google Doc<small>Paste the doc's link and pick the class. CheckList keeps it up to date from then on.</small></div><select class="tb" id="sC" aria-label="Class for this schedule">${[...opts].sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${esc(id)}" ${/stat/i.test(n) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">${ico('link')}<div class="sb">Add a teacher's Google Doc<small>Paste the doc's link. CheckList reads its title to find the class, and keeps it up to date from then on.</small></div><select class="tb" id="sC" aria-label="Class for this schedule"><option value="auto" selected>Figure it out from the doc</option>${[...opts].sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('')}</select></div>
     <div style="display:flex;gap:8px"><input class="tb" id="sLink" placeholder="https://docs.google.com/document/d/…" spellcheck="false" style="flex:1"><button class="btn acc" id="sS" disabled>Connect</button></div>
     <div class="msg" id="sM">${S.googleOk ? 'Your Google account is connected, so new links sync right away.' : 'The first time, a Google window opens so you can sign in with your school account. That\'s the only time.'}</div>
   </div>
-  ${sch.map(([id, v]) => { const linked = !!docId(v.url); return `<div class="sc">${ico('doc')}<div class="sb">${esc(v.name)}<small>${(v.items || []).length} items · ${linked ? (S.googleOk ? 'updates automatically' : S.needsSignIn ? 'needs Google sign-in' : 'waiting for Google sign-in') : 'pasted, no link'} · last updated ${esc(new Date(v.at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}))}</small></div>${linked && !S.googleOk ? `<button class="btn acc" data-gconn="${esc(id)}">Sign in</button>` : ''}<button class="btn" data-rm="${esc(id)}">Remove</button></div>`; }).join('')}
+  ${sch.map(([id, v]) => { const linked = !!docId(v.url); return `<div class="sc">${ico('doc')}<div class="sb">${esc(v.name)}${v.mismatch ? `<small class="msg err">This doc is titled "${esc(v.docTitle)}". Is it the right class?</small>` : v.docTitle ? `<small>From "${esc(v.docTitle)}"</small>` : ''}<small>${(v.items || []).length} items · ${linked ? (S.googleOk ? 'updates automatically' : S.needsSignIn ? 'needs Google sign-in' : 'waiting for Google sign-in') : 'pasted, no link'} · last updated ${esc(new Date(v.at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}))}</small></div>${linked && !S.googleOk ? `<button class="btn acc" data-gconn="${esc(id)}">Sign in</button>` : ''}<button class="btn" data-rm="${esc(id)}">Remove</button></div>`; }).join('')}
+  ${Object.entries(S.pendingDocs || {}).map(([d, v]) => `<div class="sc">${ico('doc')}<div class="sb">${esc(v.title || 'New doc')}<small>${v.title ? 'Couldn\'t tell which class this is for. Pick one:' : 'Waiting to read the doc…'}</small></div>${v.title ? `<select class="tb" data-pickcls="${esc(d)}" aria-label="Class for ${esc(v.title)}"><option value="">Pick a class…</option>${[...opts].sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('')}</select>` : ''}<button class="btn" data-rmdoc="${esc(d)}">Remove</button></div>`).join('')}
   ${linkedIds().length ? `<div class="sc">${ico('sync')}<div class="sb">Google account<small class="${S.syncErr ? 'msg err' : ''}">${esc(S.syncErr || (S.googleOk ? `Connected. Last synced ${S.syncAt ? new Date(S.syncAt).toLocaleString(undefined, {weekday: 'short', hour: 'numeric', minute: '2-digit'}) : 'just now'}. Checks every few hours.` : 'Not signed in yet.'))}</small></div>${S.googleOk ? '<button class="btn" id="syncNow">Sync now</button>' : ''}</div>` : ''}
   <details class="sc col" style="min-height:auto"><summary style="color:var(--t2);font-size:13px">No link? Paste the doc instead</summary>
     <div class="paste" id="sP" contenteditable="true" role="textbox" aria-label="Paste the schedule here" tabindex="0" style="margin-top:10px">${ico('paste')}<span>Open the doc, press Ctrl+A then Ctrl+C, then click here and press Ctrl+V</span></div>
@@ -2489,6 +2527,12 @@ $('#list').addEventListener('change', e => {
     return;
   }
   if (id.startsWith('col-')) { S.classColors[id.slice(4)] = e.target.value; saveState(); renderNav(); return; }
+  if (e.target.dataset.pickcls) {
+    const d = e.target.dataset.pickcls, cls = e.target.value, pd = S.pendingDocs[d]; if (!cls || !pd) return;
+    delete S.pendingDocs[d]; S.schedules[cls] = {...(S.schedules[cls] || {}), name: courseName(cls), items: S.schedules[cls]?.items || [], at: Date.now(), url: pd.url, pinned: true};
+    saveState(); refreshSettings(); renderNav(); pendingConnect = true; api('docFetch', JSON.stringify([d])).catch(console.error); snack(`Added to ${courseName(cls)}`);
+    return;
+  }
   if (id.startsWith('cls-')) { const c = id.slice(4), on = e.target.checked; if (on) { delete S.hiddenClasses[c]; S.shownClasses[c] = Date.now(); } else { S.hiddenClasses[c] = Date.now(); delete S.shownClasses[c]; } saveState(); renderNav(); refreshSettings(); snack(on ? `Showing ${courseName(c)}` : `Hid ${courseName(c)}`); }
   if (id === 'exitS') { S.hideExit = e.target.checked; setTg('exitS', S.hideExit); saveState(); renderNav(); }
   if (id === 'auto') { const on = e.target.checked; setTg('auto', on); api('setAutostart', on ? 'on' : 'off').then(() => snack(on ? 'CheckList will open when you sign in' : 'CheckList won\'t open at sign-in')).catch(er => snack('Couldn\'t change that: ' + er.message)); }

@@ -340,7 +340,8 @@ label.fl{display:block;margin:14px 0 6px}
 #cdE .swb[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
 input.cpick{appearance:none;-webkit-appearance:none;width:28px;height:28px;border:1px dashed var(--t2);border-radius:50%;padding:2px;background:none;cursor:default}
 input.cpick::-webkit-color-swatch-wrapper{padding:0}input.cpick::-webkit-color-swatch{border:0;border-radius:50%}
-input.cdot{width:18px;height:18px;border:0;padding:0;flex:none}
+input.cdot{-webkit-appearance:none;appearance:none;width:18px;height:18px;border:0;padding:0;flex:none;border-radius:50%;background:none;overflow:hidden;cursor:default}
+input.cdot::-webkit-color-swatch-wrapper{padding:0}
 input.cdot::-webkit-color-swatch{border:2px solid var(--card);border-radius:50%;box-shadow:0 0 0 1px var(--ctlStroke)}
 input[type=range]{accent-color:var(--acc);width:140px}
 .fly .mk{width:16px;height:16px;display:inline-grid;place-items:center;color:var(--acc)}
@@ -1729,9 +1730,10 @@ function barsHTML() {
   let h = '';
   if (updReady) h += `<div class="bar info">${ico('update')}<div class="bt"><b>Update ready</b>CheckList ${esc(updReady.version)} is downloaded.${updReady.notes ? ' ' + esc(updReady.notes) : ''}</div><button class="btn acc" data-act="restart">Restart now</button></div>`;
   if (refreshErr) h += `<div class="bar err">${ico('err')}<div class="bt"><b>Couldn't refresh</b>${esc(refreshErr)}</div>${/token/i.test(refreshErr) ? '<button class="btn" data-view="settings">Settings</button>' : ''}<button class="btn" data-act="retry">Try again</button></div>`;
+  if (S.needsSignIn && linkedIds().length) h += `<div class="bar warn">${ico('warn')}<div class="bt"><b>Google signed you out</b>Sign in again so your teacher schedules keep updating.</div><button class="btn" data-gsign="1">Sign in</button></div>`;
   for (const [id, v] of Object.entries(S.schedules || {})) {
     const why = schedStale(id); if (!why) continue;
-    h += `<div class="bar warn">${ico('warn')}<div class="bt"><b>${esc(v.name)} schedule</b>${why === 'old' ? `was last updated ${Math.round((Date.now() - v.at) / 864e5)} days ago.` : 'runs out in a few days. Your teacher has probably added more.'}</div>${v.url ? `<button class="btn" data-supd="${esc(id)}">Update</button>` : '<button class="btn" data-view="settings" data-goto="sched">Update</button>'}<button class="ibtn" data-snooze="${esc(id)}" title="Remind me in a few days" aria-label="Dismiss for now">${ico('close')}</button></div>`;
+    h += `<div class="bar warn">${ico('warn')}<div class="bt"><b>${esc(v.name)} schedule</b>${why === 'old' ? `was last updated ${Math.round((Date.now() - v.at) / 864e5)} days ago.` : 'runs out in a few days. Your teacher has probably added more.'}</div><button class="btn" data-view="settings" data-goto="sched">Add its link</button><button class="ibtn" data-snooze="${esc(id)}" title="Remind me in a few days" aria-label="Dismiss for now">${ico('close')}</button></div>`;
   }
   return h;
 }
@@ -2065,7 +2067,7 @@ $('#list').addEventListener('drop', e => {
 /* ---------- teacher schedules: save, quick update, auto sync ---------- */
 const docId = u => (String(u || '').match(/\/document\/(?:u\/\d+\/)?d\/([\w-]{20,})/) || [])[1] || null;
 function schedStale(id) {
-  const v = S.schedules[id]; if (!v || v.auto && S.syncUrl) return null;
+  const v = S.schedules[id]; if (!v || (docId(v.url) && (S.googleOk || S.needsSignIn))) return null;
   if ((v.snooze || 0) > Date.now()) return null;
   const last = Math.max(0, ...(v.items || []).map(o => Date.parse(o.date) || 0));
   if (Date.now() - v.at > 7 * 864e5) return 'old';
@@ -2099,50 +2101,32 @@ async function quickUpdate(id) {
     snack(`${sc.name} schedule updated · ${items.length} items`);
   }, 700);
 }
-async function autoSync(force) {
-  if (!S.syncUrl || (!force && Date.now() - (S.syncAt || 0) < 3 * 36e5)) return 0;
-  let r; try { r = await api('fetchSchedule', S.syncUrl); } catch (e) { S.syncErr = e.message; saveState(); return 0; }
-  let j = null; try { j = JSON.parse(r.body); } catch {}
-  if (!j?.docs) {
-    S.syncErr = r.status === 0 ? 'Couldn\'t reach Google. Check your internet.' : /accounts\.google|ServiceLogin|signin|<html/i.test(r.body || '') ? 'Google asked for a sign-in, which usually means your school blocks this. Use the Update button instead.' : 'That link didn\'t send back a schedule. Check that you copied the Web app URL.';
-    saveState(); return 0;
-  }
-  let n = 0;
-  for (const [k, rows] of Object.entries(j.docs)) { const items = parseSchedule(rows, new Date()); if (items.length) { saveSchedule(k, items, {auto: true}); n++; } }
-  S.syncAt = Date.now(); S.syncErr = n ? '' : 'Connected, but no "Week of…" tables were found in the docs.'; saveState();
-  return n;
+let pendingConnect = false;
+const linkedIds = () => [...new Set(Object.values(S.schedules || {}).map(v => docId(v.url)).filter(Boolean))];
+async function docSync(force) {
+  const ids = linkedIds();
+  if (!ids.length || !S.googleOk || (!force && Date.now() - (S.syncAt || 0) < 3 * 36e5)) return;
+  try { await api('docFetch', JSON.stringify(ids)); } catch (e) { console.error(e); }
 }
-async function copyText(text) {
-  try { await api('setClip', text); return; } catch (e) { console.warn(e); }
-  try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return; } } catch (e) { console.warn(e); }
-  const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; document.body.append(ta); ta.select();
-  const ok = document.execCommand('copy'); ta.remove(); if (!ok) throw new Error('your clipboard is blocked');
+function connectDoc(id) {
+  pendingConnect = true;
+  api('docSignIn', id).catch(e => { pendingConnect = false; snack('Couldn\'t open Google: ' + e.message); });
+  snack('Sign in with your school Google account in the window that opened. You only do this once.', null, 14000);
 }
-function scriptCode() {
-  const docs = {}; for (const [k, v] of Object.entries(S.schedules || {})) { const d = docId(v.url); if (d) docs[k] = d; }
-  return `// CheckList schedule sync. Runs as you and reads only the docs listed here.
-const DOCS = ${JSON.stringify(docs, null, 2)};
-
-function doGet() {
-  const out = {};
-  for (const [key, id] of Object.entries(DOCS)) {
-    const rows = [];
-    for (const table of DocumentApp.openById(id).getBody().getTables()) {
-      for (let r = 0; r < table.getNumRows(); r++) {
-        const row = table.getRow(r), cells = [];
-        for (let c = 0; c < row.getNumCells(); c++) {
-          const lines = row.getCell(c).getText().split(/\\r\\n|\\r|\\n/);
-          cells.push(c === 0 ? lines.join(' ') : lines);
-        }
-        rows.push(cells);
-      }
-    }
-    out[key] = rows;
-  }
-  return ContentService.createTextOutput(JSON.stringify({ v: 1, docs: out })).setMimeType(ContentService.MimeType.JSON);
-}
-`;
-}
+window.__docLoaded = (id, html) => {
+  const items = parseSchedule(tableRows(html), new Date());
+  const keys = Object.keys(S.schedules).filter(k => docId(S.schedules[k].url) === id);
+  S.googleOk = true; S.needsSignIn = false;
+  if (items.length) {
+    for (const k of keys) saveSchedule(k, items, {auto: true});
+    S.syncAt = Date.now(); S.syncErr = '';
+    if (pendingConnect) snack(`Connected. ${keys.map(courseName).join(', ') || 'Schedule'} synced, ${items.length} items. It stays up to date on its own now.`, null, 8000);
+  } else S.syncErr = 'Signed in, but that doc has no "Week of…" table CheckList can read.';
+  pendingConnect = false; saveState(); render(); if (S.view === 'settings') refreshSettings();
+};
+window.__docNeedsSignIn = () => { S.googleOk = false; S.needsSignIn = true; saveState(); render(); if (S.view === 'settings') refreshSettings(); };
+window.__docClosed = () => { if (pendingConnect) snack('The Google window was closed. Click Connect to try again.'); pendingConnect = false; };
+window.__docFailed = () => { S.syncErr = 'Couldn\'t load the doc. Check your internet.'; saveState(); if (S.view === 'settings') refreshSettings(); };
 
 /* ---------- refresh ---------- */
 async function refresh(quiet) {
@@ -2155,7 +2139,7 @@ async function refresh(quiet) {
     for (const it of items) { if (it.ovId) S.ovIds[it.id] = it.ovId; if (S.ui.syncCanvas && it.canvasDone && !S.done[it.id]) S.done[it.id] = Date.now(); }
     S.cache = {items, anns: a, at: Date.now()}; refreshErr = '';
     pruneOld(); saveState(); render();
-    autoSync().then(n => { if (n) render(); });
+    docSync();
   } catch (e) {
     if (S.cache) { if (!quiet || /token/i.test(e.message)) refreshErr = e.message; render(); }
     else showWelcome(e.message);
@@ -2291,27 +2275,22 @@ $('#list').addEventListener('click', async e => {
     if ($('#chk')) $('#chk').disabled = false;
   }
   if (t.closest('#sS')) {
-    const id = $('#sC').value, link = $('#sLink').value.trim();
-    if (!pendingSched && !docId(link)) return;
+    const id = $('#sC').value, link = $('#sLink').value.trim(), d = docId(link);
+    if (!d) return snack('That doesn\'t look like a Google Doc link.');
     if (!S.schedules[id]) S.schedules[id] = {name: $('#sC').selectedOptions[0].textContent, items: [], at: Date.now()};
-    saveSchedule(id, pendingSched ? pendingSched.map(o => ({...o, date: new Date(o.date)})) : null, docId(link) ? {url: link} : {});
-    pendingSched = null; refreshSettings(); renderNav(); snack(docId(link) && !(S.schedules[id].items || []).length ? 'Link saved. Paste the doc once, or set up automatic sync below.' : 'Schedule saved');
+    saveSchedule(id, null, {url: link}); refreshSettings(); renderNav();
+    if (S.googleOk) { pendingConnect = true; api('docFetch', JSON.stringify([d])).catch(console.error); snack('Connecting…'); } else connectDoc(d);
+    return;
   }
-  const su = t.closest('[data-supd]');
-  if (su) return quickUpdate(su.dataset.supd);
-  if (t.closest('#copyScript')) {
-    if (!Object.values(S.schedules).some(v => docId(v.url))) return snack('Add a doc link to a schedule first, so the script knows which doc to read.');
-    try { await copyText(scriptCode()); snack('Setup script copied'); } catch (er) { snack('Couldn\'t copy: ' + er.message); }
+  const gc = t.closest('[data-gconn]');
+  if (gc) return connectDoc(docId(S.schedules[gc.dataset.gconn]?.url));
+  if (t.closest('#syncNow')) { snack('Syncing…'); return docSync(true); }
+  if (t.closest('#sPs') && pendingSched) {
+    const id = $('#sC').value;
+    if (!S.schedules[id]) S.schedules[id] = {name: $('#sC').selectedOptions[0].textContent, items: [], at: Date.now()};
+    saveSchedule(id, pendingSched.map(o => ({...o, date: new Date(o.date)}))); pendingSched = null; refreshSettings(); renderNav(); snack('Schedule saved');
+    return;
   }
-  if (t.closest('#openGas')) api('openUrl', 'https://script.google.com/home/projects/create').catch(console.error);
-  if (t.closest('#syncGo') || t.closest('#syncNow')) {
-    if (t.closest('#syncGo')) { const u = $('#syncUrl').value.trim(); if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u)) return snack('That should look like https://script.google.com/macros/s/…/exec'); S.syncUrl = u; }
-    const b = t.closest('button'); b.disabled = true; b.textContent = 'Syncing…';
-    const n = await autoSync(true); refreshSettings(); render(); if (S.view === 'settings') refreshSettings();
-    snack(n ? `Synced ${n} schedule${n > 1 ? 's' : ''}` : 'Sync didn\'t work. See the message under Automatic sync.');
-    if (!n && t.closest('#syncGo') === null && !S.syncAt) {}
-  }
-  if (t.closest('#syncOff')) { S.syncUrl = ''; S.syncErr = ''; for (const v of Object.values(S.schedules)) delete v.auto; saveState(); refreshSettings(); snack('Automatic sync turned off'); }
   const rm = t.closest('[data-rm]');
   if (rm) { const id = rm.dataset.rm, was = S.schedules[id]; delete S.schedules[id]; saveState(); $('#list').innerHTML = settingsHTML(); loadSettingsLive(); renderNav(); snack('Schedule removed', () => { S.schedules[id] = was; saveState(); $('#list').innerHTML = settingsHTML(); loadSettingsLive(); renderNav(); }); }
 });
@@ -2460,21 +2439,16 @@ function settingsHTML() {
   ${classRows()}
   <h2>Teacher schedules</h2>
   <div class="sc col" id="schedCard">
-    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">${ico('paste')}<div class="sb">Add a schedule from Google Docs<small>Pick the class and paste the doc's link. Then either paste the doc below once, or set up automatic sync.</small></div><select class="tb" id="sC" aria-label="Class for this schedule">${[...opts].sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${esc(id)}" ${/stat/i.test(n) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
-    <input class="tb" id="sLink" placeholder="Doc link, like https://docs.google.com/document/d/…" spellcheck="false" style="width:100%">
-    <div class="paste" id="sP" contenteditable="true" role="textbox" aria-label="Paste the schedule here" tabindex="0">${ico('paste')}<span>Open the doc, press Ctrl+A then Ctrl+C, then click here and press Ctrl+V</span></div>
-    <div style="display:flex;align-items:center;gap:12px"><span class="msg" id="sM" style="flex:1"></span><button class="btn acc" id="sS" disabled>Save schedule</button></div>
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">${ico('link')}<div class="sb">Add a teacher's Google Doc<small>Paste the doc's link and pick the class. CheckList keeps it up to date from then on.</small></div><select class="tb" id="sC" aria-label="Class for this schedule">${[...opts].sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${esc(id)}" ${/stat/i.test(n) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+    <div style="display:flex;gap:8px"><input class="tb" id="sLink" placeholder="https://docs.google.com/document/d/…" spellcheck="false" style="flex:1"><button class="btn acc" id="sS" disabled>Connect</button></div>
+    <div class="msg" id="sM">${S.googleOk ? 'Your Google account is connected, so new links sync right away.' : 'The first time, a Google window opens so you can sign in with your school account. That\'s the only time.'}</div>
   </div>
-  ${sch.map(([id, v]) => `<div class="sc">${ico('doc')}<div class="sb">${esc(v.name)}<small>${(v.items || []).length} items · ${v.auto && S.syncUrl ? 'syncs automatically · ' : ''}updated ${esc(new Date(v.at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}))}${v.url ? '' : ' · no doc link yet'}</small></div>${v.url ? `<button class="btn" data-supd="${esc(id)}" title="Opens the doc. Press Ctrl+A, Ctrl+C there and CheckList grabs it">Update</button>` : ''}<button class="btn" data-rm="${esc(id)}">Remove</button></div>`).join('')}
-  <div class="sc col" id="autoCard">
-    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">${ico('sync')}<div class="sb">Automatic sync<small class="${S.syncErr ? 'msg err' : ''}" id="syncS">${S.syncUrl ? esc(S.syncErr || (S.syncAt ? `On. Last synced ${new Date(S.syncAt).toLocaleString(undefined, {weekday: 'short', hour: 'numeric', minute: '2-digit'})}. Checks every few hours.` : 'On.')) : 'Pulls your schedules every few hours, so you never paste again. Works if your school allows Google Apps Script web apps.'}</small></div>${S.syncUrl ? '<button class="btn" id="syncNow">Sync now</button><button class="btn" id="syncOff">Turn off</button>' : ''}</div>
-    ${S.syncUrl ? '' : `<ol class="steps">
-      <li><div>Add a doc link to each schedule above, then copy the setup script. It only reads those docs.</div><button class="btn" id="copyScript">${ico('paste')}Copy setup script</button></li>
-      <li><div>Open Apps Script while signed in to your school Google account. Delete what's there, paste, and press <b>Ctrl+S</b>.</div><button class="btn" id="openGas">${ico('open')}Open Apps Script</button></li>
-      <li><div>Click <b>Deploy → New deployment</b>, choose <b>Web app</b>, set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then <b>Deploy</b> and allow access.</div></li>
-      <li><div>Paste the <b>Web app URL</b> here.</div><div style="display:flex;gap:8px;flex:1;min-width:240px"><input class="tb" id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false" style="flex:1"><button class="btn acc" id="syncGo">Connect</button></div></li>
-    </ol>`}
-  </div>
+  ${sch.map(([id, v]) => { const linked = !!docId(v.url); return `<div class="sc">${ico('doc')}<div class="sb">${esc(v.name)}<small>${(v.items || []).length} items · ${linked ? (S.googleOk ? 'updates automatically' : S.needsSignIn ? 'needs Google sign-in' : 'waiting for Google sign-in') : 'pasted, no link'} · last updated ${esc(new Date(v.at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}))}</small></div>${linked && !S.googleOk ? `<button class="btn acc" data-gconn="${esc(id)}">Sign in</button>` : ''}<button class="btn" data-rm="${esc(id)}">Remove</button></div>`; }).join('')}
+  ${linkedIds().length ? `<div class="sc">${ico('sync')}<div class="sb">Google account<small class="${S.syncErr ? 'msg err' : ''}">${esc(S.syncErr || (S.googleOk ? `Connected. Last synced ${S.syncAt ? new Date(S.syncAt).toLocaleString(undefined, {weekday: 'short', hour: 'numeric', minute: '2-digit'}) : 'just now'}. Checks every few hours.` : 'Not signed in yet.'))}</small></div>${S.googleOk ? '<button class="btn" id="syncNow">Sync now</button>' : ''}</div>` : ''}
+  <details class="sc col" style="min-height:auto"><summary style="color:var(--t2);font-size:13px">No link? Paste the doc instead</summary>
+    <div class="paste" id="sP" contenteditable="true" role="textbox" aria-label="Paste the schedule here" tabindex="0" style="margin-top:10px">${ico('paste')}<span>Open the doc, press Ctrl+A then Ctrl+C, then click here and press Ctrl+V</span></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span class="msg" id="sPm" style="flex:1"></span><button class="btn" id="sPs" disabled>Save pasted schedule</button></div>
+  </details>
   <h2>Updates</h2>
   <div class="sc">${ico('update')}<div class="sb">CheckList ${esc(version.version || '')}<small id="vtxt">${updReady ? `Version ${esc(updReady.version)} is ready to install.` : version.updates ? 'Updates download automatically and install when you restart.' : 'Automatic updates aren\'t set up in this copy.'}</small></div>${updReady ? '<button class="btn acc" id="rst2">Restart to update</button>' : version.updates ? '<button class="btn" id="chk">Check for updates</button>' : ''}</div>
   <h2>Reset</h2>
@@ -2526,7 +2500,7 @@ $('#list').addEventListener('change', e => {
 });
 $('#list').addEventListener('input', e => {
   const id = e.target.id;
-  if (id === 'sLink') $('#sS').disabled = !(pendingSched || docId(e.target.value));
+  if (id === 'sLink') $('#sS').disabled = !docId(e.target.value);
   if (id.startsWith('col-')) { S.classColors[id.slice(4)] = e.target.value; document.querySelectorAll('#navlist .ni[data-view="class:' + CSS.escape(id.slice(4)) + '"] .dot').forEach(d => d.style.background = e.target.value); }
   if (id === 'ui-accent') setAccent(e.target.value);
 });
@@ -2540,15 +2514,15 @@ $('#list').addEventListener('paste', e => {
   e.preventDefault();
   const html = e.clipboardData.getData('text/html');
   const items = html ? parseSchedule(tableRows(html), new Date()) : [];
-  const m = $('#sM');
-  if (!items.length) { pendingSched = null; m.className = 'msg err'; m.textContent = html ? 'Couldn\'t find a "Week of…" table. Copy the whole doc with Ctrl+A first.' : 'That paste had no formatting. Copy straight from the Google Doc.'; $('#sS').disabled = true; return; }
+  const m = $('#sPm');
+  if (!items.length) { pendingSched = null; m.className = 'msg err'; m.textContent = html ? 'Couldn\'t find a "Week of…" table. Copy the whole doc with Ctrl+A first.' : 'That paste had no formatting. Copy straight from the Google Doc.'; $('#sPs').disabled = true; return; }
   pendingSched = items.map(o => ({...o, date: o.date.toISOString()}));
   const tests = items.filter(o => o.k === 'test').length;
   $('#sP').innerHTML = `${ico('check')}<span>Schedule pasted</span>`;
   m.className = 'msg ok'; m.textContent = `Found ${items.length - tests} assignments and ${tests} quizzes or tests.`;
-  $('#sS').disabled = false;
+  $('#sPs').disabled = false;
 });
-$('#bars').addEventListener('click', e => { const su = e.target.closest('[data-supd]'); if (su) quickUpdate(su.dataset.supd); const sz = e.target.closest('[data-snooze]'); if (sz && S.schedules[sz.dataset.snooze]) { S.schedules[sz.dataset.snooze].snooze = Date.now() + 3 * 864e5; saveState(); render(); } });
+$('#bars').addEventListener('click', e => { if (e.target.closest('[data-gsign]') && linkedIds()[0]) connectDoc(linkedIds()[0]); const sz = e.target.closest('[data-snooze]'); if (sz && S.schedules[sz.dataset.snooze]) { S.schedules[sz.dataset.snooze].snooze = Date.now() + 3 * 864e5; saveState(); render(); } });
 
 /* ---------- welcome ---------- */
 function showWelcome(err) {
@@ -2644,6 +2618,8 @@ async function boot() {
   if (!(await api('hasToken').catch(() => false))) return showWelcome('');
   render(true);
   refresh().then(checkReminders);
+  setTimeout(() => docSync(true), 4000);
+  setInterval(() => docSync(), 30 * 6e4);
   setTimeout(autoUpdate, 8000);
 }
 boot();

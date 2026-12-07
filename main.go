@@ -158,6 +158,9 @@ func dispatch(method string, raw json.RawMessage) (any, error) {
 		done := make(chan bool, 1)
 		w.Dispatch(func() { setMini(str(0) == "on"); done <- miniOn })
 		return <-done, nil
+	case "show":
+		w.Dispatch(showMain)
+		return true, nil
 	case "quit":
 		w.Dispatch(quitApp)
 		return true, nil

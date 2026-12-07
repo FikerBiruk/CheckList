@@ -1,6 +1,6 @@
 {
-  "version": "1.7.1",
+  "version": "1.8.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "6cffa6fb6feb6e9e92979a5178b07f60fb0ba18073996ce68ec2dce54b4338db",
-  "notes": "Teacher docs are matched to the right class automatically, and a doc filed under the wrong class gets moved."
+  "sha256": "f62c6959267898e2445bd5d4de54b6cb89b5dc2a947432b1925eab7c92e2ed0e",
+  "notes": "Alarms, Today shows only today, edit due dates, From teachers tab, full-width Plan"
 }

@@ -159,7 +159,7 @@ nav{width:clamp(220px,28vw,288px);display:flex;flex-direction:column;padding:4px
 .content{position:relative;display:flex;flex-direction:column;background:var(--layer);border-top:1px solid var(--layerStroke);border-left:1px solid var(--layerStroke);border-top-left-radius:8px;overflow:hidden}
 .narrow .content,.first .content{border-left:0;border-top-left-radius:0}
 .scroller{flex:1;overflow-y:auto;overflow-x:hidden}
-.page{max-width:1000px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 96px}
+.page{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 96px}
 .head{display:flex;align-items:flex-start;gap:12px;margin-bottom:20px}
 .head .hb{flex:1}
 h1{font:600 28px/36px var(--disp);margin:0;display:flex;align-items:center;gap:8px}
@@ -344,6 +344,11 @@ input.cdot{-webkit-appearance:none;appearance:none;width:18px;height:18px;border
 input.cdot::-webkit-color-swatch-wrapper{padding:0}
 input.cdot::-webkit-color-swatch{border:2px solid var(--card);border-radius:50%;box-shadow:0 0 0 1px var(--ctlStroke)}
 input[type=range]{accent-color:var(--acc);width:140px}
+.alarmd .it{margin:4px auto 10px}
+.alarmTime{font:600 40px/48px var(--disp);color:var(--acc)}
+.alarmd h2{margin-top:6px}
+.alarmd .df{flex-wrap:wrap}
+#alarmWrap .smoke{z-index:90}
 .fly .mk{width:16px;height:16px;display:inline-grid;place-items:center;color:var(--acc)}
 .fly .sep{margin:4px -4px}
 .smoke{position:fixed;inset:0;z-index:70;background:var(--smoke);display:grid;place-items:center;padding:16px;animation:sm .15s}
@@ -409,12 +414,24 @@ button.cd.add:hover{color:var(--t1);background:var(--sub)}
 .tempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:28px 12px;border:1px dashed var(--cardStroke);border-radius:8px;color:var(--t2);font-size:13px}
 .tempty .it{margin-bottom:6px}
 .tempty b{font:600 15px/20px var(--disp);color:var(--t1)}
+.dgrp{margin-bottom:26px}
+.dhd{display:flex;align-items:center;gap:10px;margin-bottom:6px;padding-bottom:8px;border-bottom:1px solid var(--div);flex-wrap:wrap}
+.dhd .dot{width:10px;height:10px;border-radius:50%}.dhd b{font:600 16px/22px var(--disp)}.dhd .ct{color:var(--t2);font-size:13px}
+.dday{font:600 12px/16px var(--font);color:var(--t2);margin:12px 0 6px}
+.drow{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 8px 6px 14px;margin-bottom:3px;border:1px solid var(--cardStroke);border-radius:6px;background:var(--card)}
+.drow.on{border-color:color-mix(in srgb,var(--acc) 40%,var(--cardStroke))}
+.drow.dn .t{text-decoration:line-through;color:var(--t2)}
+.drow .dtime{color:var(--t2);font-size:12px;white-space:nowrap}
+.drow .btn{min-width:84px}
+.nextup{margin-top:8px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.nextup svg{width:12px;height:12px}
 .mini .th{margin-bottom:8px;padding-bottom:6px}.mini .th b{font-size:15px}.mini .cols2{gap:8px}.mini .tempty{padding:14px}
 /* ---------- plan board ---------- */
 .wk{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .wk b{font:600 16px/22px var(--disp);min-width:160px}
-.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(156px,1fr);gap:10px;overflow-x:auto;padding:2px 2px 10px}
-.colm{display:flex;flex-direction:column;min-height:380px;border:1px solid var(--cardStroke);border-radius:8px;background:var(--card)}
+.page.wide{max-width:none}
+.board{display:grid;grid-template-columns:minmax(220px,1.15fr) repeat(7,minmax(180px,1fr));gap:10px;overflow-x:auto;padding:2px 2px 10px;height:calc(100vh - 210px);min-height:420px}
+.colm{display:flex;flex-direction:column;min-height:0;border:1px solid var(--cardStroke);border-radius:8px;background:var(--card)}
 .colm.today{border-color:color-mix(in srgb,var(--acc) 60%,var(--cardStroke));box-shadow:inset 0 3px 0 var(--acc)}
 .colm.past{opacity:.66}
 .colm.un{background:transparent;border-style:dashed}
@@ -423,9 +440,9 @@ button.cd.add:hover{color:var(--t1);background:var(--sub)}
 .colm .meter{height:3px;margin:2px 12px 8px;border-radius:2px;background:var(--sub);overflow:hidden}
 .colm .meter i{display:block;height:100%;background:var(--acc);border-radius:2px}
 .colm .meter i.heavy{background:var(--red)}
-.drop{flex:1;display:flex;flex-direction:column;gap:6px;padding:2px 8px 10px;border-radius:0 0 8px 8px;transition:background .12s}
+.drop{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px 8px 10px;border-radius:0 0 8px 8px;transition:background .12s}
 .drop.over{background:var(--accSub)}
-.pc{display:flex;gap:8px;padding:8px 10px 8px 8px;border:1px solid var(--cardStroke);border-radius:6px;background:light-dark(#fff,rgb(255 255 255/.06));cursor:grab;font-size:13px;line-height:18px}
+.pc{flex:none;display:flex;gap:8px;padding:8px 10px 8px 8px;border:1px solid var(--cardStroke);border-radius:6px;background:light-dark(#fff,rgb(255 255 255/.06));cursor:grab;font-size:13px;line-height:18px}
 .pc:hover{border-color:var(--ctlStrokeB)}
 .pc i{width:3px;border-radius:2px;flex:none}
 .pc .pt{min-width:0;overflow-wrap:anywhere}
@@ -448,6 +465,8 @@ button.cd.add:hover{color:var(--t1);background:var(--sub)}
 .fld>svg{color:var(--t2)}
 .fld .sb{flex:1 1 140px}
 .fld .tb{width:auto}
+.achips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-end}
+.achips .hl{font-size:12px;padding:3px 6px}
 .lbl{margin:18px 0 6px;font:600 13px/18px var(--font)}
 .st{display:flex;align-items:center;gap:10px;padding:5px 4px 5px 8px;border-radius:4px}
 .st:hover{background:var(--sub)}
@@ -482,6 +501,7 @@ kbd{font:600 11px/16px var(--font);padding:0 6px;border:1px solid var(--ctlStrok
 </style>
 <div id="fly" class="fly" role="menu" hidden></div>
 <div id="drawer" hidden></div>
+<div id="alarmWrap" hidden></div>
 <div id="quickWrap" hidden></div>
 <div id="dialog" hidden></div>
 <div id="snack" class="snack" role="status" hidden><span id="smsg"></span><button class="hl" id="undo">Undo</button><button class="ibtn" id="snackX" aria-label="Dismiss" style="width:28px;height:28px"><svg class="i"><use href="#i-close"/></svg></button></div>
@@ -1385,7 +1405,7 @@ const ico = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const PALETTE = ['#4f6bed','#e3008c','#00a36c','#ca5010','#0099bc','#8764b8','#d13438','#498205','#c19c00','#038387'];
 const UI_DEF = {remind:true, remindTime:'19:00', morning:false, morningTime:'07:00', syncCanvas:true, closeToTray:true, quickKey:'ctrl+shift+space', confetti:true, autoCountdowns:true, theme:'system', accent:'windows', zoom:1, density:'comfy', corners:'round', tint:false, motion:true, startView:'last', dates:'relative', clock:'12', showClass:true, showSource:true, showTime:true, sound:'chime', volume:0.6, refreshMin:15, nav:'auto'};
 let winAccent = null;
-let S = {ui:{}, classColors:{}, base:'https://mcpsmd.instructure.com', done:{}, renames:{}, kind:{}, hidden:{}, missingDays:14, aheadDays:14, hideExit:false, group:'class', view:'today', navCompact:null, sound:true, cache:null, manual:[], schedules:{}, courses:[], annDone:{}, hiddenClasses:{}, shownClasses:{}, navClassesOpen:true, plan:{}, notes:{}, countdowns:[], log:{}, lastNotified:{}, ovIds:{}, lastParty:''};
+let S = {ui:{}, classColors:{}, base:'https://mcpsmd.instructure.com', done:{}, renames:{}, kind:{}, hidden:{}, missingDays:14, aheadDays:14, hideExit:false, group:'class', view:'today', navCompact:null, sound:true, cache:null, manual:[], schedules:{}, courses:[], annDone:{}, hiddenClasses:{}, shownClasses:{}, navClassesOpen:true, plan:{}, notes:{}, countdowns:[], imported:{}, dueOverride:{}, alarms:{}, log:{}, lastNotified:{}, ovIds:{}, lastParty:''};
 let planWeek = 0, detId = null, noteT = null;
 let snackT = null, lastUndo = null, query = '', busy = false, version = {version:'', updates:false}, showDone = false, refreshErr = '', updReady = null, pendingSched = null, dlgClose = null, flyFor = null;
 
@@ -1401,9 +1421,10 @@ let saveQ = Promise.resolve();
 const saveState = () => (saveQ = saveQ.then(() => api('saveState', JSON.stringify(S))).catch(e => console.error(e)));
 async function loadState() {
   try { Object.assign(S, JSON.parse(await api('loadState'))); } catch (e) { console.error(e); }
-  for (const k of ['done','renames','kind','hidden','schedules','annDone','hiddenClasses','shownClasses','plan','notes','log','lastNotified','ovIds']) S[k] = S[k] || {};
+  for (const k of ['done','renames','kind','hidden','schedules','annDone','hiddenClasses','shownClasses','plan','notes','log','lastNotified','ovIds','imported','dueOverride','alarms']) S[k] = S[k] || {};
   S.countdowns = S.countdowns || [];
   if (!S.seenToday) { S.seenToday = 1; S.view = 'today'; }
+  if (!S.importMigrated) { S.importMigrated = 1; for (const k of [...Object.keys(S.plan), ...Object.keys(S.notes)]) if (k.startsWith('doc:')) S.imported[k] = Date.now(); }
   S.manual = S.manual || []; S.courses = S.courses || []; S.classColors = S.classColors || {};
   const savedUI = S.ui || {};
   S.ui = {...UI_DEF, ...savedUI};
@@ -1596,7 +1617,7 @@ function tableRows(html) {
 }
 
 /* ---------- what to show ---------- */
-const allItems = () => [...(S.cache?.items || []), ...(S.manual || []), ...schedItems()];
+const allItems = () => [...(S.cache?.items || []), ...(S.manual || []), ...schedItems()].map(i => S.dueOverride[i.id] ? {...i, due: S.dueOverride[i.id], canvasDue: i.due, dueEdited: true} : i);
 const courseIds = () => [...new Set([...(S.courses || []).map(c => c.id), ...allItems().map(i => String(i.course))])].sort();
 const colorFor = id => S.classColors[String(id)] || PALETTE[Math.max(0, courseIds().indexOf(String(id))) % PALETTE.length];
 const courseName = id => { const c = (S.courses || []).find(x => x.id === String(id)); const it = c ? null : allItems().find(i => String(i.course) === String(id)); return shortCourse(id, c ? c.name : it ? it.courseName : 'Class'); };
@@ -1620,6 +1641,7 @@ function visible() {
   const now = new Date(), floor = addDays(dayStart(now), -S.missingDays), ceil = addDays(dayStart(now), S.aheadDays + 1);
   return allItems().filter(it => {
     if (it.submitted || S.done[it.id] || S.hidden[it.id] || S.hiddenClasses[String(it.course)]) return false;
+    if (it.type === 'doc' && !S.imported[it.id]) return false;
     const d = new Date(it.due);
     if (isNaN(d) || d < floor || d >= ceil) return false;
     if (d < now && !it.submittable && it.type !== 'quiz') return false;
@@ -1630,7 +1652,7 @@ function visible() {
     .sort((a, b) => a.d - b.d);
 }
 const anns = () => (S.cache?.anns || []).filter(a => !S.annDone[a.id] && isRealClass(a.course));
-const VIEWS = {today: 'Today', plan: 'Plan', upcoming: 'Assignments', tests: 'Tests', all: 'Everything', ann: 'Announcements', settings: 'Settings'};
+const VIEWS = {today: 'Today', plan: 'Plan', docs: 'From teachers', upcoming: 'Assignments', tests: 'Tests', all: 'Everything', ann: 'Announcements', settings: 'Settings'};
 const isListView = v => v === 'upcoming' || v === 'tests' || v === 'all' || v.startsWith('class:');
 const inView = (it, v = S.view) => v === 'upcoming' ? it.k === 'hw' : v === 'tests' ? it.k === 'test' : v === 'all' ? true : v.startsWith('class:') ? String(it.course) === v.slice(6) : false;
 
@@ -1638,7 +1660,7 @@ const inView = (it, v = S.view) => v === 'upcoming' ? it.k === 'hw' : v === 'tes
 function renderNav() {
   const vis = visible(), na = anns().length;
   const item = (v, label, icon, badge) => `<button class="ni" data-view="${esc(v)}" aria-current="${S.view === v}" title="${esc(label)}">${icon}<span class="lb">${esc(label)}</span>${badge ? `<span class="bd">${badge}</span>` : ''}</button>`;
-  let h = item('today', 'Today', ico('sun')) + item('plan', 'Plan', ico('board')) + '<div class="sep"></div>' + item('upcoming', 'Assignments', ico('cal')) + item('tests', 'Tests', ico('test')) + item('all', 'Everything', ico('all')) + item('ann', 'Announcements', ico('ann'), na || '');
+  let h = item('today', 'Today', ico('sun')) + item('plan', 'Plan', ico('board')) + '<div class="sep"></div>' + item('upcoming', 'Assignments', ico('cal')) + item('tests', 'Tests', ico('test')) + item('all', 'Everything', ico('all')) + item('ann', 'Announcements', ico('ann'), na || '') + (Object.keys(S.schedules || {}).length ? item('docs', 'From teachers', ico('doc'), docNew() || '') : '');
   const cls = knownClasses().filter(isRealClass);
   if (cls.length) {
     h += `<div class="sep"></div><button class="cap" id="capT" aria-expanded="${S.navClassesOpen}">${ico('chev')}<span>Classes</span></button>`;
@@ -1682,7 +1704,9 @@ function rowHTML(it, showClass) {
     it.note ? `<span>${esc(it.note)}</span>` : '', src,
     pl && pl !== ymd(it.d) ? `<span class="chip pl">${ico('board')}Plan: ${esc(planLabel(pl))}</span>` : '',
     subs.length ? `<span class="chip">${ico('steps')}${subs.filter(x => x.d).length}/${subs.length}</span>` : '',
-    nt?.text ? `<span class="chip" title="Has notes">${ico('note')}</span>` : ''].join('');
+    nt?.text ? `<span class="chip" title="Has notes">${ico('note')}</span>` : '',
+    S.alarms[it.id] ? `<span class="chip pl" title="${esc(alarmLabel(S.alarms[it.id].at))}">${ico('bell')}${esc(new Date(S.alarms[it.id].at).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit', hour12: S.ui.clock !== '24'}))}</span>` : '',
+    it.dueEdited ? `<span class="chip" title="You changed the due date">${ico('edit')}</span>` : ''].join('');
   return `<div class="row" data-id="${esc(it.id)}">
     <button class="ck" aria-label="Mark ${esc(it.title)} done">${ico('check')}</button>
     <div class="ti">${title}<div class="meta">${meta}</div></div>
@@ -1743,6 +1767,7 @@ function subtitle() {
   if (S.view === 'ann') { const n = anns().length; return `${today} · ${n ? n + ' from the last 7 days' : 'all caught up'}`; }
   if (S.view === 'settings') return 'Canvas, display, schedules and updates';
   if (S.view === 'plan') return 'Drag work onto the day you\'ll actually do it';
+  if (S.view === 'docs') return 'Everything from your teachers\' schedule docs. Add what you want to track.';
   if (S.view === 'today') { const h = new Date().getHours(); return `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'} · ${today}`; }
   const v = visible().filter(i => inView(i)), over = v.filter(i => i.over).length, td = v.filter(i => !i.over && dayDiff(i.d) === 0).length, wk = v.filter(i => !i.over && dayDiff(i.d) <= 6).length;
   const parts = [today];
@@ -1758,7 +1783,8 @@ function render(anim) {
   $('#h1').innerHTML = v.startsWith('class:') ? `${esc(courseName(v.slice(6)))}<button class="ibtn" id="ren" title="Rename this class" aria-label="Rename class">${ico('edit')}</button><button class="ibtn" id="hideC" title="Hide this class" aria-label="Hide this class">${ico('hide')}</button>` : esc(VIEWS[v] || 'CheckList');
   $('#subt').textContent = subtitle();
   $('#cmd').hidden = v === 'settings';
-  $('#qbox').hidden = !(list || v === 'ann');
+  $('#qbox').hidden = !(list || v === 'ann' || v === 'docs');
+  document.querySelector('.page').classList.toggle('wide', v === 'plan');
   const headNew = v === 'today' || v === 'plan';
   $('#addH').hidden = !headNew; if (headNew) $('#cmd').hidden = true;
   $('#viewB').hidden = !list;
@@ -1767,7 +1793,7 @@ function render(anim) {
   $('#bars').innerHTML = v === 'settings' ? '' : barsHTML();
   if (v === 'settings') { if (anim || !$('#list .settings')) $('#list').innerHTML = settingsHTML(); }
   else if (!S.cache && !S.manual.length && !Object.keys(S.schedules).length) loadingView();
-  else $('#list').innerHTML = `<div class="${anim ? 'fadein' : ''}">${v === 'ann' ? annHTML() : v === 'today' ? todayHTML() : v === 'plan' ? planHTML() : listHTML()}</div>`;
+  else $('#list').innerHTML = `<div class="${anim ? 'fadein' : ''}">${v === 'ann' ? annHTML() : v === 'today' ? todayHTML() : v === 'plan' ? planHTML() : v === 'docs' ? docsHTML() : listHTML()}</div>`;
   stampIt();
 }
 function stampIt() { $('#stamp').textContent = S.cache?.at ? ago(S.cache.at) : ''; }
@@ -1856,20 +1882,48 @@ function countdownsHTML() {
 }
 function todayHTML() {
   const vis = visible(), t = ymd(new Date()), isToday = i => dayDiff(i.d) === 0 || S.plan[i.id] === t;
-  const over = vis.filter(i => i.over), due = vis.filter(i => !i.over && dayDiff(i.d) === 0), planned = vis.filter(i => !i.over && dayDiff(i.d) !== 0 && S.plan[i.id] === t);
-  const done = S.log[t] || 0, left = over.length + due.length + planned.length, total = done + left, pct = total ? done / total : 1, C = 2 * Math.PI * 28;
+  const over = vis.filter(i => i.over), now = vis.filter(i => !i.over && isToday(i));
+  const done = S.log[t] || 0, left = over.length + now.length, total = done + left, pct = total ? done / total : 1, C = 2 * Math.PI * 28;
   let h = '';
   if (!document.documentElement.classList.contains('mini')) {
     h += `<div class="hero"><div class="tile"><svg class="ring" viewBox="0 0 68 68" role="img" aria-label="${Math.round(pct * 100)} percent done"><circle class="bg" cx="34" cy="34" r="28"/><circle class="fg" cx="34" cy="34" r="28" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/><text x="34" y="35">${Math.round(pct * 100)}%</text></svg><div><span class="big">${left ? `${left} left for today` : total ? 'All done for today' : 'Nothing due today'}</span><small>${done ? `${done} finished today` : left ? 'Check things off as you go' : 'Enjoy the free time'}</small></div></div>
-${countdownsHTML()}</div>`;
+      ${countdownsHTML()}</div>`;
   }
   const sec = (items, groups) => groups.map(([title, f, red]) => { const its = items.filter(f); return its.length ? group(title, its, {showClass: true, red}) : ''; }).join('');
-  const hw = vis.filter(i => i.k === 'hw'), ts = vis.filter(i => i.k === 'test' && dayDiff(i.d) <= 13);
-  const hwH = sec(hw, [['Overdue', i => i.over, true], ['Today', i => !i.over && isToday(i)], ['Tomorrow', i => !i.over && !isToday(i) && dayDiff(i.d) === 1], ['Later this week', i => !i.over && !isToday(i) && dayDiff(i.d) >= 2 && dayDiff(i.d) <= 6]]);
-  const tsH = sec(ts, [['Missed', i => i.over, true], ['Today', i => !i.over && isToday(i)], ['Tomorrow', i => !i.over && !isToday(i) && dayDiff(i.d) === 1], ['This week', i => !i.over && !isToday(i) && dayDiff(i.d) >= 2 && dayDiff(i.d) <= 6], ['Next week', i => !i.over && !isToday(i) && dayDiff(i.d) >= 7]]);
-  const nHw = hw.filter(i => i.over || dayDiff(i.d) <= 6).length;
-  const col = (title, icon, n, body, emptyEmo, emptyT, emptyS) => `<section class="tcol"><div class="th">${emo(icon, 's')}<b>${title}</b><span>${n}</span></div>${body || `<div class="tempty">${emo(emptyEmo, 'l')}<b>${emptyT}</b><span>${emptyS}</span></div>`}</section>`;
-  return h + `<div class="cols2">${col('Assignments', 'book', nHw, hwH, done ? 'sparkle' : 'cup', done ? 'You cleared the week' : 'No assignments this week', done ? 'Take a break, you earned it.' : 'Enjoy it while it lasts.')}${col('Tests', 'cap', ts.length, tsH, 'check', 'No tests coming up', 'Nothing in the next two weeks.')}</div>`;
+  const hw = [...over, ...now].filter(i => i.k === 'hw'), ts = [...over, ...now].filter(i => i.k === 'test');
+  const hwH = sec(hw, [['Overdue', i => i.over, true], ['Planned for today', i => !i.over && dayDiff(i.d) !== 0], ['Due today', i => !i.over && dayDiff(i.d) === 0]]);
+  const tsH = sec(ts, [['Missed', i => i.over, true], ['Today', i => !i.over]]);
+  const nextHw = vis.find(i => i.k === 'hw' && !i.over && !isToday(i)), nextTs = vis.find(i => i.k === 'test' && !i.over && !isToday(i));
+  const nextLine = (it, view, label) => it ? `<button class="hl nextup" data-view="${view}">${label}: ${esc(it.title)} · ${esc(dayName(it.d))} ${ico('chev')}</button>` : '';
+  const col = (title, icon, n, body, emptyEmo, emptyT, emptyS, next) => `<section class="tcol"><div class="th">${emo(icon, 's')}<b>${title}</b><span>${n}</span></div>${body || `<div class="tempty">${emo(emptyEmo, 'l')}<b>${emptyT}</b><span>${emptyS}</span></div>`}${next}</section>`;
+  return h + `<div class="cols2">${col('Assignments', 'book', hw.length, hwH, done ? 'sparkle' : 'cup', done ? 'You cleared today' : 'Nothing due today', done ? 'Take a break, you earned it.' : 'Plan something from the Plan page, or enjoy it.', nextLine(nextHw, 'upcoming', 'Next up'))}${col('Tests', 'cap', ts.length, tsH, 'check', 'No tests today', 'Nothing to take today.', nextLine(nextTs, 'tests', 'Next test'))}</div>`;
+}
+
+/* ---------- from teachers ---------- */
+function docPool() {
+  const from = addDays(dayStart(new Date()), -2), to = addDays(dayStart(new Date()), 28);
+  return schedItems().map(i => S.dueOverride[i.id] ? {...i, due: S.dueOverride[i.id]} : i)
+    .filter(i => { const d = new Date(i.due); return d >= from && d < to && !S.hidden[i.id] && !S.hiddenClasses[String(i.course)]; })
+    .map(i => ({...i, d: new Date(i.due), k: kindOf(i)})).sort((a, b) => a.d - b.d);
+}
+const docNew = () => docPool().filter(i => !S.imported[i.id] && !S.done[i.id] && dayDiff(i.d) >= 0 && dayDiff(i.d) <= 7).length;
+function docsHTML() {
+  const pool = docPool().filter(i => matches(i.title, courseName(i.course), i.note));
+  if (!Object.keys(S.schedules || {}).length) return `<div class="empty">${emo('book', 'xl')}<b>No teacher docs yet</b><span>Connect a teacher's Google Doc in Settings and its homework and tests show up here.</span><button class="btn acc" data-view="settings" data-goto="sched" style="margin-top:14px">Connect a doc</button></div>`;
+  if (!pool.length) return emptyHTML(query ? 'No matches' : 'Nothing coming up', query ? 'Try a different search.' : 'Your teachers\' docs have nothing in the next four weeks.');
+  const byC = new Map(); for (const it of pool) { if (!byC.has(it.course)) byC.set(it.course, []); byC.get(it.course).push(it); }
+  let h = '';
+  for (const [c, its] of byC) {
+    const sc = S.schedules[c], open = its.filter(i => !S.imported[i.id] && !S.done[i.id] && dayDiff(i.d) >= 0);
+    h += `<section class="dgrp"><div class="dhd"><span class="dot" style="background:${colorFor(c)}"></span><b>${esc(courseName(c))}</b><span class="ct">${its.length}</span><span class="sp"></span>${sc?.url ? `<button class="hl" data-open="${esc(sc.url)}">${ico('open')}Open doc</button>` : ''}${open.length ? `<button class="btn" data-addall="${esc(c)}">${ico('add')}Add all ${open.length}</button>` : ''}</div>`;
+    const days = new Map(); for (const it of its) { const k = ymd(it.d); if (!days.has(k)) days.set(k, []); days.get(k).push(it); }
+    for (const [, dl] of days) h += `<div class="dday">${esc(dayName(dl[0].d))}</div>` + dl.map(it => {
+      const on = !!S.imported[it.id], dn = !!S.done[it.id], past = dayDiff(it.d) < 0;
+      return `<div class="drow ${on ? 'on' : ''} ${dn ? 'dn' : ''}">${it.k === 'test' ? '<span class="badge">Test</span>' : ''}<div class="ti"><span class="t">${esc(it.title)}</span>${it.note ? `<div class="meta"><span>${esc(it.note)}</span></div>` : ''}</div><span class="dtime">${esc(timeOf(it.d))}</span>${dn ? `<span class="chip">${ico('check')}Done</span>` : on ? `<button class="btn on" data-imp="${esc(it.id)}" title="Remove from your lists">${ico('check')}Added</button>` : `<button class="btn" data-imp="${esc(it.id)}" ${past ? 'title="Already past"' : ''}>${ico('add')}Add</button>`}</div>`;
+    }).join('');
+    h += '</section>';
+  }
+  return h;
 }
 
 /* ---------- quick add ---------- */
@@ -1946,7 +2000,8 @@ function openDetails(id) {
     <div class="dh"><i style="background:${colorFor(it.course)}"></i>${esc(courseName(it.course))}<span class="sp"></span><button class="ibtn" id="dX" aria-label="Close details">${ico('close')}</button></div>
     <div class="dbd">
       <h2><button class="ck ${done ? 'on' : ''}" id="dCk" aria-label="${done ? 'Mark not done' : 'Mark done'}">${ico('check')}</button>${it.type === 'manual' ? `<input id="dT" value="${esc(it.title)}" maxlength="160" aria-label="Title">` : `<span>${esc(it.title)}</span>`}</h2>
-      <div class="fld">${ico('clock')}<div class="sb">Due</div><b>${esc(dueLabel(d))}</b></div>
+      <div class="fld">${ico('clock')}<div class="sb">Due${it.dueEdited ? `<small style="display:block;color:var(--t2);font-size:12px">You changed this. Canvas says ${esc(dueLabel(new Date(it.canvasDue)))}. <button class="hl" id="dDueReset" style="padding:0 2px">Reset</button></small>` : ''}</div><input type="datetime-local" class="tb" id="dDue" value="${localInput(d)}" aria-label="Due date"></div>
+      <div class="fld">${ico('bell')}<div class="sb">Alarm${S.alarms[id] ? `<small style="display:block;color:var(--acc);font-size:12px">${esc(alarmLabel(S.alarms[id].at))} <button class="hl" id="dAlarmX" style="padding:0 2px">Remove</button></small>` : ''}</div><div class="achips"><button class="hl" data-alarm="1h">In 1 hour</button><button class="hl" data-alarm="tonight">Tonight 8 PM</button><button class="hl" data-alarm="morning">Tomorrow 7 AM</button>${timeOf(d) ? '<button class="hl" data-alarm="before">1 hr before due</button>' : ''}<input type="datetime-local" class="tb" id="dAlarm" aria-label="Alarm time" value="${S.alarms[id] ? localInput(new Date(S.alarms[id].at)) : ''}"></div></div>
       <div class="fld">${ico('board')}<div class="sb">Plan to do it on</div><input type="date" class="tb" id="dPlan" value="${S.plan[id] || ''}" aria-label="Plan day"><button class="hl" data-dp="0">Today</button><button class="hl" data-dp="1">Tomorrow</button></div>
       <div class="fld">${ico('test')}<div class="sb">Type</div><div class="seg"><button data-dk="hw" aria-pressed="${k === 'hw'}">Assignment</button><button data-dk="test" aria-pressed="${k === 'test'}">Test</button></div></div>
       ${it.note ? `<div class="fld">${ico('doc')}<div class="sb">${esc(it.note)}</div></div>` : ''}
@@ -1958,6 +2013,14 @@ function openDetails(id) {
   </aside>`;
   $('#drawer').hidden = false;
 }
+const localInput = d => `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const alarmLabel = at => { const d = new Date(at); return `Rings ${dayName(d).toLowerCase() === 'today' ? 'today' : dayName(d)} at ${d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit', hour12: S.ui.clock !== '24'})}`; };
+function setAlarm(id, at) {
+  const it = allItems().find(i => i.id === id);
+  if (!at) delete S.alarms[id]; else S.alarms[id] = {at: at.toISOString(), title: it?.title || 'Alarm', course: it ? courseName(it.course) : ''};
+  saveState(); render(); if (detId === id) openDetails(id);
+  if (at) snack(alarmLabel(at.toISOString()));
+}
 const closeDetails = () => { if (noteT) { clearTimeout(noteT); saveNote(); } $('#drawer').hidden = true; $('#drawer').innerHTML = ''; detId = null; };
 const noteOf = id => (S.notes[id] = S.notes[id] || {text: '', subs: []});
 function saveNote() { noteT = null; if (!detId || !$('#dNote')) return; noteOf(detId).text = $('#dNote').value; saveState(); render(); }
@@ -1965,6 +2028,15 @@ $('#drawer').addEventListener('click', e => {
   const t = e.target, id = detId, it = allItems().find(i => i.id === id); if (!it) return;
   if (t.closest('#dX')) return closeDetails();
   if (t.closest('#dCk')) { if (S.done[id]) { setDone(id, false); render(); } else { complete(id, null); } return openDetails(id); }
+  const al = t.closest('[data-alarm]');
+  if (al) {
+    const k = al.dataset.alarm, n = new Date();
+    const at = k === '1h' ? new Date(Date.now() + 36e5) : k === 'tonight' ? atTime(n.getHours() >= 20 ? addDays(n, 1) : n, 20, 0) : k === 'morning' ? atTime(addDays(n, 1), 7, 0) : new Date(new Date(it.due).getTime() - 36e5);
+    if (at <= new Date()) return snack('That time has already passed.');
+    return setAlarm(id, at);
+  }
+  if (t.closest('#dAlarmX')) return setAlarm(id, null);
+  if (t.closest('#dDueReset')) { delete S.dueOverride[id]; saveState(); render(); return openDetails(id); }
   const dp = t.closest('[data-dp]'); if (dp) { setPlan(id, ymd(addDays(new Date(), +dp.dataset.dp))); render(); return openDetails(id); }
   const dk = t.closest('[data-dk]'); if (dk) { S.kind[id] = dk.dataset.dk; saveState(); render(); return openDetails(id); }
   const si = t.closest('[data-sti]'); if (si) { const x = noteOf(id).subs[+si.dataset.sti]; x.d = !x.d; if (x.d) ding(); saveState(); $('#dSubs').innerHTML = subsHTML(noteOf(id)); render(); return; }
@@ -1976,6 +2048,12 @@ $('#drawer').addEventListener('click', e => {
 $('#drawer').addEventListener('change', e => {
   const id = detId; if (!id) return;
   if (e.target.id === 'dPlan') { setPlan(id, e.target.value || null); render(); }
+  if (e.target.id === 'dDue' && e.target.value) {
+    const nd = new Date(e.target.value), m = S.manual.find(x => x.id === id);
+    if (m) m.due = nd.toISOString(); else S.dueOverride[id] = nd.toISOString();
+    saveState(); render(); openDetails(id); snack('Due date changed to ' + dueLabel(nd));
+  }
+  if (e.target.id === 'dAlarm' && e.target.value) { const at = new Date(e.target.value); if (at <= new Date()) snack('That time has already passed.'); else setAlarm(id, at); }
   if (e.target.id === 'dT') { const it = S.manual.find(m => m.id === id), v = e.target.value.trim(); if (it && v) { it.title = it.raw = v; saveState(); render(); } }
 });
 $('#drawer').addEventListener('input', e => { if (e.target.id === 'dNote') { clearTimeout(noteT); noteT = setTimeout(saveNote, 400); } });
@@ -2037,6 +2115,35 @@ async function checkReminders() {
   }
 }
 setInterval(checkReminders, 30e3);
+
+/* ---------- alarms ---------- */
+let ringing = null, ringT = null;
+function ringOnce() { ['chime', 'sparkle'].forEach((k, i) => setTimeout(() => ding(k), i * 380)); }
+function ring(id) {
+  if (ringing) return;
+  const a = S.alarms[id]; if (!a) return;
+  ringing = id; api('show').catch(() => {});
+  api('notify', 'Alarm: ' + a.title, a.course ? a.course + ' · ' + alarmLabel(a.at).replace('Rings', 'Set for') : 'CheckList alarm').catch(() => {});
+  $('#alarmWrap').innerHTML = `<div class="smoke"><div class="dlg alarmd" role="alertdialog" aria-modal="true" aria-labelledby="alT"><div class="db" style="text-align:center">${emo('bell', 'xl')}<div class="alarmTime">${esc(new Date().toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit', hour12: S.ui.clock !== '24'}))}</div><h2 id="alT">${esc(a.title)}</h2><p style="color:var(--t2);margin:0">${esc(a.course || '')}</p></div><div class="df"><button class="btn acc" id="alDone">${ico('check')}Mark done</button><button class="btn" id="alSnooze">Snooze 10 min</button><button class="btn" id="alX">Dismiss</button></div></div></div>`;
+  $('#alarmWrap').hidden = false; $('#alDone').focus();
+  let n = 0; ringOnce(); ringT = setInterval(() => { if (++n > 60) return stopRing(); ringOnce(); }, 2000);
+}
+function stopRing() { clearInterval(ringT); ringT = null; $('#alarmWrap').hidden = true; $('#alarmWrap').innerHTML = ''; const id = ringing; ringing = null; return id; }
+$('#alarmWrap').addEventListener('click', e => {
+  if (e.target.closest('#alDone')) { const id = stopRing(); delete S.alarms[id]; saveState(); if (allItems().some(i => i.id === id)) complete(id, null); else render(); }
+  if (e.target.closest('#alSnooze')) { const id = stopRing(); S.alarms[id].at = new Date(Date.now() + 10 * 6e4).toISOString(); saveState(); render(); snack('Snoozed for 10 minutes'); }
+  if (e.target.closest('#alX')) { const id = stopRing(); delete S.alarms[id]; saveState(); render(); }
+});
+function checkAlarms() {
+  if (ringing) return;
+  const now = Date.now();
+  for (const [id, a] of Object.entries(S.alarms)) {
+    const at = Date.parse(a.at);
+    if (at <= now && now - at < 6 * 36e5) return ring(id);
+    if (now - at >= 6 * 36e5) { delete S.alarms[id]; saveState(); }
+  }
+}
+setInterval(checkAlarms, 10e3);
 
 /* ---------- mini mode ---------- */
 let miniPrev = null;
@@ -2230,7 +2337,7 @@ function openMenu(btn, items) {
 }
 function openFly(btn, id) {
   const it = allItems().find(i => i.id === id); if (!it) return;
-  const items = [{label: 'Details and notes', icon: 'note', run: () => openDetails(id)}, {label: 'Plan for today', icon: 'board', run: () => { setPlan(id, ymd(new Date())); render(); snack('Planned for today'); }}, {label: 'Plan for tomorrow', icon: 'board', run: () => { setPlan(id, ymd(addDays(new Date(), 1))); render(); snack('Planned for tomorrow'); }}, null, {label: kindOf(it) === 'test' ? 'Move to Assignments' : 'Move to Tests', icon: 'swap', run: () => { S.kind[id] = kindOf(it) === 'test' ? 'hw' : 'test'; saveState(); render(); snack(`Moved to ${S.kind[id] === 'test' ? 'Tests' : 'Assignments'}`); }}];
+  const items = [{label: 'Details and notes', icon: 'note', run: () => openDetails(id)}, {label: S.alarms[id] ? 'Change alarm' : 'Set an alarm', icon: 'bell', run: () => openDetails(id)}, {label: 'Plan for today', icon: 'board', run: () => { setPlan(id, ymd(new Date())); render(); snack('Planned for today'); }}, {label: 'Plan for tomorrow', icon: 'board', run: () => { setPlan(id, ymd(addDays(new Date(), 1))); render(); snack('Planned for tomorrow'); }}, null, {label: kindOf(it) === 'test' ? 'Move to Assignments' : 'Move to Tests', icon: 'swap', run: () => { S.kind[id] = kindOf(it) === 'test' ? 'hw' : 'test'; saveState(); render(); snack(`Moved to ${S.kind[id] === 'test' ? 'Tests' : 'Assignments'}`); }}];
   if (it.url.startsWith('https://')) items.push({label: 'Open in Canvas', icon: 'open', run: () => api('openUrl', it.url).catch(console.error)});
   if (it.type === 'manual') items.push({label: 'Edit', icon: 'edit', run: () => openAdd({edit: it})}, null, {label: 'Delete', icon: 'del', crit: true, run: () => { const i = S.manual.findIndex(m => m.id === id), was = S.manual[i]; S.manual.splice(i, 1); saveState(); render(); snack('Deleted: ' + it.title, () => { S.manual.splice(i, 0, was); saveState(); render(); }); }});
   else items.push(null, {label: 'Hide this item', icon: 'hide', run: () => { S.hidden[id] = Date.now(); saveState(); render(); snack('Hidden: ' + it.title, () => { delete S.hidden[id]; saveState(); render(); }); }});
@@ -2254,6 +2361,10 @@ $('#list').addEventListener('click', async e => {
   if (un) { setDone(un.dataset.un, false); render(); return; }
   const ck = t.closest('.row .ck');
   if (ck) { const row = ck.closest('.row'); if (!row.classList.contains('gone')) complete(row.dataset.id, row); return; }
+  const im = t.closest('[data-imp]');
+  if (im) { const id = im.dataset.imp; if (S.imported[id]) { delete S.imported[id]; snack('Removed from your lists'); } else { S.imported[id] = Date.now(); const it = allItems().find(i => i.id === id); snack(`Added ${it ? it.title : ''} to your ${it && kindOf(it) === 'test' ? 'tests' : 'assignments'}`); } saveState(); render(); return; }
+  const aa2 = t.closest('[data-addall]');
+  if (aa2) { const c = aa2.dataset.addall, ids = docPool().filter(i => String(i.course) === c && !S.imported[i.id] && !S.done[i.id] && dayDiff(i.d) >= 0).map(i => i.id); ids.forEach(id => S.imported[id] = Date.now()); saveState(); render(); snack(`Added ${ids.length} from ${courseName(c)}`, () => { ids.forEach(id => delete S.imported[id]); saveState(); render(); }); return; }
   const wk = t.closest('[data-wk]');
   if (wk) { planWeek = +wk.dataset.wk === 0 ? 0 : planWeek + +wk.dataset.wk; render(true); return; }
   if (t.closest('#cdAdd')) return openCountdown();
@@ -2626,6 +2737,7 @@ document.addEventListener('keydown', e => {
   const typing = e.target.closest('input,textarea,select,[contenteditable]');
   if (e.key === 'Escape') {
     if (!$('#fly').hidden) { const f = flyFor; closeFly(); f?.focus(); return; }
+    if (ringing) return;
     if (!$('#quickWrap').hidden) return closeQuick();
     if (dlgClose) return dlgClose();
     if (detId) return closeDetails();
@@ -2641,7 +2753,7 @@ document.addEventListener('keydown', e => {
   if (k === 'n') { e.preventDefault(); openQuick(); }
   else if (k === 'm') { e.preventDefault(); setMini(!document.documentElement.classList.contains('mini')); }
   else if (k === 'r' || e.key === 'F5') { e.preventDefault(); refreshErr = ''; refresh(); }
-  else if (['1','2','3','4','5','6'].includes(e.key)) go(['today','plan','upcoming','tests','all','ann'][+e.key - 1]);
+  else if (['1','2','3','4','5','6','7'].includes(e.key)) go(['today','plan','upcoming','tests','all','ann','docs'][+e.key - 1]);
 });
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea,[contenteditable],q,pre')) e.preventDefault(); });
 addEventListener('focus', () => { if (S.cache && Date.now() - S.cache.at > 5 * 6e4) refresh(true); });

@@ -1,3 +1,4 @@
 *.new.exe
 *.old.exe
 *.png
+!docs/*.png

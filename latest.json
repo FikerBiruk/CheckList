@@ -1,6 +1,6 @@
 {
-  "version": "1.8.0",
+  "version": "1.9.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "f62c6959267898e2445bd5d4de54b6cb89b5dc2a947432b1925eab7c92e2ed0e",
-  "notes": "Alarms, Today shows only today, edit due dates, From teachers tab, full-width Plan"
+  "sha256": "ca065f7ba642d831d02f0e4178e01f92cc5c30f6258041f6d6e9a431af8c69e6",
+  "notes": "Sync between your computers and phone"
 }

@@ -1,3 +1,5 @@
+github.com/golang/crypto v0.33.0 h1:dGoERO4vyc3vmuQ1bSdOdRIAtvXH8/K+bFjtYNBNM8Q=
+github.com/golang/crypto v0.33.0/go.mod h1:bVdXmD7IV/4GdElGPozy6U7lWdRXA4qyRVGJV57uQ5M=
 github.com/golang/image v0.24.0 h1:1NSKvlBxdDP62BFC6ZQgqtdBS+N5kHQvhF6go4zmHp4=
 github.com/golang/image v0.24.0/go.mod h1:4b/ITuLfqYq1hqZcjofwctIhi7sZh2WaCjvsBNjjya8=
 github.com/golang/sys v0.30.0 h1:XCDkuqvHclqiwzb3IWz/kiXlCViVLQy0i2nWyvRZVbQ=

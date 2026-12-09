@@ -132,6 +132,9 @@ func dispatch(method string, raw json.RawMessage) (any, error) {
 		}
 		return s
 	}
+	if r, ok, err := syncDispatch(method, str); ok {
+		return r, err
+	}
 	switch method {
 	case "zoom":
 		var f float64

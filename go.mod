@@ -6,7 +6,8 @@ replace golang.org/x/sys => github.com/golang/sys v0.30.0
 
 require (
 	github.com/jchv/go-webview2 v0.0.0-20260205173254-56598839c808
-	golang.org/x/sys v0.0.0-20210218145245-beda7e5e158e
+	golang.org/x/crypto v0.33.0
+	golang.org/x/sys v0.30.0
 )
 
 require (
@@ -17,4 +18,7 @@ require (
 )
 
 replace golang.org/x/image => github.com/golang/image v0.24.0
+
 replace github.com/jchv/go-webview2 => ./third_party/go-webview2
+
+replace golang.org/x/crypto => github.com/golang/crypto v0.33.0

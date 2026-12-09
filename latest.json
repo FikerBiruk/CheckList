@@ -1,6 +1,6 @@
 {
-  "version": "2.1.1",
+  "version": "2.2.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "f8ee55b9c1eca01ce96d94810c98f0146d93e37e95b8fb89077c609abbb5598d",
-  "notes": "Drag Today's assignments from anywhere on the tile; press and hold on your phone"
+  "sha256": "bc039f99746494eb6bd5b5dfc083c70b144ea0e0be4d84caf4177a188c5331f1",
+  "notes": "Phone app redesign, grades with teacher comments, tests found in class modules, real phone notifications"
 }

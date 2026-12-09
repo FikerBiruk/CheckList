@@ -23,6 +23,10 @@ URL=$(echo "$OUT" | grep -oE 'https://[a-z0-9.-]+\.workers\.dev' | head -1)
 if ! $W secret list 2>/dev/null | grep -q '"ENC_KEY"'; then
   openssl rand -base64 32 | tr -d '\n' | $W secret put ENC_KEY
 fi
+# The key that signs phone notifications. Made once; replacing it would turn off everyone's notifications.
+if ! $W secret list 2>/dev/null | grep -q '"VAPID_KEY"'; then
+  node -e 'crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]).then(k=>crypto.subtle.exportKey("jwk",k.privateKey)).then(j=>process.stdout.write(JSON.stringify({kty:j.kty,crv:j.crv,x:j.x,y:j.y,d:j.d})))' | $W secret put VAPID_KEY
+fi
 [ -n "$URL" ] || { echo "Couldn't find the server address in the deploy output"; exit 1; }
 printf '{"url": "%s"}\n' "$URL" > ../server.json
 echo "Server is at $URL"

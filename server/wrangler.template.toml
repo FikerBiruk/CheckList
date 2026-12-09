@@ -7,3 +7,6 @@ workers_dev = true
 binding = "DB"
 database_name = "checklist"
 database_id = "__DB_ID__"
+
+[triggers]
+crons = ["* * * * *", "*/5 * * * *"]

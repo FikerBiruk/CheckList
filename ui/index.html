@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CheckList</title>
 <style>
 /* VOICE: a built-in Windows 11 app. Calm, quiet, quick to scan.
@@ -71,6 +71,7 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
   <symbol id="i-power" viewBox="0 0 16 16"><path d="M8 1.75V7.5M4.6 3.9a5.25 5.25 0 1 0 6.8 0"/></symbol>
   <symbol id="i-phone" viewBox="0 0 16 16"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5"/><path d="M7 12.5h2"/></symbol>
   <symbol id="i-pc" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="9" rx="1"/><path d="M5.5 14.5h5M8 11.5v3"/></symbol>
+  <symbol id="i-grade" viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.8 4.2.6-3 3 .7 4.2L8 11.4l-3.8 2 .7-4.2-3-3 4.2-.6z"/></symbol>
   <symbol id="i-grip" viewBox="0 0 16 16"><path d="M6 3.5h.01M10 3.5h.01M6 8h.01M10 8h.01M6 12.5h.01M10 12.5h.01"/></symbol>
   <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></symbol>
   <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5" cy="11" r="3"/><path d="M7.2 8.8L13.5 2.5M11 5l1.75 1.75M12.75 3.25L14 4.5"/></symbol>
@@ -666,7 +667,99 @@ nav{padding:6px 8px 10px}
 .fld .achips{flex-basis:100%;justify-content:flex-start;padding-left:28px;gap:6px}
 .fld .achips .tb{margin-left:auto}
 .tempty .it{filter:saturate(.6)}
+.grow{display:flex;align-items:center;gap:14px;min-height:62px;padding:10px 16px 10px 18px;cursor:pointer;box-shadow:inset 3px 0 0 var(--cc)}
+.grow+.grow{box-shadow:inset 3px 0 0 var(--cc),inset 0 1px 0 var(--line)}
+.grow:hover{background:var(--sheetHover)}
+.grow:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.grow .ti{flex:1;min-width:0}
+.grow .meta .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.grow .cm{display:inline-flex;align-items:center;gap:3px}.grow .cm svg{width:12px;height:12px}
+.grow .gs{text-align:right;display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.grow .gs b{font:650 17px/22px var(--disp);letter-spacing:-.01em}
+.grow .gs small{color:var(--t2);font-size:12px}
+.grow.new .gs b{color:var(--acc)}
+.ndot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+.badge.late{background:var(--redBg);color:var(--red)}
+.gbig{display:flex;align-items:baseline;gap:12px;margin:4px 0 6px}
+.gbig b{font:700 40px/46px var(--disp);letter-spacing:-.03em;color:var(--cc)}
+.gbig span{font:600 18px/24px var(--disp);color:var(--t2)}
+.cmh{font:650 15px/20px var(--disp);margin:22px 0 8px}
+.cmt{padding:12px 14px;border-radius:var(--r);background:var(--sub);margin-bottom:8px}
+.cmw{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}.cmw span{color:var(--t2);font-size:12px}
+.cmt p{margin:0;white-space:pre-wrap;line-height:20px}
+.nocm{color:var(--t2);margin:0}
+.drow.nd{gap:10px}.drow.nd .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.drow.nd .ti{flex:1;min-width:0}.drow.nd .tb{width:auto}
+.dhd .hint{color:var(--t2);font-size:12px}
+.ptip{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 18px;margin:0 0 22px;border-radius:var(--r);background:color-mix(in srgb,var(--acc) 10%,var(--sheet));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--sheetStroke))}
+.ptip>svg.i{color:var(--acc);width:20px;height:20px;flex:none}
+.ptip>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ptip b{font-weight:600}.ptip span{color:var(--t2);font-size:13px;line-height:18px}
 .row{position:relative}
+/* =================== phone app =================== */
+#mbar,#ptr{display:none}
+html.mob{-webkit-tap-highlight-color:transparent}
+html.mob body{overscroll-behavior-y:none}
+.mob .app{grid-template-columns:1fr!important}
+.mob .app>nav,.mob .scrim,.mob #hamb,.mob #refresh,.mob #miniB,.mob #miniOut,.mob #navT{display:none!important}
+.mob .app>.content{grid-column:1!important;border-radius:0;border:0;transition:transform .34s cubic-bezier(.32,.72,0,1),filter .34s}
+.mob .scroller{-webkit-overflow-scrolling:touch}
+.mob .page{padding:calc(8px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+.mob .head{align-items:flex-end;margin-bottom:14px}
+.mob h1{font:700 32px/38px var(--disp);letter-spacing:-.025em}
+.mob .subt{font-size:14px}
+.mob .stamp{display:none}
+.mob .head #addH{order:9;width:40px;height:40px;border-radius:50%;padding:0;font-size:0;gap:0;box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 35%,transparent)}
+/* slim title bar that appears once the big title scrolls away */
+.mob #mbar{display:flex;position:fixed;top:0;left:0;right:0;z-index:30;height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--layer) 82%,transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);
+  border-bottom:1px solid transparent;opacity:0;pointer-events:none;transition:opacity .18s,border-color .18s}
+.mob #mbar.on{opacity:1;border-bottom-color:var(--line)}
+.mob #mbarT{font:600 17px/22px var(--disp);letter-spacing:-.01em;transform:translateY(4px);transition:transform .18s}
+.mob #mbar.on #mbarT{transform:none}
+/* bottom tabs */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(4px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--layer) 85%,transparent);backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);border-top:1px solid var(--line)}
+#tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0 2px;border:0;background:none;color:var(--t2);font:500 10.5px/13px var(--font);letter-spacing:.01em}
+#tabs button svg.i{width:24px;height:24px;stroke-width:1.5;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+#tabs button[aria-current=true]{color:var(--acc)}
+#tabs button[aria-current=true] svg.i{stroke-width:2}
+#tabs button:active svg.i{transform:scale(.86)}
+.tbb{position:absolute;top:0;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:600 11px/17px var(--font);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--layer)}
+/* detail pages push in from the right */
+.mob #drawer .drawer{position:fixed;inset:0;width:100%;max-width:none;height:100%;border:0;border-radius:0;box-shadow:-10px 0 40px rgb(0 0 0/.18);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);animation:pushIn .38s cubic-bezier(.32,.72,0,1)}
+@keyframes pushIn{from{transform:translateX(100%)}to{transform:none}}
+.mob #app.pushed .content{transform:translateX(-22%);filter:brightness(.82)}
+.mob #drawer .dh{min-height:48px}
+.mob #drawer .dh #dX{display:none}
+.mback{display:inline-flex;align-items:center;gap:2px;margin:0 8px 0 -8px;padding:6px 8px 6px 2px;border:0;background:none;color:var(--acc);font:400 17px/22px var(--font)}
+.mback svg.i{width:22px;height:22px;transform:rotate(180deg);stroke-width:2}
+/* sheets come up from the bottom */
+.msheet{align-items:flex-end!important;padding:0!important;animation:fadeIn .22s}
+@keyframes fadeIn{from{opacity:0}}
+.sheet{width:100%;background:var(--sheet);border-radius:16px 16px 0 0;padding:8px 8px calc(12px + env(safe-area-inset-bottom));animation:sheetUp .34s cubic-bezier(.32,.72,0,1);box-shadow:0 -10px 40px rgb(0 0 0/.2)}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--div);margin:2px auto 10px}
+.srow{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--t1);font:500 16px/20px var(--font);text-align:left}
+.srow:active,.srow[aria-current=true]{background:var(--sub)}
+.srow>svg.i:first-child{width:22px;height:22px;color:var(--acc)}
+.srow span{flex:1}.srow .tbb{position:static;box-shadow:none}
+.srow>svg.i:last-child{color:var(--t3);width:16px;height:16px}
+.mob #quickWrap .qwrap{align-items:flex-end;padding:0}
+.mob #quickWrap .quick{width:100%;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:sheetUp .34s cubic-bezier(.32,.72,0,1)}
+.mob .dlg{animation:sheetUp .34s cubic-bezier(.32,.72,0,1)}
+/* pull to refresh */
+.mob #ptr{display:grid;place-items:center;position:fixed;top:calc(4px + env(safe-area-inset-top));left:50%;z-index:35;width:36px;height:36px;border-radius:50%;background:var(--sheet);box-shadow:0 2px 10px rgb(0 0 0/.18);color:var(--t2);opacity:0;transform:translate(-50%,0);transition:opacity .15s}
+.mob #ptr.ready{color:var(--acc)}
+.mob #ptr.spin{opacity:1;color:var(--acc);transition:transform .2s}
+.mob #ptr.spin svg{animation:spin .8s linear infinite}
+/* touch feedback instead of hover */
+.mob .row:active,.mob .grow:active,.mob .drow:active{background:var(--sub)}
+.mob .row,.mob .grow{min-height:64px}
+.mob .cmd{margin-bottom:14px}.mob #addB{display:none}
+#tabs button span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.mob .box{max-width:none}
+.mob .ptip{margin-bottom:16px}
+@media (prefers-reduced-motion:reduce){.mob #drawer .drawer,.sheet,.mob #quickWrap .quick{animation:none}.mob .app>.content{transition:none}}
+html.nomotion.mob #drawer .drawer,html.nomotion .sheet{animation:none}
 [data-sort] .row{padding-left:24px}
 .grip{position:absolute;left:5px;top:50%;transform:translateY(-50%);width:16px;height:30px;border:0;border-radius:4px;background:none;color:var(--t3);display:grid;place-items:center;padding:0;opacity:0;cursor:grab;transition:opacity .12s}
 .grip svg{width:14px;height:14px;stroke-width:2.4}
@@ -705,6 +798,8 @@ body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none}
 <div id="drawer" hidden></div>
 <div id="alarmWrap" hidden></div>
 <div id="quickWrap" hidden></div>
+<div id="mbar" aria-hidden="true"><span id="mbarT"></span></div>
+<div id="ptr" aria-hidden="true"><svg class="i"><use href="#i-sync"/></svg></div>
 <div id="dialog" hidden></div>
 <div id="snack" class="snack" role="status" hidden><span id="smsg"></span><button class="hl" id="undo">Undo</button><button class="ibtn" id="snackX" aria-label="Dismiss" style="width:28px;height:28px"><svg class="i"><use href="#i-close"/></svg></button></div>
 
@@ -2863,7 +2958,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const PALETTE = ['#4f6bed','#e3008c','#00a36c','#ca5010','#0099bc','#8764b8','#d13438','#498205','#c19c00','#038387'];
-const UI_DEF = {remind:true, remindTime:'19:00', morning:false, morningTime:'07:00', syncCanvas:true, closeToTray:true, quickKey:'ctrl+shift+space', confetti:true, autoCountdowns:true, theme:'system', accent:'windows', zoom:1, density:'comfy', corners:'round', tint:false, motion:true, startView:'last', dates:'relative', clock:'12', showClass:true, showSource:true, showTime:true, sound:'chime', volume:0.6, refreshMin:15, nav:'auto'};
+const UI_DEF = {notifyGrades:true, remind:true, remindTime:'19:00', morning:false, morningTime:'07:00', syncCanvas:true, closeToTray:true, quickKey:'ctrl+shift+space', confetti:true, autoCountdowns:true, theme:'system', accent:'windows', zoom:1, density:'comfy', corners:'round', tint:false, motion:true, startView:'last', dates:'relative', clock:'12', showClass:true, showSource:true, showTime:true, sound:'chime', volume:0.6, refreshMin:15, nav:'auto'};
 let winAccent = null;
 let S = {ui:{}, classColors:{}, base:'https://mcpsmd.instructure.com', done:{}, renames:{}, kind:{}, hidden:{}, missingDays:14, aheadDays:14, hideExit:false, group:'class', view:'today', navCompact:null, sound:true, cache:null, manual:[], schedules:{}, courses:[], annDone:{}, hiddenClasses:{}, shownClasses:{}, navClassesOpen:true, plan:{}, notes:{}, countdowns:[], imported:{}, dueOverride:{}, alarms:{}, log:{}, lastNotified:{}, ovIds:{}, lastParty:''};
 let planWeek = 0, detId = null, noteT = null;
@@ -2925,7 +3020,7 @@ let saveQ = Promise.resolve();
 let syncT = null, syncCfgOn = false;
 const saveState = quiet => { if (quiet !== true && syncCfgOn) { clearTimeout(syncT); syncT = setTimeout(() => syncNow(), 2500); } return (saveQ = saveQ.then(() => api('saveState', JSON.stringify(S))).catch(e => console.error(e))); };
 function fixShape() {
-  for (const k of ['done','renames','kind','hidden','schedules','annDone','hiddenClasses','shownClasses','plan','notes','log','lastNotified','ovIds','imported','dueOverride','alarms','classColors']) S[k] = S[k] && typeof S[k] === 'object' ? S[k] : {};
+  for (const k of ['done','renames','kind','hidden','schedules','annDone','hiddenClasses','shownClasses','plan','notes','log','lastNotified','ovIds','imported','dueOverride','alarms','classColors','gradeSeen','gradeNotified']) S[k] = S[k] && typeof S[k] === 'object' ? S[k] : {};
   for (const k of ['countdowns','manual','courses']) S[k] = Array.isArray(S[k]) ? S[k] : [];
   S.ui = {...UI_DEF, ...(S.ui || {})};
 }
@@ -3047,6 +3142,94 @@ function mapPlanner(all) {
     };
   }).filter(it => it.due && (it.type !== 'calendar_event' || TEST_RE.test(it.raw)));
 }
+const MON3 = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+// A date written in a title, like "Unit 3 Test 12/12" or "Quiz - Dec 12". Tests start at school time.
+function titleDate(t) {
+  const now = new Date(), low = String(t).toLowerCase();
+  let m = low.match(/(?:^|[^\d.])(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?(?![\d/])/), d = null;
+  if (m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) d = inferDate(+m[1], +m[2], now);
+  else if ((m = low.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/))) d = inferDate(MON3.indexOf(m[1]) + 1, +m[2], now);
+  if (!d || isNaN(d)) return null;
+  const dd = dayDiff(d);
+  return dd < -14 || dd > 90 ? null : atTime(d, 7, 45);
+}
+// Quizzes and tests listed in class modules that aren't already on your list.
+// Ones with a date (from Canvas or the title) are added; the rest wait for you to set one.
+function mapModules(byCourse, known) {
+  const out = [], seen = new Set(), knownKeys = new Set();
+  for (const it of known) { const k = normKey(it.raw); if (k) knownKeys.add(it.course + '|' + k); }
+  const knownIds = new Set(known.map(i => i.id));
+  for (const [cid, mods] of Object.entries(byCourse || {})) {
+    const recent = new Set((mods || []).filter(m => (m.items || []).length).slice(-2).map(m => m.id));
+    for (const m of mods || []) for (const x of m.items || []) {
+      const t = String(x.title || '').trim();
+      if (!t || !TEST_RE.test(t) || NOT_TEST_RE.test(t) || !['Quiz', 'Assignment', 'SubHeader', 'Page', 'Discussion', 'ExternalTool', 'ExternalUrl'].includes(x.type)) continue;
+      const pid = x.type === 'Quiz' ? 'quiz:' + x.content_id : x.type === 'Assignment' ? 'assignment:' + x.content_id : x.type === 'Discussion' ? 'discussion_topic:' + x.content_id : null;
+      const key = normKey(t), dup = cid + '|' + (key || t.toLowerCase().replace(/\s+/g, ' '));
+      if ((pid && knownIds.has(pid)) || (key && knownKeys.has(cid + '|' + key)) || seen.has(dup)) continue;
+      let due = x.content_details?.due_at || '', from = due ? 'canvas' : '';
+      if (!due) { const d = titleDate(t); if (d) { due = d.toISOString(); from = 'title'; } }
+      if (!due && !recent.has(m.id)) continue;
+      if (due && dayDiff(new Date(due)) < -S.missingDays) continue;
+      seen.add(dup);
+      out.push({id: `mod:${cid}:${x.id}`, type: 'module', raw: t, title: t.replace(/^\s*\((N?R)\)\s*/i, '').replace(/\s+/g, ' '), course: String(cid), due, url: x.html_url || '', k0: 'test', module: m.name || '', dateFrom: from, submittable: false});
+    }
+  }
+  return out;
+}
+const gradeKey = g => g.id + '@' + g.at;
+function mapGrades(list) {
+  return (list || []).filter(x => x && x.graded_at && x.assignment && (x.score != null || x.excused)).map(x => ({
+    id: 'g:' + x.id, course: String(x.course_id || x.assignment.course_id || 'other'), title: cleanTitle(x.assignment.name || 'Untitled'),
+    score: x.score, grade: x.grade, out: x.assignment.points_possible, type: x.assignment.grading_type || 'points', at: x.graded_at,
+    excused: !!x.excused, late: !!x.late, missing: !!x.missing, due: x.assignment.due_at || null,
+    url: x.assignment.html_url ? (x.assignment.html_url.startsWith('http') ? x.assignment.html_url : S.base + x.assignment.html_url) : '',
+    comments: (x.submission_comments || []).filter(c => c && c.comment).map(c => ({who: c.author_name || 'Teacher', text: String(c.comment), at: c.created_at})),
+  })).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}
+// Courses worth scanning: active ones you haven't hidden.
+const scanCourses = () => (S.courses || []).filter(c => !S.hiddenClasses[String(c.id)] && (!c.end || Date.parse(c.end) > Date.now() - 864e5)).slice(0, 15);
+async function fetchModules(known) {
+  if (S.modCache && Date.now() - S.modCache.at < 2 * 36e5 && S.modCache.raw) return mapModules(S.modCache.raw, known);
+  const raw = {};
+  for (const c of scanCourses()) {
+    try {
+      let url = `${S.base}/api/v1/courses/${c.id}/modules?include%5B%5D=items&include%5B%5D=content_details&per_page=50`; raw[c.id] = [];
+      for (let i = 0; url && i < 4; i++) { const r = await canvas(url); raw[c.id].push(...r.json.map(m => ({id: m.id, name: m.name, items: (m.items || []).map(x => ({id: x.id, title: x.title, type: x.type, content_id: x.content_id, html_url: x.html_url, content_details: x.content_details?.due_at ? {due_at: x.content_details.due_at} : undefined}))}))); url = r.next; }
+    } catch (e) { delete raw[c.id]; }
+  }
+  S.modCache = {at: Date.now(), raw};
+  return mapModules(raw, known);
+}
+async function fetchGrades() {
+  const since = new Date(Date.now() - 60 * 864e5).toISOString(), all = [];
+  for (const c of scanCourses()) {
+    try {
+      let url = `${S.base}/api/v1/courses/${c.id}/students/submissions?student_ids%5B%5D=self&include%5B%5D=assignment&include%5B%5D=submission_comments&graded_since=${encodeURIComponent(since)}&per_page=100`;
+      for (let i = 0; url && i < 3; i++) { const r = await canvas(url); all.push(...r.json.map(x => ({...x, course_id: c.id}))); url = r.next; }
+    } catch (e) { /* that class doesn't show grades */ }
+  }
+  return mapGrades(all);
+}
+// New grades: badge everywhere, a Windows notification on the computer.
+function noteGrades(grades) {
+  if (!S.gradesInit) { for (const g of grades) S.gradeSeen[gradeKey(g)] = Date.now(); S.gradesInit = 1; return; }
+  if (WEB || !S.ui.notifyGrades) return;
+  const fresh = grades.filter(g => !S.gradeSeen[gradeKey(g)] && !S.gradeNotified[gradeKey(g)] && Date.now() - Date.parse(g.at) < 3 * 864e5);
+  if (!fresh.length) return;
+  fresh.forEach(g => S.gradeNotified[gradeKey(g)] = Date.now());
+  if (fresh.length > 2) api('notify', `${fresh.length} new grades`, fresh.map(g => g.title).join(', ')).catch(() => {});
+  else for (const g of fresh) api('notify', `New grade: ${scoreText(g)}`, `${g.title} · ${courseName(g.course)}`).catch(() => {});
+}
+const num = n => n == null ? '' : (Math.round(n * 100) / 100).toString();
+function scoreText(g) {
+  if (g.excused) return 'Excused';
+  if (g.type === 'pass_fail') return g.grade === 'complete' ? 'Complete' : 'Incomplete';
+  if (g.type === 'letter_grade' || g.type === 'gpa_scale') return `${g.grade} (${num(g.score)}/${num(g.out)})`;
+  return g.out ? `${num(g.score)}/${num(g.out)}` : num(g.score) + ' pts';
+}
+const pctOf = g => !g.excused && g.out > 0 && g.score != null ? Math.round(g.score / g.out * 1000) / 10 : null;
+const unseenGrades = () => (S.cache?.grades || []).filter(g => !S.gradeSeen[gradeKey(g)]);
 const htmlText = h => { const d = new DOMParser().parseFromString(String(h || ''), 'text/html'); d.querySelectorAll('br').forEach(b => b.replaceWith('\n')); d.querySelectorAll('p,div,li,h1,h2,h3,h4,tr').forEach(p => p.append('\n')); return (d.body.textContent || '').replace(/ /g, ' ').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim(); };
 const ACTION_RE = /\b(due|bring|test|quiz|exam|finish|complete|turn(ed)? in|submit|study|read|sign(ed)?|return|deadline|tomorrow|tonight|make sure|don'?t forget|remember to|needs? to|must|by (mon|tues|wednes|thurs|fri|satur|sun)day)\b|\b\d{1,2}\/\d{1,2}\b/i;
 const WD = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
@@ -3170,15 +3353,16 @@ function visible() {
     .sort((a, b) => a.d - b.d);
 }
 const anns = () => (S.cache?.anns || []).filter(a => !S.annDone[a.id] && isRealClass(a.course));
-const VIEWS = {today: 'Today', plan: 'Plan', docs: 'From teachers', upcoming: 'Assignments', tests: 'Tests', all: 'Everything', ann: 'Announcements', settings: 'Settings'};
+const VIEWS = {today: 'Today', plan: 'Plan', grades: 'Grades', docs: 'From teachers', upcoming: 'Assignments', tests: 'Tests', all: 'Everything', ann: 'Announcements', settings: 'Settings'};
 const isListView = v => v === 'upcoming' || v === 'tests' || v === 'all' || v.startsWith('class:');
 const inView = (it, v = S.view) => v === 'upcoming' ? it.k === 'hw' : v === 'tests' ? it.k === 'test' : v === 'all' ? true : v.startsWith('class:') ? String(it.course) === v.slice(6) : false;
 
 /* ---------- navigation ---------- */
 function renderNav() {
+  setTimeout(mobTabs, 0);
   const vis = visible(), na = anns().length;
   const item = (v, label, icon, badge) => `<button class="ni" data-view="${esc(v)}" aria-current="${S.view === v}" title="${esc(label)}">${icon}<span class="lb">${esc(label)}</span>${badge ? `<span class="bd">${badge}</span>` : ''}</button>`;
-  let h = item('today', 'Today', ico('sun')) + item('plan', 'Plan', ico('board')) + '<div class="sep"></div>' + item('upcoming', 'Assignments', ico('cal')) + item('tests', 'Tests', ico('test')) + item('all', 'Everything', ico('all')) + item('ann', 'Announcements', ico('ann'), na || '') + (Object.keys(S.schedules || {}).length ? item('docs', 'From teachers', ico('doc'), docNew() || '') : '');
+  let h = item('today', 'Today', ico('sun')) + item('plan', 'Plan', ico('board')) + '<div class="sep"></div>' + item('upcoming', 'Assignments', ico('cal')) + item('tests', 'Tests', ico('test')) + item('all', 'Everything', ico('all')) + item('ann', 'Announcements', ico('ann'), na || '') + item('grades', 'Grades', ico('grade'), unseenGrades().length || '') + (Object.keys(S.schedules || {}).length || needDate().length ? item('docs', 'From teachers', ico('doc'), (docNew() + needDate().length) || '') : '');
   const cls = knownClasses().filter(isRealClass);
   if (cls.length) {
     h += `<div class="sep"></div><button class="cap" id="capT" aria-expanded="${S.navClassesOpen}">${ico('chev')}<span>Classes</span></button>`;
@@ -3189,6 +3373,8 @@ function renderNav() {
   $('#navSet').setAttribute('aria-current', S.view === 'settings');
 }
 function go(v) {
+  if (document.documentElement.classList.contains('mob') && S.ui.motion && v !== S.view) requestAnimationFrame(() => $('#list').animate([{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}], {duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)'}));
+  if (S.view === 'grades' && v !== 'grades') gradesFresh = new Set();
   if (v.startsWith('class:') && !courseIds().includes(v.slice(6))) v = 'upcoming';
   const changed = S.view !== v;
   if (changed) { S.view = v; if (v !== 'settings') saveState(); $('#scroller').scrollTop = 0; }
@@ -3223,6 +3409,7 @@ function rowHTML(it, showClass, opts = {}) {
     pl && pl !== ymd(it.d) ? `<span class="chip pl">${ico('board')}Plan: ${esc(planLabel(pl))}</span>` : '',
     subs.length ? `<span class="chip">${ico('steps')}${subs.filter(x => x.d).length}/${subs.length}</span>` : '',
     nt?.text ? `<span class="chip" title="Has notes">${ico('note')}</span>` : '',
+    it.type === 'module' ? `<span class="chip" title="Found in ${esc(it.module || 'class modules')}${it.dateFrom === 'title' ? '. The date came from its title.' : ''}">${ico('doc')}${it.dateFrom === 'title' ? 'Date from title' : 'Module'}</span>` : '',
     S.alarms[it.id] ? `<span class="chip pl" title="${esc(alarmLabel(S.alarms[it.id].at))}">${ico('bell')}${esc(new Date(S.alarms[it.id].at).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit', hour12: S.ui.clock !== '24'}))}</span>` : '',
     it.dueEdited ? `<span class="chip" title="You changed the due date">${ico('edit')}</span>` : ''].join('');
   return `<div class="row" data-id="${esc(it.id)}" style="--cc:${colorFor(it.course)}">
@@ -3285,7 +3472,8 @@ function subtitle() {
   if (S.view === 'ann') { const n = anns().length; return `${today} · ${n ? n + ' from the last 7 days' : 'all caught up'}`; }
   if (S.view === 'settings') return 'Canvas, display, schedules and updates';
   if (S.view === 'plan') return 'Drag work onto the day you\'ll actually do it';
-  if (S.view === 'docs') return 'Everything from your teachers\' schedule docs. Add what you want to track.';
+  if (S.view === 'docs') return 'Tests found in class modules and teachers\' schedule docs.';
+  if (S.view === 'grades') return 'Your graded work from the last two months.';
   if (S.view === 'today') { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
   const v = visible().filter(i => inView(i)), over = v.filter(i => i.over).length, td = v.filter(i => !i.over && dayDiff(i.d) === 0).length, wk = v.filter(i => !i.over && dayDiff(i.d) <= 6).length;
   const parts = [today];
@@ -3301,7 +3489,7 @@ function render(anim) {
   $('#h1').innerHTML = v.startsWith('class:') ? `${esc(courseName(v.slice(6)))}<button class="ibtn" id="ren" title="Rename this class" aria-label="Rename class">${ico('edit')}</button><button class="ibtn" id="hideC" title="Hide this class" aria-label="Hide this class">${ico('hide')}</button>` : esc(VIEWS[v] || 'CheckList');
   $('#subt').textContent = subtitle();
   $('#cmd').hidden = v === 'settings';
-  $('#qbox').hidden = !(list || v === 'ann' || v === 'docs');
+  $('#qbox').hidden = !(list || v === 'ann' || v === 'docs' || v === 'grades');
   document.querySelector('.page').classList.toggle('wide', v === 'plan');
   const headNew = v === 'today' || v === 'plan';
   $('#addH').hidden = !headNew; if (headNew) $('#cmd').hidden = true;
@@ -3311,7 +3499,7 @@ function render(anim) {
   $('#bars').innerHTML = v === 'settings' ? '' : barsHTML();
   if (v === 'settings') { if (anim || !$('#list .settings')) $('#list').innerHTML = settingsHTML(); }
   else if (!S.cache && !S.manual.length && !Object.keys(S.schedules).length) loadingView();
-  else $('#list').innerHTML = `<div class="${anim ? 'fadein' : ''}">${v === 'ann' ? annHTML() : v === 'today' ? todayHTML() : v === 'plan' ? planHTML() : v === 'docs' ? docsHTML() : listHTML()}</div>`;
+  else $('#list').innerHTML = `<div class="${anim ? 'fadein' : ''}">${v === 'ann' ? annHTML() : v === 'today' ? todayHTML() : v === 'plan' ? planHTML() : v === 'docs' ? docsHTML() : v === 'grades' ? gradesHTML() : listHTML()}</div>`;
   stampIt();
 }
 function stampIt() { $('#stamp').textContent = waitingFresh ? 'Getting fresh Canvas data…' : S.cache?.at ? ago(S.cache.at) : ''; }
@@ -3421,7 +3609,7 @@ function todayHTML() {
   const nextHw = vis.find(i => i.k === 'hw' && !i.over && !isToday(i) && !isTmr(i)), nextTs = vis.find(i => i.k === 'test' && !i.over && !isToday(i) && !isTmr(i));
   const nextLine = (it, view, label) => it ? `<button class="hl nextup" data-view="${view}">${label}: ${esc(it.title)} · ${esc(dayName(it.d))} ${ico('chev')}</button>` : '';
   const col = (title, icon, n, body, emptyEmo, emptyT, emptyS, next) => `<section class="tcol"><div class="th">${emo(icon, 's')}<b>${title}</b><span>${n}</span></div>${body || `<div class="tempty">${emo(emptyEmo, 'l')}<b>${emptyT}</b><span>${emptyS}</span></div>`}${next}</section>`;
-  return h + `<div class="cols2">${col('Assignments', 'book', hwN, hwH, done ? 'sparkle' : 'cup', done ? 'You cleared today' : 'Nothing due today', done ? 'Take a break, you earned it.' : 'Plan something from the Plan page, or enjoy it.', nextLine(nextHw, 'upcoming', 'Next up'))}${col('Tests', 'cap', tsN, tsH, 'check', 'No tests today', 'Nothing to take today.', nextLine(nextTs, 'tests', 'Next test'))}</div>`;
+  return h + pushTipHTML() + `<div class="cols2">${col('Assignments', 'book', hwN, hwH, done ? 'sparkle' : 'cup', done ? 'You cleared today' : 'Nothing due today', done ? 'Take a break, you earned it.' : 'Plan something from the Plan page, or enjoy it.', nextLine(nextHw, 'upcoming', 'Next up'))}${col('Tests', 'cap', tsN, tsH, 'check', 'No tests today', 'Nothing to take today.', nextLine(nextTs, 'tests', 'Next test'))}</div>`;
 }
 
 /* ---------- from teachers ---------- */
@@ -3432,12 +3620,19 @@ function docPool() {
     .map(i => ({...i, d: new Date(i.due), k: kindOf(i)})).sort((a, b) => a.d - b.d);
 }
 const docNew = () => docPool().filter(i => !S.imported[i.id] && !S.done[i.id] && dayDiff(i.d) >= 0 && dayDiff(i.d) <= 7).length;
+const needDate = () => (S.cache?.items || []).filter(i => i.type === 'module' && !i.due && !S.dueOverride[i.id] && !S.hidden[i.id] && !S.hiddenClasses[String(i.course)]);
+function needDateHTML() {
+  const its = needDate().filter(i => matches(i.title, courseName(i.course), i.module));
+  if (!its.length) return '';
+  return `<section class="dgrp"><div class="dhd"><b>Found in class modules</b><span class="ct">${its.length}</span><span class="sp"></span><span class="hint">Set a date and it goes into Tests</span></div>${its.map(it => `<div class="drow nd" style="--cc:${colorFor(it.course)}"><span class="dot" style="background:${colorFor(it.course)}"></span><div class="ti"><span class="t">${esc(it.title)}</span><div class="meta"><span>${esc(courseName(it.course))}</span>${it.module ? `<span>${esc(it.module)}</span>` : ''}</div></div><input type="date" class="tb" data-setdate="${esc(it.id)}" aria-label="Date for ${esc(it.title)}"><button class="ibtn" data-hidemod="${esc(it.id)}" title="Not a test, hide it" aria-label="Hide ${esc(it.title)}">${ico('close')}</button></div>`).join('')}</section>`;
+}
 function docsHTML() {
-  const pool = docPool().filter(i => matches(i.title, courseName(i.course), i.note));
+  const pool = docPool().filter(i => matches(i.title, courseName(i.course), i.note)), nd = needDateHTML();
+  if (!Object.keys(S.schedules || {}).length && nd) return nd;
   if (!Object.keys(S.schedules || {}).length) return `<div class="empty">${emo('book', 'xl')}<b>No teacher docs yet</b><span>Connect a teacher's Google Doc in Settings and its homework and tests show up here.</span><button class="btn acc" data-view="settings" data-goto="sched" style="margin-top:14px">Connect a doc</button></div>`;
   if (!pool.length) return emptyHTML(query ? 'No matches' : 'Nothing coming up', query ? 'Try a different search.' : 'Your teachers\' docs have nothing in the next four weeks.');
   const byC = new Map(); for (const it of pool) { if (!byC.has(it.course)) byC.set(it.course, []); byC.get(it.course).push(it); }
-  let h = '';
+  let h = nd;
   for (const [c, its] of byC) {
     const sc = S.schedules[c], open = its.filter(i => !S.imported[i.id] && !S.done[i.id] && dayDiff(i.d) >= 0);
     h += `<section class="dgrp"><div class="dhd"><span class="dot" style="background:${colorFor(c)}"></span><b>${esc(courseName(c))}</b><span class="ct">${its.length}</span><span class="sp"></span>${sc?.url ? `<button class="hl" data-open="${esc(sc.url)}">${ico('open')}Open doc</button>` : ''}${open.length ? `<button class="btn" data-addall="${esc(c)}">${ico('add')}Add all ${open.length}</button>` : ''}</div>`;
@@ -3514,6 +3709,53 @@ $('#list').addEventListener('keydown', e => {
   saveOrder(box); render();
   document.querySelector(`.row[data-id="${CSS.escape(id)}"] [data-grip]`)?.focus();
 });
+
+/* ---------- grades ---------- */
+let gradesFresh = new Set();
+function gradeRow(g) {
+  const pct = pctOf(g), isNew = gradesFresh.has(gradeKey(g));
+  return `<div class="grow${isNew ? ' new' : ''}" data-grade="${esc(g.id)}" style="--cc:${colorFor(g.course)}" tabindex="0" role="button" aria-label="${esc(g.title)}, ${esc(scoreText(g))}">
+    <div class="ti"><span class="t">${isNew ? '<i class="ndot" aria-label="New"></i>' : ''}${esc(g.title)}</span>
+      <div class="meta"><span><i class="dot" style="background:${colorFor(g.course)}"></i>${esc(courseName(g.course))}</span><span>Graded ${esc(dayName(new Date(g.at)).toLowerCase() === 'today' ? 'today' : dayName(new Date(g.at)))}</span>${g.comments.length ? `<span class="cm">${ico('note')}${g.comments.length}</span>` : ''}${g.late ? '<span class="badge late">Late</span>' : ''}${g.missing ? '<span class="badge late">Missing</span>' : ''}</div></div>
+    <div class="gs"><b>${esc(scoreText(g))}</b>${pct != null ? `<small>${pct}%</small>` : ''}</div></div>`;
+}
+function gradesHTML() {
+  const gs = (S.cache?.grades || []).filter(g => !S.hiddenClasses[g.course] && matches(g.title, courseName(g.course)));
+  if (!gs.length) return emptyHTML(query ? 'No matches' : 'No grades yet', query ? 'Try a different search.' : 'Graded work from the last two months shows up here.');
+  // what's new on this visit stays marked until you leave
+  for (const g of gs) if (!S.gradeSeen[gradeKey(g)]) { gradesFresh.add(gradeKey(g)); S.gradeSeen[gradeKey(g)] = Date.now(); }
+  saveState(); setTimeout(renderNav, 0);
+  const wk = addDays(dayStart(new Date()), -7), sec = (t, list) => list.length ? `<section class="grp"><h3 class="gh">${t}<span class="ct">${list.length}</span></h3><div class="items gitems">${list.map(gradeRow).join('')}</div></section>` : '';
+  const nw = gs.filter(g => gradesFresh.has(gradeKey(g))), rest = gs.filter(g => !gradesFresh.has(gradeKey(g)));
+  return sec('New', nw) + sec('This week', rest.filter(g => new Date(g.at) >= wk)) + sec('Earlier', rest.filter(g => new Date(g.at) < wk));
+}
+function openGrade(id) {
+  const g = (S.cache?.grades || []).find(x => x.id === id); if (!g) return;
+  const pct = pctOf(g), d = $('#drawer');
+  detId = null;
+  d.innerHTML = `<aside class="drawer gdrawer" role="dialog" aria-labelledby="gH">
+    <div class="dh"><i style="background:${colorFor(g.course)}"></i>${esc(courseName(g.course))}<span class="sp"></span><button class="ibtn" id="dX" aria-label="Close">${ico('close')}</button></div>
+    <div class="dbd"><div class="gbig" style="--cc:${colorFor(g.course)}"><b>${esc(scoreText(g))}</b>${pct != null ? `<span>${pct}%</span>` : ''}</div>
+    <h2 id="gH">${esc(g.title)}</h2>
+    <div class="fld">${ico('test')}<div class="sb">Class</div><b>${esc(courseName(g.course))}</b></div>
+    <div class="fld">${ico('check')}<div class="sb">Graded</div><b>${esc(new Date(g.at).toLocaleString(undefined, {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))}</b></div>
+    ${g.due ? `<div class="fld">${ico('clock')}<div class="sb">Was due</div><b>${esc(dueLabel(new Date(g.due)))}</b></div>` : ''}
+    <h3 class="cmh">Teacher comments</h3>
+    ${g.comments.length ? g.comments.map(c => `<div class="cmt"><div class="cmw"><b>${esc(c.who)}</b><span>${c.at ? esc(new Date(c.at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})) : ''}</span></div><p>${esc(c.text)}</p></div>`).join('') : '<p class="nocm">No comments on this one.</p>'}
+    </div><div class="dft">${g.url ? `<button class="btn" data-open="${esc(g.url)}">${ico('open')}Open in Canvas</button>` : ''}</div></aside>`;
+  d.hidden = false; $('#dX').focus();
+}
+$('#list').addEventListener('click', e => { const r = e.target.closest('[data-grade]'); if (r) openGrade(r.dataset.grade); });
+$('#drawer').addEventListener('click', e => { if (!e.target.closest('.gdrawer')) return; if (e.target.closest('#dX')) closeDetails(); const o = e.target.closest('[data-open]'); if (o) api('openUrl', o.dataset.open).catch(() => {}); });
+$('#list').addEventListener('keydown', e => { const r = e.target.closest('[data-grade]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openGrade(r.dataset.grade); } });
+$('#list').addEventListener('change', e => {
+  const t = e.target.closest('[data-setdate]');
+  if (!t || !t.value) return;
+  const [y, m, d] = t.value.split('-').map(Number), id = t.dataset.setdate, it = allItems().find(i => i.id === id);
+  S.dueOverride[id] = new Date(y, m - 1, d, 7, 45).toISOString(); saveState(); render();
+  snack(`Added ${it ? it.title : 'it'} to Tests`, () => { delete S.dueOverride[id]; saveState(); render(); });
+});
+$('#list').addEventListener('click', e => { const t = e.target.closest('[data-hidemod]'); if (!t) return; const id = t.dataset.hidemod; S.hidden[id] = Date.now(); saveState(); render(); snack('Hidden', () => { delete S.hidden[id]; saveState(); render(); }); });
 
 /* ---------- quick add ---------- */
 const WDS = ['sun','mon','tue','wed','thu','fri','sat'];
@@ -3610,7 +3852,15 @@ function setAlarm(id, at) {
   saveState(); render(); if (detId === id) openDetails(id);
   if (at) snack(alarmLabel(at.toISOString()));
 }
-const closeDetails = () => { if (noteT) { clearTimeout(noteT); saveNote(); } $('#drawer').hidden = true; $('#drawer').innerHTML = ''; detId = null; };
+let closingDrawer = false;
+const closeNow = () => { if (noteT) { clearTimeout(noteT); saveNote(); } $('#drawer').hidden = true; $('#drawer').innerHTML = ''; detId = null; };
+const closeDetails = () => {
+  const d = $('#drawer .drawer');
+  if (!d || closingDrawer || !document.documentElement.classList.contains('mob') || !S.ui.motion) return closeNow();
+  closingDrawer = true; $('#app').classList.remove('pushed');
+  const from = getComputedStyle(d).transform;
+  d.animate([{transform: from === 'none' ? 'translateX(0)' : from}, {transform: 'translateX(100%)'}], {duration: 260, easing: 'cubic-bezier(.32,.72,0,1)'}).onfinish = () => { closingDrawer = false; closeNow(); };
+};
 const noteOf = id => (S.notes[id] = S.notes[id] || {text: '', subs: []});
 function saveNote() { noteT = null; if (!detId || !$('#dNote')) return; noteOf(detId).text = $('#dNote').value; saveState(); render(); }
 $('#drawer').addEventListener('click', e => {
@@ -3856,7 +4106,7 @@ window.__docClosed = () => { if (pendingConnect) snack('The Google window was cl
 window.__docFailed = () => { S.syncErr = 'Couldn\'t load the doc. Check your internet.'; saveState(); if (S.view === 'settings') refreshSettings(); };
 
 /* ---------- sync across devices (through a private GitHub repo) ---------- */
-const SYNC_SKIP = new Set(['view','navCompact','cache','lastNotified','seenToday','importMigrated','googleOk','needsSignIn','syncAt','syncErr','navClassesOpen','syncBase','syncOkAt','syncFirst','canvasUp','lastParty']);
+const SYNC_SKIP = new Set(['gradeNotified','modCache','pushTipDone','view','navCompact','cache','lastNotified','seenToday','importMigrated','googleOk','needsSignIn','syncAt','syncErr','navClassesOpen','syncBase','syncOkAt','syncFirst','canvasUp','lastParty']);
 const UI_LOCAL = ['zoom','closeToTray','quickKey','nav'];
 let syncing = false, syncAgain = false, syncErrMsg = '', waitingFresh = false;
 function syncView(st) {
@@ -3943,36 +4193,41 @@ const syncStatusText = () => syncErrMsg ? `<span class="msg err">${esc(syncErrMs
 // A computer shares its Canvas list so the phone always has something recent.
 async function pushCanvas() {
   if (!syncCfgOn || WEB || !S.cache) return;
-  const sig = JSON.stringify([S.cache.items, S.cache.anns]).length + ':' + S.cache.items.map(i => i.id + (i.submitted ? 1 : 0)).join(',');
+  const sig = JSON.stringify([S.cache.items, S.cache.anns, S.cache.grades]).length + ':' + S.cache.items.map(i => i.id + (i.submitted ? 1 : 0)).join(',');
   if (S.canvasUp?.sig === sig && Date.now() - S.canvasUp.at < 30 * 6e4) return;
   try {
     for (let t = 0; t < 3; t++) {
       const {ver} = await srvGet('pc-canvas');
-      if (await srvPut('pc-canvas', {at: S.cache.at, src: 'pc', items: S.cache.items, anns: S.cache.anns, courses: S.courses}, ver)) { S.canvasUp = {sig, at: Date.now()}; saveState(true); return; }
+      if (await srvPut('pc-canvas', {at: S.cache.at, src: 'pc', items: S.cache.items, anns: S.cache.anns, grades: S.cache.grades || [], courses: S.courses}, ver)) { S.canvasUp = {sig, at: Date.now()}; saveState(true); return; }
     }
   } catch (e) { console.warn('pushCanvas', e); }
 }
-function useCanvas(A, B) {
+function useCanvas(A, B, G) {
   const aOk = A && A.planner ? A.at : 0, bOk = B && B.items ? B.at : 0;
   let items, anns;
-  if (aOk >= bOk && aOk) { mapCourses(A.courses); items = mapPlanner(A.planner); anns = mapAnns(A.anns); }
-  else if (bOk) { S.courses = B.courses || S.courses; items = B.items; anns = B.anns || []; }
+  if (aOk >= bOk && aOk) {
+    mapCourses(A.courses); const planned = mapPlanner(A.planner);
+    const pcMods = (B?.items || []).filter(i => i.type === 'module');
+    items = [...planned, ...(A.modules ? mapModules(A.modules, planned) : pcMods)]; anns = mapAnns(A.anns);
+  } else if (bOk) { S.courses = B.courses || S.courses; items = B.items; anns = B.anns || []; }
   if (!items) return false;
+  const gOk = G && G.list ? G.at : 0, grades = gOk > (bOk || 0) ? mapGrades(G.list) : B?.grades || mapGrades(G?.list) || [];
+  noteGrades(grades);
   for (const it of items) { if (it.ovId) S.ovIds[it.id] = it.ovId; if (S.ui.syncCanvas && it.canvasDone && !S.done[it.id]) S.done[it.id] = Date.now(); }
-  S.cache = {items, anns, at: Math.max(aOk, bOk), checked: Date.now()};
+  S.cache = {items, anns, grades, at: Math.max(aOk, bOk), checked: Date.now()};
   return true;
 }
 // The phone reads Canvas through the sync server, which keeps the phone's Canvas key.
 async function phoneRefresh(quiet) {
-  const [a, b] = await Promise.all([srvGet('canvas').catch(e => ({err: e})), srvGet('pc-canvas').catch(e => ({err: e}))]);
+  const [a, b, g] = await Promise.all([srvGet('canvas').catch(e => ({err: e})), srvGet('pc-canvas').catch(e => ({err: e})), srvGet('grades').catch(e => ({err: e}))]);
   if (a.err && b.err) throw a.err;
   const fresh = Math.max(a.data?.at || 0, b.data?.at || 0);
-  if (useCanvas(a.data, b.data)) { pruneOld(); saveState(); render(); }
+  if (useCanvas(a.data, b.data, g.data)) { pruneOld(); saveState(); render(); }
   if (!quiet || Date.now() - fresh > 10 * 6e4) {
     waitingFresh = true; stampIt();
     const r = await api('srv', 'POST', 'refresh').catch(() => ({status: 0}));
     waitingFresh = false;
-    if (r.status === 200) { useCanvas(JSON.parse(JSON.parse(r.body).data), b.data); refreshErr = ''; }
+    if (r.status === 200) { const g2 = await srvGet('grades').catch(() => ({})); useCanvas(JSON.parse(JSON.parse(r.body).data), b.data, g2.data || g.data); refreshErr = ''; }
     else if (r.status === 400) refreshErr = 'Your phone can\'t read Canvas yet. On your computer, open Settings → Sync and click "Fix phone Canvas".';
     else if (r.status === 502) refreshErr = JSON.parse(r.body || '{}').error === 'token' ? 'Canvas stopped accepting your access token. Make a new one and paste it in CheckList on your computer.' : 'Couldn\'t reach Canvas right now. Showing your last list.';
   }
@@ -3991,11 +4246,143 @@ async function syncStart(fresh) {
 setInterval(() => { if (syncCfgOn && (!WEB || document.visibilityState === 'visible')) syncNow(); }, WEB ? 45e3 : 90e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && syncCfgOn) { syncNow(); if (WEB && S.cache && Date.now() - (S.cache.checked || 0) > 2 * 6e4) refresh(true); } });
 
+/* ---------- phone notifications ---------- */
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const pushCan = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const pushPerm = () => 'Notification' in window ? Notification.permission : 'unsupported';
+const u8 = k => Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((k.length + 3) % 4)), c => c.charCodeAt(0));
+let pushOn = false;
+async function enablePush(ask) {
+  if (!WEB || !syncCfgOn) return {ok: false, why: 'sync'};
+  if (!pushCan()) return {ok: false, why: isIOS && !standalone() ? 'home' : 'unsupported'};
+  // the permission prompt has to come straight from your tap
+  if (pushPerm() === 'default' && ask) await Notification.requestPermission();
+  if (pushPerm() !== 'granted') return {ok: false, why: pushPerm() === 'denied' ? 'denied' : 'ask'};
+  try {
+    const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+    const k = await fetch('/api/vapid'); if (!k.ok) return {ok: false, why: 'server'};
+    const {key} = await k.json();
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: u8(key)});
+    const r = await api('srv', 'PUT', 'push', JSON.stringify(sub.toJSON()));
+    pushOn = r.status === 204;
+    return pushOn ? {ok: true} : {ok: false, why: 'server'};
+  } catch (e) { console.warn('push', e); return {ok: false, why: 'error'}; }
+}
+const PUSH_WHY = {home: 'On iPhone, add CheckList to your home screen first: tap Share, then Add to Home Screen. Open it from there and turn notifications on.', unsupported: 'This browser can\'t show notifications.', denied: 'Notifications are blocked. Turn them on for CheckList in your phone\'s Settings → Notifications.', ask: 'Notifications are off.', server: 'Couldn\'t reach the sync server. Try again in a minute.', error: 'Something went wrong. Try again.', sync: 'Turn on sync first.'};
+const pushText = () => pushOn ? 'On. You\'ll hear about new grades and alarms, even when CheckList is closed.' : isIOS && !standalone() ? PUSH_WHY.home : pushPerm() === 'denied' ? PUSH_WHY.denied : 'Get a notification when something is graded or an alarm goes off, even when CheckList is closed.';
+function pushTipHTML() {
+  if (!WEB || !syncCfgOn || pushOn || S.pushTipDone || pushPerm() === 'denied') return '';
+  const home = isIOS && !standalone();
+  return `<div class="ptip">${ico('bell')}<div><b>${home ? 'Add CheckList to your home screen' : 'Turn on notifications'}</b><span>${home ? 'Tap Share, then Add to Home Screen. Open CheckList from there to get notifications for new grades and alarms.' : 'Hear about new grades and alarms, even when CheckList is closed.'}</span></div>${home ? '' : '<button class="btn acc" data-pushon>Turn on</button>'}<button class="ibtn" data-pushtipx aria-label="Not now">${ico('close')}</button></div>`;
+}
+document.addEventListener('click', async e => {
+  if (e.target.closest('[data-pushon],#pushOn')) {
+    const r = await enablePush(true);
+    snack(r.ok ? 'Notifications are on' : PUSH_WHY[r.why] || 'Couldn\'t turn them on');
+    if (r.ok) { S.pushTipDone = 1; saveState(); }
+    render(); if (S.view === 'settings') refreshSettings();
+  }
+  if (e.target.closest('[data-pushtipx]')) { S.pushTipDone = 1; saveState(); render(); }
+  if (e.target.closest('#pushTest')) { const r = await api('srv', 'POST', 'push-test').catch(() => ({status: 0})); snack(r.status === 200 && JSON.parse(r.body).sent ? 'Sent. It should show up in a few seconds.' : 'Couldn\'t send it. Try turning notifications off and on.'); }
+});
+function initPush() {
+  if (!WEB || !('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data?.go && VIEWS[e.data.go]) go(e.data.go); });
+  if (pushPerm() === 'granted') enablePush(false).then(() => { if (S.view === 'settings') refreshSettings(); });
+}
+
+/* ---------- phone app: tabs, collapsing title, slide-in pages, pull to refresh ---------- */
+const mobQ = matchMedia('(max-width: 700px)');
+const isMob = () => document.documentElement.classList.contains('mob');
+const TABS = [['today', 'Today', 'sun'], ['upcoming', 'To Do', 'cal'], ['tests', 'Tests', 'test'], ['grades', 'Grades', 'grade'], ['more', 'More', 'menu']];
+const MORE = [['plan', 'Plan', 'board'], ['all', 'Everything', 'all'], ['ann', 'Announcements', 'ann'], ['docs', 'From teachers', 'doc'], ['settings', 'Settings', 'gear']];
+function mobSet() {
+  document.documentElement.classList.toggle('mob', WEB && mobQ.matches);
+  mobTabs();
+}
+function moreBadges() { return {ann: anns().length, docs: needDate().length + (typeof docNew === 'function' ? docNew() : 0)}; }
+function mobTabs() {
+  if (!isMob()) { $('#tabs')?.remove(); return; }
+  let t = $('#tabs');
+  if (!t) { t = document.createElement('nav'); t.id = 'tabs'; t.setAttribute('aria-label', 'Sections'); document.body.append(t); }
+  const mb = moreBadges(), badge = {grades: unseenGrades().length, more: mb.ann + mb.docs};
+  t.innerHTML = TABS.map(([v, l, i]) => {
+    const on = v === 'more' ? MORE.some(m => m[0] === S.view) : S.view === v;
+    return `<button data-tab="${v}" aria-current="${on}">${ico(i)}<span>${l}</span>${badge[v] ? `<i class="tbb">${badge[v] > 9 ? '9+' : badge[v]}</i>` : ''}</button>`;
+  }).join('');
+  $('#mbarT').textContent = $('#h1').textContent;
+}
+function openMore() {
+  const mb = moreBadges();
+  $('#dialog').innerHTML = `<div class="smoke msheet" id="smoke"><div class="sheet" role="dialog" aria-modal="true" aria-label="More"><div class="grab"></div>
+    ${MORE.map(([v, l, i]) => `<button class="srow" data-mgo="${v}" aria-current="${S.view === v}">${ico(i)}<span>${l}</span>${mb[v] ? `<i class="tbb">${mb[v]}</i>` : ''}${ico('chev')}</button>`).join('')}</div></div>`;
+  $('#dialog').hidden = false;
+  const close = () => { const sh = $('#dialog .sheet'); if (!sh) return; dlgClose = null; const done = () => { $('#dialog').hidden = true; $('#dialog').innerHTML = ''; }; if (!S.ui.motion) return done(); sh.animate([{transform: 'none'}, {transform: 'translateY(100%)'}], {duration: 220, easing: 'cubic-bezier(.32,.72,0,1)'}).onfinish = done; $('#smoke').animate([{opacity: 1}, {opacity: 0}], {duration: 220, fill: 'forwards'}); };
+  dlgClose = close;
+  $('#smoke').onclick = e => { const g = e.target.closest('[data-mgo]'); if (g) { close(); go(g.dataset.mgo); $('#scroller').scrollTop = 0; } else if (e.target.id === 'smoke') close(); };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('#tabs [data-tab]'); if (!b) return;
+  const v = b.dataset.tab;
+  if (v === 'more') return openMore();
+  if (S.view === v) { $('#scroller').scrollTo({top: 0, behavior: S.ui.motion ? 'smooth' : 'auto'}); return; }
+  go(v); $('#scroller').scrollTop = 0;
+});
+// the big title tucks into a slim bar as you scroll, like Canvas and iOS
+$('#scroller').addEventListener('scroll', () => { if (isMob()) $('#mbar').classList.toggle('on', $('#scroller').scrollTop > 46); }, {passive: true});
+// detail pages slide in from the right; the page behind slides back a little
+new MutationObserver(() => {
+  const d = $('#drawer'), open = !d.hidden && d.querySelector('.drawer');
+  $('#app').classList.toggle('pushed', !!open && isMob());
+  if (open && isMob() && !d.querySelector('.mback')) {
+    d.querySelector('.dh')?.insertAdjacentHTML('afterbegin', `<button class="mback" aria-label="Back">${ico('chev')}<span>${esc(VIEWS[S.view] || 'Back')}</span></button>`);
+    d.querySelector('.mback').onclick = () => closeDetails();
+  }
+}).observe($('#drawer'), {childList: true, attributes: true, attributeFilter: ['hidden']});
+// swipe from the left edge to go back
+let edge = null;
+$('#drawer').addEventListener('touchstart', e => { if (!isMob() || e.touches[0].clientX > 28) return; edge = {x: e.touches[0].clientX, t: Date.now(), dx: 0}; }, {passive: true});
+$('#drawer').addEventListener('touchmove', e => {
+  if (!edge) return; const d = $('#drawer .drawer'); if (!d) return;
+  edge.dx = Math.max(0, e.touches[0].clientX - edge.x); d.style.transition = 'none'; d.style.transform = `translateX(${edge.dx}px)`;
+  $('.content').style.transform = `translateX(${-22 + 22 * edge.dx / innerWidth}%)`;
+}, {passive: true});
+$('#drawer').addEventListener('touchend', () => {
+  if (!edge) return; const d = $('#drawer .drawer'), e2 = edge; edge = null; $('.content').style.transform = '';
+  if (!d) return;
+  const fast = e2.dx / Math.max(1, Date.now() - e2.t) > .5;
+  if (e2.dx > innerWidth / 3 || (fast && e2.dx > 40)) closeDetails();
+  else { d.style.transition = 'transform .25s cubic-bezier(.32,.72,0,1)'; d.style.transform = ''; }
+});
+// pull down at the top to refresh
+let pull = null;
+const sc = $('#scroller'), ptrEl = $('#ptr');
+sc.addEventListener('touchstart', e => { if (!isMob() || sc.scrollTop > 0 || busy || drag) return; pull = {y: e.touches[0].clientY, d: 0}; }, {passive: true});
+sc.addEventListener('touchmove', e => {
+  if (!pull) return;
+  const raw = e.touches[0].clientY - pull.y; pull.d = Math.max(0, Math.min(raw * .5, 110));
+  if (sc.scrollTop > 0) { pull.d = 0; }
+  ptrEl.style.transform = `translate(-50%, ${pull.d}px) rotate(${pull.d * 4}deg)`; ptrEl.style.opacity = Math.min(1, pull.d / 60);
+  ptrEl.classList.toggle('ready', pull.d >= 64);
+}, {passive: true});
+sc.addEventListener('touchend', async () => {
+  if (!pull) return; const go2 = pull.d >= 64; pull = null; ptrEl.classList.remove('ready');
+  if (!go2) { ptrEl.style.transform = ''; ptrEl.style.opacity = 0; return; }
+  ptrEl.classList.add('spin'); ptrEl.style.transform = 'translate(-50%, 64px)';
+  try { await syncNow(); await refresh(); } finally { ptrEl.classList.remove('spin'); ptrEl.style.transform = ''; ptrEl.style.opacity = 0; }
+});
+mobQ.addEventListener?.('change', () => { mobSet(); render(); });
+mobSet();
+
 /* ---------- sync settings ---------- */
 function syncSettingsHTML() {
   if (syncCfgOn) return `
   <div class="sc">${ico('sync')}<div class="sb">Sync is on<small id="syncS">${syncStatusText()}</small></div><button class="btn" id="syncGo">Sync now</button></div>
   ${WEB ? '' : `<div class="sc">${ico('phone')}<div class="sb">Your phone<small>Scan a code with your phone's camera, then add CheckList to your home screen.</small></div><button class="btn acc" id="pairPhone">Set up your phone</button></div>`}
+  ${WEB ? `<div class="sc">${ico('bell')}<div class="sb">Notifications<small id="pushS">${esc(pushText())}</small></div>${pushOn ? '<button class="btn" id="pushTest">Send a test</button>' : isIOS && !standalone() ? '' : '<button class="btn acc" id="pushOn">Turn on</button>'}</div>
+  <div class="sc">${ico('grade')}<div class="sb">New grades<small>Notify me when a teacher grades something</small></div>${tgl('ui-notifyGrades', S.ui.notifyGrades, 'New grade notifications')}</div>` : ''}
   <div class="sc">${ico('pc')}<div class="sb">Another computer<small>Install CheckList there, open Settings → Sync, and paste this code. Keep it private, like a password.</small></div><button class="btn" id="copyCode">Copy setup code</button></div>
   ${WEB ? '' : `<div class="sc">${ico('key')}<div class="sb">Phone Canvas<small>Lets the sync server read Canvas for your phone. Click this if your phone says it can't read Canvas, or after you change your Canvas token.</small></div><button class="btn" id="fixCanvas">Fix phone Canvas</button></div>`}
   <div class="sc">${ico('close')}<div class="sb">Stop syncing on this ${deviceName()}<small>Your list stays here. Other devices keep syncing.</small></div><button class="btn" id="syncOff">Stop syncing</button></div>
@@ -4073,11 +4460,15 @@ async function refresh(quiet) {
   const b = $('#refresh'), svg = b.querySelector('svg'); b.disabled = true; svg.style.animation = 'spin 1s linear infinite';
   try {
     if (WEB) { await phoneRefresh(quiet); return; }
-    const items = await fetchItems();
-    let a = S.cache?.anns || [];
+    const planned = await fetchItems();
+    let a = S.cache?.anns || [], grades = S.cache?.grades || [], mods = [];
     try { a = await fetchAnns(); } catch (e) { console.error(e); }
+    try { mods = await fetchModules(planned); } catch (e) { console.error(e); }
+    try { grades = await fetchGrades(); } catch (e) { console.error(e); }
+    const items = [...planned, ...mods];
+    noteGrades(grades);
     for (const it of items) { if (it.ovId) S.ovIds[it.id] = it.ovId; if (S.ui.syncCanvas && it.canvasDone && !S.done[it.id]) S.done[it.id] = Date.now(); }
-    S.cache = {items, anns: a, at: Date.now()}; refreshErr = '';
+    S.cache = {items, anns: a, grades, at: Date.now()}; refreshErr = '';
     pruneOld(); saveState(); render();
     docSync(); pushCanvas();
   } catch (e) {
@@ -4089,6 +4480,7 @@ function pruneOld() {
   if (!S.cache?.items?.length) return;
   if (Array.isArray(S.todayOrder)) { const live = new Set(allItems().map(i => i.id)); S.todayOrder = S.todayOrder.filter(id => live.has(id)).slice(0, 300); }
   const cut = Date.now() - 45 * 864e5, live = new Set(allItems().map(i => i.id));
+  for (const m of [S.gradeSeen, S.gradeNotified]) for (const k in m) if (m[k] < Date.now() - 120 * 864e5) delete m[k];
   for (const m of [S.done, S.kind, S.hidden, S.annDone]) for (const k in m) if (!live.has(k) && (typeof m[k] !== 'number' || m[k] < cut)) delete m[k];
   S.manual = S.manual.filter(m => !(S.done[m.id] && S.done[m.id] < Date.now() - 30 * 864e5));
 }
@@ -4364,6 +4756,7 @@ function settingsHTMLAll() {
   <h2>Reminders</h2>
   <div class="sc">${ico('moon')}<div class="sb">Evening reminder<small>What's due tomorrow</small></div><input type="time" class="tb" id="ui-remindTime" value="${esc(S.ui.remindTime)}" aria-label="Evening reminder time">${tgl('ui-remind', S.ui.remind, 'Evening reminder')}</div>
   <div class="sc">${ico('sun')}<div class="sb">Morning summary<small>What's due and planned today</small></div><input type="time" class="tb" id="ui-morningTime" value="${esc(S.ui.morningTime)}" aria-label="Morning summary time">${tgl('ui-morning', S.ui.morning, 'Morning summary')}</div>
+  <div class="sc">${ico('grade')}<div class="sb">New grades<small>Tell me when a teacher grades something</small></div>${tgl('ui-notifyGrades', S.ui.notifyGrades, 'New grade notifications')}</div>
   <div class="sc">${ico('bell')}<div class="sb">Try it<small>Reminders arrive while CheckList is running, even when it's closed to the tray. If the test doesn't show up, open Windows Settings → System → Notifications and make sure notifications and CheckList are on and Do not disturb is off.</small></div><button class="btn" id="notifyTest">Send a test reminder</button></div>
   <h2>Quick add</h2>
   <div class="sc">${ico('edit')}<div class="sb">Shortcut from anywhere<small id="qkS">Opens quick add over any app. Type things like "calc ws fri 7pm".</small></div>${sel('quickKey', [['ctrl+shift+space','Ctrl + Shift + Space'],['ctrl+alt+space','Ctrl + Alt + Space'],['ctrl+shift+a','Ctrl + Shift + A'],['alt+shift+n','Alt + Shift + N'],['off','Off']])}</div>
@@ -4574,7 +4967,7 @@ document.addEventListener('keydown', e => {
   if (k === 'n') { e.preventDefault(); openQuick(); }
   else if (k === 'm') { e.preventDefault(); setMini(!document.documentElement.classList.contains('mini')); }
   else if (k === 'r' || e.key === 'F5') { e.preventDefault(); refreshErr = ''; refresh(); }
-  else if (['1','2','3','4','5','6','7'].includes(e.key)) go(['today','plan','upcoming','tests','all','ann','docs'][+e.key - 1]);
+  else if (['1','2','3','4','5','6','7','8'].includes(e.key)) go(['today','plan','upcoming','tests','all','ann','grades','docs'][+e.key - 1]);
 });
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea,[contenteditable],q,pre')) e.preventDefault(); });
 addEventListener('focus', () => { if (S.cache && Date.now() - (WEB ? S.cache.checked || 0 : S.cache.at) > 5 * 6e4) refresh(true); });
@@ -4594,9 +4987,10 @@ async function boot() {
   if (S.ui.quickKey !== 'ctrl+shift+space') api('setHotkey', S.ui.quickKey).catch(() => {});
   if (!(await api('hasToken').catch(() => false))) return showWelcome('');
   if (WEB) {
+    const want = new URLSearchParams(location.search).get('v'); if (want && VIEWS[want]) S.view = want;
     if (S.cache) render(true); else { $('#list').innerHTML = '<div class="empty"><b>Loading your list…</b></div>'; }
     await syncStart(!S.syncBase);
-    await refresh().catch(console.error); checkReminders();
+    await refresh().catch(console.error); checkReminders(); initPush();
     return;
   }
   render(true);

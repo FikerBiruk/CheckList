@@ -15,7 +15,8 @@ const stmt = (sql, args = []) => ({
   all: async () => ({results: db.prepare(sql).all(...args)}),
   run: async () => { const r = db.prepare(sql).run(...args); return {meta: {changes: r.changes}}; },
 });
-const env = {DB: {prepare: sql => stmt(sql), batch: async list => Promise.all(list.map(s => s.run()))}, ENC_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64')};
+const vk = await crypto.subtle.exportKey('jwk', (await crypto.subtle.generateKey({name: 'ECDSA', namedCurve: 'P-256'}, true, ['sign', 'verify'])).privateKey);
+const env = {DB: {prepare: sql => stmt(sql), batch: async list => { for (const s of list) await s.run(); }}, ENC_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64'), VAPID_KEY: JSON.stringify({kty: vk.kty, crv: vk.crv, x: vk.x, y: vk.y, d: vk.d})};
 globalThis.caches = {default: {match: async () => undefined, put: async () => {}}};
 
 export const canvasLog = [];
@@ -26,19 +27,32 @@ globalThis.fetch = async (url, opts = {}) => {
     const f = new URL('../docs/' + url.split('/docs/')[1], import.meta.url);
     return fs.existsSync(f) ? new Response(fs.readFileSync(f)) : new Response('nope', {status: 404});
   }
+  if (/^https:\/\/(web\.push\.apple\.com|fcm\.googleapis\.com)\//.test(url)) {
+    const body = Buffer.from(await new Response(opts.body).arrayBuffer());
+    fs.appendFileSync(process.env.FAKE_CANVAS + '.push', JSON.stringify({url, headers: opts.headers, body: body.toString('base64')}) + '\n');
+    return new Response(null, {status: url.includes('/gone') ? 410 : 201});
+  }
   if (url.startsWith('https://mcpsmd.instructure.com/api/v1/')) {
     const method = opts.method || 'GET', canvasData = JSON.parse(fs.readFileSync(process.env.FAKE_CANVAS, 'utf8'));
     canvasLog.push([method, url.split('/api/v1')[1], opts.body || null]);
     fs.appendFileSync(process.env.FAKE_CANVAS + '.log', JSON.stringify([method, url.split('/api/v1')[1], opts.body || null, opts.headers?.Authorization]) + '\n');
     if (canvasData.fail) return new Response('{}', {status: canvasData.fail});
     if (method !== 'GET') return Response.json({id: 4242, marked_complete: true});
-    const body = url.includes('/planner/items') ? canvasData.p : url.includes('/courses?') ? canvasData.c : canvasData.a;
+    const cid = (url.match(/courses\/(\d+)\//) || [])[1];
+    const body = url.includes('/modules?') ? (canvasData.m || {})[cid] || [] : url.includes('/students/submissions') ? (canvasData.g || {})[cid] || [] : url.includes('/planner/items') ? canvasData.p : url.includes('/courses?') ? canvasData.c : canvasData.a;
     return Response.json(body);
   }
   return realFetch(url, opts);
 };
 
+let clock = 0;  // tests can move the server's clock forward
+const realNow = Date.now; Date.now = () => realNow() + clock;
 http.createServer(async (req, res) => {
+  if (req.url.startsWith('/__cron')) {
+    const u = new URL('http://x' + req.url); clock += +(u.searchParams.get('advance') || 0);
+    const waits = []; await worker.scheduled({cron: u.searchParams.get('c')}, env, {waitUntil: p => waits.push(p)}); await Promise.all(waits);
+    res.end('ok'); return;
+  }
   const chunks = []; for await (const c of req) chunks.push(c);
   const body = chunks.length ? Buffer.concat(chunks) : undefined;
   const r = await worker.fetch(new Request('http://127.0.0.1:' + port + req.url, {method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : body}), env, {waitUntil() {}});

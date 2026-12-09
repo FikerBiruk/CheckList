@@ -2,11 +2,13 @@
 // Keeps each person's CheckList the same on all their devices, reads Canvas
 // for their phone, and serves the phone version of the app.
 
-const FILES = new Set(['state', 'pc-canvas', 'canvas']);
+const FILES = new Set(['state', 'pc-canvas', 'canvas', 'grades']); // 'modules' is kept for the server only
+const WRITABLE = new Set(['state', 'pc-canvas']);
+const PUSH_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
 const MAX = 1_900_000;
 const APP_SRC = 'https://raw.githubusercontent.com/FikerBiruk/CheckList/main/docs/';
-const APP_FILES = {'': 'index.html', 'index.html': 'index.html', 'manifest.webmanifest': 'manifest.webmanifest', 'icon.png': 'icon.png', 'icon-192.png': 'icon-192.png', 'icon-512.png': 'icon-512.png'};
-const TYPES = {html: 'text/html; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png'};
+const APP_FILES = {'': 'index.html', 'index.html': 'index.html', 'sw.js': 'sw.js', 'manifest.webmanifest': 'manifest.webmanifest', 'icon.png': 'icon.png', 'icon-192.png': 'icon-192.png', 'icon-512.png': 'icon-512.png'};
+const TYPES = {js: 'application/javascript; charset=utf-8', html: 'text/html; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png'};
 const CORS = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, PUT, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400'};
 
 const json = (body, status = 200) => new Response(body === null ? null : JSON.stringify(body), {status, headers: {...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store'}});
@@ -54,20 +56,60 @@ const okBase = b => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(b) && !/^https
 const ymd = d => d.toISOString().slice(0, 10);
 const pick = (o, ks) => Object.fromEntries(ks.filter(k => o && k in o).map(k => [k, o[k]]));
 
+function canvasClient(base, token, limit) {
+  let calls = 0;
+  const call = async (url, method = 'GET', body) => {
+    if (++calls > limit) throw new Error('too many');
+    const r = await fetch(url, {method, headers: {Authorization: 'Bearer ' + token, 'User-Agent': 'CheckList-sync', ...(body ? {'Content-Type': 'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined});
+    if (!r.ok) { const e = new Error('canvas ' + r.status); e.status = r.status; throw e; }
+    return {data: await r.json(), next: ((r.headers.get('Link') || '').match(/<([^>]+)>;\s*rel="next"/) || [])[1]};
+  };
+  const all = async (url, pages = 8) => { const out = []; for (let i = 0; url && i < pages; i++) { const r = await call(url); if (Array.isArray(r.data)) out.push(...r.data); url = r.next && r.next.startsWith(base + '/') ? r.next : null; } return out; };
+  return {call, all, used: () => calls};
+}
+const liveCourses = cs => cs.filter(c => c && c.id && !(c.term?.end_at && Date.parse(c.term.end_at) < now() - 864e5) && !(c.end_at && Date.parse(c.end_at) < now() - 864e5)).slice(0, 12);
+async function fetchGrades(cv, base, courses, since) {
+  const out = [];
+  for (const c of liveCourses(courses)) {
+    try {
+      const list = await cv.all(`${base}/api/v1/courses/${c.id}/students/submissions?student_ids%5B%5D=self&include%5B%5D=assignment&include%5B%5D=submission_comments&graded_since=${encodeURIComponent(new Date(since).toISOString())}&per_page=100`, 2);
+      for (const x of list) if (x && x.graded_at && x.assignment && (x.score != null || x.excused)) out.push({...pick(x, ['id', 'assignment_id', 'score', 'grade', 'graded_at', 'excused', 'late', 'missing']), course_id: c.id,
+        assignment: pick(x.assignment, ['name', 'points_possible', 'html_url', 'grading_type', 'due_at']),
+        submission_comments: (x.submission_comments || []).map(m => pick(m, ['author_name', 'comment', 'created_at']))});
+    } catch (e) { if (e.message === 'too many') break; }
+  }
+  return out;
+}
+async function fetchModules(cv, base, courses) {
+  const out = {};
+  for (const c of liveCourses(courses)) {
+    try {
+      const mods = await cv.all(`${base}/api/v1/courses/${c.id}/modules?include%5B%5D=items&include%5B%5D=content_details&per_page=50`, 2);
+      out[c.id] = mods.map(m => ({id: m.id, name: m.name, items: (m.items || []).map(x => ({...pick(x, ['id', 'title', 'type', 'content_id', 'html_url']), ...(x.content_details?.due_at ? {content_details: {due_at: x.content_details.due_at}} : {})}))}));
+    } catch (e) { if (e.message === 'too many') break; }
+  }
+  return out;
+}
+// Keeps the last two months of grades; tells you which ones weren't there before.
+async function saveGrades(env, id, fresh) {
+  const cur = await getFile(env, id, 'grades'), prev = cur ? JSON.parse(cur.data) : null;
+  const byId = new Map((prev?.list || []).map(g => [g.id, g])), known = new Set((prev?.list || []).map(g => g.id + '@' + g.graded_at));
+  const added = fresh.filter(g => !known.has(g.id + '@' + g.graded_at));
+  for (const g of fresh) byId.set(g.id, g);
+  const list = [...byId.values()].filter(g => Date.parse(g.graded_at) > now() - 62 * 864e5).sort((a, b) => Date.parse(b.graded_at) - Date.parse(a.graded_at)).slice(0, 300);
+  const data = JSON.stringify({at: now(), list});
+  for (let i = 0; i < 3; i++) { const f = i ? await getFile(env, id, 'grades') : cur; if (await putFile(env, id, 'grades', f ? f.ver : 0, data)) break; }
+  return {added, first: !prev};
+}
+const fileAge = async (env, id, name) => { const r = await env.DB.prepare('SELECT at FROM files WHERE acct = ? AND name = ?').bind(id, name).first(); return r ? now() - r.at : Infinity; };
+
 // Reads Canvas for a phone, and marks things checked off on the phone done in Canvas.
 async function refreshCanvas(env, id) {
   const row = await env.DB.prepare('SELECT canvas FROM accounts WHERE id = ?').bind(id).first();
   if (!row?.canvas) return json({error: 'no-key'}, 400);
   const {base, token} = JSON.parse(await open(env, row.canvas));
   if (!okBase(base)) return json({error: 'address'}, 400);
-  let calls = 0;
-  const call = async (url, method = 'GET', body) => {
-    if (++calls > 40) throw new Error('too many');
-    const r = await fetch(url, {method, headers: {Authorization: 'Bearer ' + token, 'User-Agent': 'CheckList-sync', ...(body ? {'Content-Type': 'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined});
-    if (!r.ok) { const e = new Error('canvas ' + r.status); e.status = r.status; throw e; }
-    return {data: await r.json(), next: ((r.headers.get('Link') || '').match(/<([^>]+)>;\s*rel="next"/) || [])[1]};
-  };
-  const all = async url => { const out = []; for (let i = 0; url && i < 8; i++) { const r = await call(url); if (Array.isArray(r.data)) out.push(...r.data); url = r.next && r.next.startsWith(base + '/') ? r.next : null; } return out; };
+  const {call, all} = canvasClient(base, token, 45);
   const t = new Date(), day = 864e5;
   let planner, courses, anns = [];
   try {
@@ -83,7 +125,7 @@ async function refreshCanvas(env, id) {
     let n = 0;
     for (const p of planner) {
       const key = `${p.plannable_type}:${p.plannable_id}`, ov = p.planner_override || {};
-      if (typeof done[key] !== 'number' || done[key] < cut || ov.marked_complete || n >= 15) continue;
+      if (typeof done[key] !== 'number' || done[key] < cut || ov.marked_complete || n >= 8) continue;
       n++;
       try {
         const r = ov.id ? await call(`${base}/api/v1/planner/overrides/${ov.id}`, 'PUT', {marked_complete: true})
@@ -92,8 +134,17 @@ async function refreshCanvas(env, id) {
       } catch (e) { /* try again next time */ }
     }
   }
+  // A computer that synced recently already covers modules and grades; only do them when it hasn't.
+  const pcAge = await fileAge(env, id, 'pc-canvas'), cv = {call, all};
+  let modules = null;
+  if (pcAge > 12 * 36e5) {
+    const m = await getFile(env, id, 'modules');
+    if (m && now() - JSON.parse(m.data).at < 6 * 36e5) modules = JSON.parse(m.data).byCourse;
+    else { modules = await fetchModules(cv, base, courses); const d = JSON.stringify({at: now(), byCourse: modules}); await putFile(env, id, 'modules', m ? m.ver : 0, d); }
+  }
+  if (pcAge > 10 * 6e4 && await fileAge(env, id, 'grades') > 10 * 6e4) await saveGrades(env, id, await fetchGrades(cv, base, courses, now() - 60 * day));
   const out = JSON.stringify({
-    at: now(), src: 'server',
+    at: now(), src: 'server', ...(modules ? {modules} : {}),
     planner: planner.map(p => ({...pick(p, ['plannable_type', 'plannable_id', 'course_id', 'context_name', 'plannable_date', 'html_url', 'submissions']), plannable: pick(p.plannable, ['title', 'name', 'due_at']), planner_override: p.planner_override ? pick(p.planner_override, ['id', 'marked_complete']) : null})),
     courses: courses.map(c => pick(c, ['id', 'name', 'start_at', 'end_at', 'term'])),
     anns: anns.map(a => ({...pick(a, ['id', 'title', 'posted_at', 'html_url', 'context_code']), message: String(a.message || '').slice(0, 6000)})),
@@ -106,7 +157,71 @@ async function refreshCanvas(env, id) {
   return json({error: 'busy'}, 503);
 }
 
+/* ---------- phone notifications (Web Push, RFC 8291 + VAPID RFC 8292) ---------- */
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+const vapidJwk = env => { const j = JSON.parse(env.VAPID_KEY); return {kty: 'EC', crv: 'P-256', x: j.x, y: j.y, d: j.d}; };
+const vapidPublic = env => { const j = vapidJwk(env); return b64u(cat(new Uint8Array([4]), unb64(j.x), unb64(j.y))); };
+async function vapidAuth(env, endpoint) {
+  const key = await crypto.subtle.importKey('jwk', vapidJwk(env), {name: 'ECDSA', namedCurve: 'P-256'}, false, ['sign']);
+  const h = b64u(enc.encode(JSON.stringify({typ: 'JWT', alg: 'ES256'})));
+  const c = b64u(enc.encode(JSON.stringify({aud: new URL(endpoint).origin, exp: Math.floor(now() / 1000) + 12 * 3600, sub: 'https://github.com/FikerBiruk/CheckList'})));
+  const sig = await crypto.subtle.sign({name: 'ECDSA', hash: 'SHA-256'}, key, enc.encode(h + '.' + c));
+  return `vapid t=${h}.${c}.${b64u(sig)}, k=${vapidPublic(env)}`;
+}
+async function hkdf(salt, ikm, info, bytes) {
+  const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({name: 'HKDF', hash: 'SHA-256', salt, info}, k, bytes * 8));
+}
+async function encryptPush(sub, text) {
+  const ua = unb64(sub.p256dh), secret = unb64(sub.auth);
+  const kp = await crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, true, ['deriveBits']);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', ua, {name: 'ECDH', namedCurve: 'P-256'}, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({name: 'ECDH', public: uaKey}, kp.privateKey, 256));
+  const ikm = await hkdf(secret, shared, cat(enc.encode('WebPush: info\0'), ua, asPub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await crypto.subtle.importKey('raw', await hkdf(salt, ikm, enc.encode('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['encrypt']);
+  const nonce = await hkdf(salt, ikm, enc.encode('Content-Encoding: nonce\0'), 12);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv: nonce}, cek, cat(enc.encode(text), new Uint8Array([2]))));
+  return cat(salt, new Uint8Array([0, 0, 16, 0, 65]), asPub, ct);
+}
+async function pushTo(env, acct, msg) {
+  const {results} = await env.DB.prepare('SELECT endpoint, p256dh, auth FROM subs WHERE acct = ?').bind(acct).all();
+  let sent = 0;
+  for (const s of results) {
+    try {
+      const r = await fetch(s.endpoint, {method: 'POST', body: await encryptPush(s, JSON.stringify(msg)), headers: {Authorization: await vapidAuth(env, s.endpoint), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high'}});
+      if (r.status === 404 || r.status === 410) await env.DB.prepare('DELETE FROM subs WHERE endpoint = ?').bind(s.endpoint).run();
+      else if (r.ok) sent++;
+    } catch (e) { console.error('push', e); }
+  }
+  return sent;
+}
+const scoreText = g => g.excused ? 'Excused' : g.assignment.grading_type === 'pass_fail' ? (g.grade === 'complete' ? 'Complete' : 'Incomplete')
+  : ['letter_grade', 'gpa_scale'].includes(g.assignment.grading_type) ? `${g.grade} (${+(+g.score).toFixed(2)}/${g.assignment.points_possible})`
+  : g.assignment.points_possible ? `${+(+g.score).toFixed(2)}/${g.assignment.points_possible}` : `${g.score} pts`;
+const shortCourse = n => String(n || '').replace(/\s+-\s+[^-]+$/, '').trim();
+
+// When state is saved, remember its alarms and notification settings for the background job.
+async function syncAlarms(env, id, text) {
+  let st; try { st = JSON.parse(text); } catch (e) { return; }
+  const alarms = st.alarms && typeof st.alarms === 'object' ? st.alarms : {};
+  const {results} = await env.DB.prepare('SELECT id, at, sent FROM alarms WHERE acct = ?').bind(id).all();
+  const have = new Map(results.map(r => [r.id, r])), ops = [];
+  for (const [aid, a] of Object.entries(alarms).slice(0, 100)) {
+    const at = Date.parse(a.at); if (!at || at < now() - 36e5) continue;
+    const old = have.get(aid); have.delete(aid);
+    if (old && old.at === at) continue;
+    ops.push(env.DB.prepare('INSERT INTO alarms (acct, id, at, title, body, sent) VALUES (?, ?, ?, ?, ?, 0) ON CONFLICT (acct, id) DO UPDATE SET at = excluded.at, title = excluded.title, body = excluded.body, sent = 0')
+      .bind(id, aid, at, String(a.title || 'Alarm').slice(0, 120), String(a.course || '').slice(0, 120)));
+  }
+  for (const aid of have.keys()) ops.push(env.DB.prepare('DELETE FROM alarms WHERE acct = ? AND id = ?').bind(id, aid));
+  ops.push(env.DB.prepare('INSERT INTO checks (acct, at, grades) VALUES (?, 0, ?) ON CONFLICT (acct) DO UPDATE SET grades = excluded.grades').bind(id, st.ui?.notifyGrades === false ? 0 : 1));
+  await env.DB.batch(ops);
+}
+
 async function api(req, env, path) {
+  if (req.method === 'GET' && path === 'vapid') return env.VAPID_KEY ? json({key: vapidPublic(env)}) : json({error: 'not set up'}, 503);
   if (req.method === 'POST' && path === 'account') {
     const ip = req.headers.get('CF-Connecting-IP') || 'x', today = ymd(new Date());
     const rl = await env.DB.prepare('INSERT INTO limits (ip, day, n) VALUES (?, ?, 1) ON CONFLICT (ip, day) DO UPDATE SET n = n + 1 RETURNING n').bind(ip, today).first();
@@ -126,7 +241,9 @@ async function api(req, env, path) {
       if (text.length > MAX + 100) return json({error: 'too big'}, 413);
       const b = JSON.parse(text);
       if (typeof b.data !== 'string' || b.data.length > MAX) return json({error: 'too big'}, 413);
+      if (!WRITABLE.has(m[1])) return json({error: 'read only'}, 403);
       const v = await putFile(env, id, m[1], +b.ver || 0, b.data);
+      if (v && m[1] === 'state') await syncAlarms(env, id, b.data);
       if (!v) { const f = await getFile(env, id, m[1]); return json({ver: f ? f.ver : 0}, 409); }
       return json({ver: v});
     }
@@ -143,8 +260,16 @@ async function api(req, env, path) {
     return json({set: !!r.has});
   }
   if (path === 'refresh' && req.method === 'POST') return refreshCanvas(env, id);
+  if (path === 'push' && req.method === 'PUT') {
+    const b = await req.json();
+    if (!PUSH_HOSTS.test(String(b.endpoint || '')) || !b.keys?.p256dh || !b.keys?.auth) return json({error: 'bad subscription'}, 400);
+    await env.DB.prepare('INSERT INTO subs (acct, endpoint, p256dh, auth, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT (endpoint) DO UPDATE SET acct = excluded.acct, p256dh = excluded.p256dh, auth = excluded.auth').bind(id, b.endpoint, b.keys.p256dh, b.keys.auth, now()).run();
+    return json(null, 204);
+  }
+  if (path === 'push' && req.method === 'DELETE') { const b = await req.json(); await env.DB.prepare('DELETE FROM subs WHERE acct = ? AND endpoint = ?').bind(id, String(b.endpoint || '')).run(); return json(null, 204); }
+  if (path === 'push-test' && req.method === 'POST') return json({sent: await pushTo(env, id, {title: 'Notifications are on', body: 'You\'ll hear about new grades and alarms here.', tag: 'test', view: 'today'})});
   if (path === 'account' && req.method === 'DELETE') {
-    await env.DB.batch([env.DB.prepare('DELETE FROM files WHERE acct = ?').bind(id), env.DB.prepare('DELETE FROM accounts WHERE id = ?').bind(id)]);
+    await env.DB.batch(['files', 'subs', 'alarms', 'checks'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE acct = ?`).bind(id)).concat(env.DB.prepare('DELETE FROM accounts WHERE id = ?').bind(id)));
     return json(null, 204);
   }
   return json({error: 'not found'}, 404);
@@ -165,7 +290,44 @@ async function app(req, path, ctx) {
   return r;
 }
 
+/* ---------- background: alarms every minute, grade checks every five ---------- */
+async function runAlarms(env) {
+  const {results} = await env.DB.prepare('SELECT acct, id, title, body FROM alarms WHERE sent = 0 AND at <= ? AND at > ? LIMIT 20').bind(now(), now() - 30 * 6e4).all();
+  for (const a of results) {
+    await env.DB.prepare('UPDATE alarms SET sent = 1 WHERE acct = ? AND id = ?').bind(a.acct, a.id).run();
+    await pushTo(env, a.acct, {title: '⏰ ' + a.title, body: a.body || 'Alarm', tag: 'alarm-' + a.id, view: 'today', alarm: a.id});
+  }
+}
+async function checkGrades(env, acct) {
+  const row = await env.DB.prepare('SELECT canvas FROM accounts WHERE id = ?').bind(acct).first();
+  if (!row?.canvas) return;
+  const {base, token} = JSON.parse(await open(env, row.canvas));
+  if (!okBase(base)) return;
+  const cv = canvasClient(base, token, 20), g = await getFile(env, acct, 'grades');
+  const since = g ? JSON.parse(g.data).at - 36e5 : now() - 60 * 864e5;
+  let courses;
+  try { courses = await cv.all(`${base}/api/v1/courses?enrollment_state=active&include%5B%5D=term&per_page=100`, 1); } catch (e) { return; }
+  const {added, first} = await saveGrades(env, acct, await fetchGrades(cv, base, courses, since));
+  if (first || !added.length) return;
+  const name = id => shortCourse(courses.find(c => String(c.id) === String(id))?.name);
+  if (added.length > 2) await pushTo(env, acct, {title: `${added.length} new grades`, body: added.map(x => x.assignment.name).join(', ').slice(0, 180), tag: 'grades', view: 'grades'});
+  else for (const x of added) await pushTo(env, acct, {title: `New grade: ${scoreText(x)}`, body: `${x.assignment.name} · ${name(x.course_id)}`, tag: 'grade-' + x.id, view: 'grades'});
+}
+async function runGrades(env) {
+  const {results} = await env.DB.prepare(`SELECT a.id FROM accounts a LEFT JOIN checks c ON c.acct = a.id
+    WHERE a.canvas IS NOT NULL AND COALESCE(c.grades, 1) = 1 AND EXISTS (SELECT 1 FROM subs s WHERE s.acct = a.id)
+    ORDER BY COALESCE(c.at, 0) LIMIT 2`).all();
+  for (const {id} of results) {
+    await env.DB.prepare('INSERT INTO checks (acct, at, grades) VALUES (?, ?, 1) ON CONFLICT (acct) DO UPDATE SET at = excluded.at').bind(id, now()).run();
+    try { await checkGrades(env, id); } catch (e) { console.error('grades', id, e); }
+  }
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    if (!env.VAPID_KEY) return;
+    ctx.waitUntil(event.cron === '*/5 * * * *' ? runGrades(env) : runAlarms(env));
+  },
   async fetch(req, env, ctx) {
     const url = new URL(req.url), path = url.pathname.replace(/^\/+/, '');
     if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: CORS});

@@ -46,7 +46,7 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CheckList">
 <meta name="theme-color" content="#202020">
-<script>window.CL_VERSION = "2.1.0";</script>
+<script>window.CL_VERSION = "2.1.1";</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -675,11 +675,13 @@ nav{padding:6px 8px 10px}
 .tempty .it{filter:saturate(.6)}
 .row{position:relative}
 [data-sort] .row{padding-left:24px}
-.grip{position:absolute;left:5px;top:50%;transform:translateY(-50%);width:16px;height:30px;border:0;border-radius:4px;background:none;color:var(--t3);display:grid;place-items:center;padding:0;opacity:0;cursor:grab;touch-action:none;transition:opacity .12s}
+.grip{position:absolute;left:5px;top:50%;transform:translateY(-50%);width:16px;height:30px;border:0;border-radius:4px;background:none;color:var(--t3);display:grid;place-items:center;padding:0;opacity:0;cursor:grab;transition:opacity .12s}
 .grip svg{width:14px;height:14px;stroke-width:2.4}
 .row:hover .grip,.grip:focus-visible{opacity:1}
 .grip:hover{color:var(--t1);background:var(--sub)}
 @media (hover:none){.grip{opacity:.55}}
+.items[data-sort] .row{-webkit-touch-callout:none;-webkit-user-select:none}
+.row.pressing{transition:transform .3s,background .3s;transform:scale(.985);background:var(--sheetHover)}
 .row.dragging{z-index:3;background:var(--sheet);box-shadow:inset 3px 0 0 var(--cc),0 10px 28px rgb(15 20 30/.28);transform:scale(1.012);border-radius:var(--rs)}
 .row.dragging .grip{opacity:1;color:var(--acc);cursor:grabbing}
 .items.sorting{overflow:visible}
@@ -3457,38 +3459,57 @@ function docsHTML() {
 }
 
 /* ---------- reorder Today by dragging ---------- */
-let drag = null;
+// Mouse: press anywhere on a tile and drag. Touch: press and hold, then drag,
+// so a quick swipe still scrolls. A click without a drag still opens the details.
+let drag = null, eatClick = false;
 function saveOrder(box) {
   const ids = [...box.querySelectorAll(':scope > .row')].map(r => r.dataset.id);
   S.todayOrder = [...ids, ...(S.todayOrder || []).filter(x => !ids.includes(x))].slice(0, 300);
   saveState();
 }
+function startDrag() {
+  if (!drag || drag.on) return;
+  drag.on = true; clearTimeout(drag.timer);
+  drag.row.classList.add('dragging'); drag.box.classList.add('sorting'); document.body.classList.add('grabbing');
+  try { drag.row.setPointerCapture(drag.pid); } catch (er) {}
+  if (drag.touch) navigator.vibrate?.(12);
+}
 $('#list').addEventListener('pointerdown', e => {
-  const g = e.target.closest('[data-grip]');
-  if (!g || e.button > 0) return;
-  e.preventDefault();
-  const row = g.closest('.row');
-  drag = {row, box: row.parentElement, y: e.clientY, moved: false, pid: e.pointerId};
-  try { g.setPointerCapture(e.pointerId); } catch (er) {}
+  const row = e.target.closest('[data-sort] > .row');
+  if (!row || e.button > 0 || e.target.closest('.ck,.more,input,a,[data-un]')) return;
+  const touch = e.pointerType === 'touch';
+  drag = {row, box: row.parentElement, x: e.clientX, y: e.clientY, pid: e.pointerId, touch, on: false, timer: null};
+  if (touch) { row.classList.add('pressing'); drag.timer = setTimeout(startDrag, 320); }
 });
+// once a touch drag starts, stop the page from scrolling under your finger
+document.addEventListener('touchmove', e => { if (drag?.on) e.preventDefault(); }, {passive: false});
 document.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.pid) return;
-  if (!drag.moved) { if (Math.abs(e.clientY - drag.y) < 4) return; drag.moved = true; drag.row.classList.add('dragging'); drag.box.classList.add('sorting'); document.body.classList.add('grabbing'); }
+  const dx = Math.abs(e.clientX - drag.x), dy = Math.abs(e.clientY - drag.y);
+  if (!drag.on) {
+    if (drag.touch) { if (dx > 8 || dy > 8) { clearTimeout(drag.timer); drag.row.classList.remove('pressing'); drag = null; } return; }
+    if (dy < 5 && dx < 5) return;
+    startDrag();
+  }
+  e.preventDefault();
   const sibs = [...drag.box.querySelectorAll(':scope > .row')].filter(x => x !== drag.row);
-  const before = sibs.find(x => { const b = x.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
+  const before = sibs.find(x => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
   const first = sibs.map(x => [x, x.getBoundingClientRect().top]);
   if (before) { if (drag.row.nextElementSibling !== before) drag.box.insertBefore(drag.row, before); else return; }
   else if (drag.box.lastElementChild !== drag.row) drag.box.appendChild(drag.row); else return;
   if (S.ui.motion) for (const [x, top] of first) { const d = top - x.getBoundingClientRect().top; if (d) x.animate([{transform: `translateY(${d}px)`}, {transform: 'none'}], {duration: 160, easing: 'cubic-bezier(.2,.8,.2,1)'}); }
-});
+}, {passive: false});
 const endDrag = e => {
   if (!drag || (e && e.pointerId !== drag.pid)) return;
-  const d = drag; drag = null;
-  d.row.classList.remove('dragging'); d.box.classList.remove('sorting'); document.body.classList.remove('grabbing');
-  if (d.moved) { saveOrder(d.box); ding('click'); }
+  const d = drag; drag = null; clearTimeout(d.timer);
+  d.row.classList.remove('dragging', 'pressing'); d.box.classList.remove('sorting'); document.body.classList.remove('grabbing');
+  if (d.on) { eatClick = true; setTimeout(() => { eatClick = false; }, 0); saveOrder(d.box); ding('click'); }
 };
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
+// the click that ends a drag shouldn't open the details
+$('#list').addEventListener('click', e => { if (eatClick) { e.stopImmediatePropagation(); e.preventDefault(); eatClick = false; } }, true);
+$('#list').addEventListener('contextmenu', e => { if (e.target.closest('[data-sort] > .row')) e.preventDefault(); });
 $('#list').addEventListener('keydown', e => {
   const g = e.target.closest('[data-grip]');
   if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
@@ -3584,7 +3605,7 @@ function openDetails(id) {
       <input class="tb" id="dSubIn" placeholder="Add a step, then press Enter" maxlength="120" style="margin-top:4px">
       <div class="lbl">Notes</div><textarea class="tb" id="dNote" placeholder="Anything to remember about this">${esc(n.text || '')}</textarea>
     </div>
-    <div class="dft">${it.url.startsWith('https://') ? `<button class="btn" id="dOpen">${ico('open')}Open in Canvas</button>` : ''}<span class="sp"></span>${it.type === 'manual' ? `<button class="btn crit" id="dDel">${ico('del')}Delete</button>` : `<button class="btn" id="dHide">${ico('hide')}Hide</button>`}</div>
+    <div class="dft">${(it.url || '').startsWith('https://') ? `<button class="btn" id="dOpen">${ico('open')}Open in Canvas</button>` : ''}<span class="sp"></span>${it.type === 'manual' ? `<button class="btn crit" id="dDel">${ico('del')}Delete</button>` : `<button class="btn" id="dHide">${ico('hide')}Hide</button>`}</div>
   </aside>`;
   $('#drawer').hidden = false;
 }
@@ -4129,7 +4150,7 @@ function openMenu(btn, items) {
 function openFly(btn, id) {
   const it = allItems().find(i => i.id === id); if (!it) return;
   const items = [{label: 'Details and notes', icon: 'note', run: () => openDetails(id)}, {label: S.alarms[id] ? 'Change alarm' : 'Set an alarm', icon: 'bell', run: () => openDetails(id)}, {label: 'Plan for today', icon: 'board', run: () => { setPlan(id, ymd(new Date())); render(); snack('Planned for today'); }}, {label: 'Plan for tomorrow', icon: 'board', run: () => { setPlan(id, ymd(addDays(new Date(), 1))); render(); snack('Planned for tomorrow'); }}, null, {label: kindOf(it) === 'test' ? 'Move to Assignments' : 'Move to Tests', icon: 'swap', run: () => { S.kind[id] = kindOf(it) === 'test' ? 'hw' : 'test'; saveState(); render(); snack(`Moved to ${S.kind[id] === 'test' ? 'Tests' : 'Assignments'}`); }}];
-  if (it.url.startsWith('https://')) items.push({label: 'Open in Canvas', icon: 'open', run: () => api('openUrl', it.url).catch(console.error)});
+  if ((it.url || '').startsWith('https://')) items.push({label: 'Open in Canvas', icon: 'open', run: () => api('openUrl', it.url).catch(console.error)});
   if (it.type === 'manual') items.push({label: 'Edit', icon: 'edit', run: () => openAdd({edit: it})}, null, {label: 'Delete', icon: 'del', crit: true, run: () => { const i = S.manual.findIndex(m => m.id === id), was = S.manual[i]; S.manual.splice(i, 1); saveState(); render(); snack('Deleted: ' + it.title, () => { S.manual.splice(i, 0, was); saveState(); render(); }); }});
   else items.push(null, {label: 'Hide this item', icon: 'hide', run: () => { S.hidden[id] = Date.now(); saveState(); render(); snack('Hidden: ' + it.title, () => { delete S.hidden[id]; saveState(); render(); }); }});
   openMenu(btn, items);

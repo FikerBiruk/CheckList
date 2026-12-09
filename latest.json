@@ -1,6 +1,6 @@
 {
-  "version": "2.1.0",
+  "version": "2.1.1",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "e8648bb3c5c5963c34a7e42f22f4f58c2f4ee48066b2a181b6d1fa89309cea1e",
-  "notes": "Today shows what's due tomorrow, and you can drag Today into your own order"
+  "sha256": "f8ee55b9c1eca01ce96d94810c98f0146d93e37e95b8fb89077c609abbb5598d",
+  "notes": "Drag Today's assignments from anywhere on the tile; press and hold on your phone"
 }

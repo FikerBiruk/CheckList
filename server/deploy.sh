@@ -4,6 +4,16 @@ set -euo pipefail
 cd "$(dirname "$0")"
 W="npx --yes wrangler@4"
 dbid() { $W d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s.slice(s.indexOf("[")));const x=a.find(d=>d.name==="checklist");console.log(x?x.uuid:"")})'; }
+# A new Cloudflare account has no workers.dev address yet. Pick one if needed.
+API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+SUB=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).result?.subdomain||"")}catch(e){console.log("")}})')
+if [ -z "$SUB" ]; then
+  for name in "checklist-${CLOUDFLARE_ACCOUNT_ID:0:6}" "checklist-${CLOUDFLARE_ACCOUNT_ID:0:10}" "cl-$CLOUDFLARE_ACCOUNT_ID"; do
+    R=$(curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "{\"subdomain\":\"$name\"}" "$API")
+    echo "$R" | grep -q '"success":true' && { echo "Registered $name.workers.dev"; break; }
+    echo "Couldn't use $name: $R"
+  done
+fi
 DB=$(dbid)
 if [ -z "$DB" ]; then $W d1 create checklist; DB=$(dbid); fi
 sed "s/__DB_ID__/$DB/" wrangler.template.toml > wrangler.toml

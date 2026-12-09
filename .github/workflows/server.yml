@@ -42,3 +42,15 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -q -m "Sync server address"
           for i in 1 2 3; do git push -q && exit 0; git pull -q --rebase; done
+      - name: Check the server answers
+        if: steps.keys.outputs.ok == 'yes'
+        run: |
+          URL=$(node -p 'require("./server.json").url')
+          for i in $(seq 1 18); do
+            P=$(curl -s -o /tmp/p.html -w "%{http_code}" "$URL/" || true)
+            A=$(curl -s -o /dev/null -w "%{http_code}" "$URL/api/file/state" || true)
+            echo "page $P, api $A"
+            if [ "$P" = 200 ] && [ "$A" = 401 ] && grep -q CheckList /tmp/p.html; then echo "Server is working"; exit 0; fi
+            sleep 10
+          done
+          exit 1

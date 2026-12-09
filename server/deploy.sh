@@ -10,7 +10,7 @@ SUB=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API" | node -e 
 if [ -z "$SUB" ]; then
   for name in "checklist-${CLOUDFLARE_ACCOUNT_ID:0:6}" "checklist-${CLOUDFLARE_ACCOUNT_ID:0:10}" "cl-$CLOUDFLARE_ACCOUNT_ID"; do
     R=$(curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "{\"subdomain\":\"$name\"}" "$API")
-    echo "$R" | grep -q '"success":true' && { echo "Registered $name.workers.dev"; break; }
+    echo "$R" | grep -Eq '"success": ?true' && { echo "Registered $name.workers.dev"; break; }
     echo "Couldn't use $name: $R"
   done
 fi

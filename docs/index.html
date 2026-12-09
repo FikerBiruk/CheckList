@@ -46,7 +46,7 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CheckList">
 <meta name="theme-color" content="#202020">
-<script>window.CL_VERSION = "2.0.0";</script>
+<script>window.CL_VERSION = "2.1.0";</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -78,6 +78,7 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
   <symbol id="i-power" viewBox="0 0 16 16"><path d="M8 1.75V7.5M4.6 3.9a5.25 5.25 0 1 0 6.8 0"/></symbol>
   <symbol id="i-phone" viewBox="0 0 16 16"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5"/><path d="M7 12.5h2"/></symbol>
   <symbol id="i-pc" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="9" rx="1"/><path d="M5.5 14.5h5M8 11.5v3"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 16 16"><path d="M6 3.5h.01M10 3.5h.01M6 8h.01M10 8h.01M6 12.5h.01M10 12.5h.01"/></symbol>
   <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></symbol>
   <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5" cy="11" r="3"/><path d="M7.2 8.8L13.5 2.5M11 5l1.75 1.75M12.75 3.25L14 4.5"/></symbol>
   <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1"/></symbol>
@@ -672,6 +673,27 @@ nav{padding:6px 8px 10px}
 .fld .achips{flex-basis:100%;justify-content:flex-start;padding-left:28px;gap:6px}
 .fld .achips .tb{margin-left:auto}
 .tempty .it{filter:saturate(.6)}
+.row{position:relative}
+[data-sort] .row{padding-left:24px}
+.grip{position:absolute;left:5px;top:50%;transform:translateY(-50%);width:16px;height:30px;border:0;border-radius:4px;background:none;color:var(--t3);display:grid;place-items:center;padding:0;opacity:0;cursor:grab;touch-action:none;transition:opacity .12s}
+.grip svg{width:14px;height:14px;stroke-width:2.4}
+.row:hover .grip,.grip:focus-visible{opacity:1}
+.grip:hover{color:var(--t1);background:var(--sub)}
+@media (hover:none){.grip{opacity:.55}}
+.row.dragging{z-index:3;background:var(--sheet);box-shadow:inset 3px 0 0 var(--cc),0 10px 28px rgb(15 20 30/.28);transform:scale(1.012);border-radius:var(--rs)}
+.row.dragging .grip{opacity:1;color:var(--acc);cursor:grabbing}
+.items.sorting{overflow:visible}
+body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none}
+/* tomorrow on Today: clearly not due today */
+.tmrw{margin-top:30px}
+.tmrw .gh{color:var(--t2);gap:7px}
+.tmrw .gh svg.i{color:var(--t2);width:15px;height:15px}
+.tmrw .tmrd{margin-left:auto;font:500 12px/18px var(--font);color:var(--t2);padding:1px 9px;border-radius:999px;background:var(--sub)}
+.tmrw .items{background:transparent;border:1px dashed color-mix(in srgb,var(--t3) 55%,transparent);box-shadow:none}
+.tmrw .row:hover{background:var(--sub)}
+.tmrw .due b{color:var(--t2)}
+.tmrw .ti .t{color:var(--t2)}
+.tmrw .row:hover .ti .t{color:var(--t1)}
 @media (max-width:600px){
   .head #addH{width:36px;padding:0;font-size:0;gap:0}
   .head #addH svg{margin:0}
@@ -3194,7 +3216,7 @@ $('#nav').addEventListener('click', e => { const hc = e.target.closest('[data-hi
 addEventListener('resize', layout);
 
 /* ---------- render ---------- */
-function rowHTML(it, showClass) {
+function rowHTML(it, showClass, opts = {}) {
   const title = `<span class="t">${esc(it.title)}</span>`, nt = S.notes[it.id], subs = nt?.subs || [], pl = S.plan[it.id];
   const cls = it.over ? 'late' : dayDiff(it.d) === 0 ? 'today' : '';
   const src = it.type === 'manual' ? `<span class="src">${ico('person')}Added by you</span>` : it.type === 'doc' ? `<span class="src">${ico('doc')}Teacher's doc</span>` : '';
@@ -3209,13 +3231,13 @@ function rowHTML(it, showClass) {
     S.alarms[it.id] ? `<span class="chip pl" title="${esc(alarmLabel(S.alarms[it.id].at))}">${ico('bell')}${esc(new Date(S.alarms[it.id].at).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit', hour12: S.ui.clock !== '24'}))}</span>` : '',
     it.dueEdited ? `<span class="chip" title="You changed the due date">${ico('edit')}</span>` : ''].join('');
   return `<div class="row" data-id="${esc(it.id)}" style="--cc:${colorFor(it.course)}">
-    <button class="ck" aria-label="Mark ${esc(it.title)} done">${ico('check')}</button>
+    ${opts.drag ? `<button class="grip" data-grip aria-label="Move ${esc(it.title)}. Use the up and down arrow keys." title="Drag to reorder">${ico('grip')}</button>` : ''}<button class="ck" aria-label="Mark ${esc(it.title)} done">${ico('check')}</button>
     <div class="ti">${title}<div class="meta">${meta}</div></div>
     <div class="due ${cls}"><b>${esc(it.over ? 'Overdue' : dayName(it.d))}</b>${it.over ? esc(dayName(it.d)) : `<span class="tm">${esc(timeOf(it.d))}</span>`}</div>
     <button class="ibtn more" data-more="${esc(it.id)}" aria-label="More options for ${esc(it.title)}" aria-haspopup="menu" aria-expanded="false">${ico('more')}</button>
   </div>`;
 }
-const group = (title, items, opts = {}) => `<section class="grp"${opts.course != null ? ` style="--cc:${colorFor(opts.course)}"` : ''}><h3 class="gh ${opts.red ? 'red' : ''}">${opts.course != null ? `<button data-view="class:${esc(opts.course)}" title="Show only ${esc(title)}"><span class="dot" style="background:${colorFor(opts.course)}"></span>${esc(title)}</button>` : esc(title)}<span class="ct">${items.length}</span></h3><div class="items">${items.map(i => rowHTML(i, opts.showClass)).join('')}</div></section>`;
+const group = (title, items, opts = {}) => `<section class="grp${opts.cls ? ' ' + opts.cls : ''}"${opts.course != null ? ` style="--cc:${colorFor(opts.course)}"` : ''}><h3 class="gh ${opts.red ? 'red' : ''}">${opts.cls === 'tmrw' ? ico('cal') : ''}${opts.course != null ? `<button data-view="class:${esc(opts.course)}" title="Show only ${esc(title)}"><span class="dot" style="background:${colorFor(opts.course)}"></span>${esc(title)}</button>` : esc(title)}<span class="ct">${items.length}</span>${opts.cls === 'tmrw' ? `<span class="tmrd">${esc(addDays(new Date(), 1).toLocaleDateString(undefined, {weekday: 'long'}))}</span>` : ''}</h3><div class="items"${opts.drag ? ' data-sort' : ''}>${items.map(i => rowHTML(i, opts.showClass, opts)).join('')}</div></section>`;
 const emptyHTML = (title, sub) => `<div class="empty">${emo('check', 'xl')}<b>${esc(title)}</b><span>${esc(sub)}</span></div>`;
 function listHTML() {
   const v = S.view, all = visible().filter(i => inView(i) && matches(i.title, i.raw, courseName(i.course), i.note));
@@ -3394,14 +3416,17 @@ function todayHTML() {
       <div class="stripw" role="img" aria-label="${done} of ${total} done today">${total ? strip : '<div class="strip"><i></i></div>'}<span class="stxt">${total ? (left ? `${done} of ${total} done` : 'All done for today') : 'Nothing due today'}</span></div>
       ${countdownsHTML()}</section>`;
   }
-  const sec = (items, groups) => groups.map(([title, f, red]) => { const its = items.filter(f); return its.length ? group(title, its, {showClass: true, red}) : ''; }).join('');
-  const hw = [...over, ...now].filter(i => i.k === 'hw'), ts = [...over, ...now].filter(i => i.k === 'test');
-  const hwH = sec(hw, [['Overdue', i => i.over, true], ['Planned for today', i => !i.over && dayDiff(i.d) !== 0], ['Due today', i => !i.over && dayDiff(i.d) === 0]]);
-  const tsH = sec(ts, [['Missed', i => i.over, true], ['Today', i => !i.over]]);
-  const nextHw = vis.find(i => i.k === 'hw' && !i.over && !isToday(i)), nextTs = vis.find(i => i.k === 'test' && !i.over && !isToday(i));
+  const tmr = vis.filter(i => !i.over && !isToday(i) && dayDiff(i.d) === 1), isTmr = i => !i.over && !isToday(i) && dayDiff(i.d) === 1;
+  const ord = id => { const k = (S.todayOrder || []).indexOf(id); return k < 0 ? 1e9 : k; };
+  const sec = (items, groups) => groups.map(([title, f, red, cls]) => { const its = items.filter(f).sort((a, b) => ord(a.id) - ord(b.id)); return its.length ? group(title, its, {showClass: true, red, cls, drag: true}) : ''; }).join('');
+  const hw = [...over, ...now, ...tmr].filter(i => i.k === 'hw'), ts = [...over, ...now, ...tmr].filter(i => i.k === 'test');
+  const hwN = hw.filter(i => !isTmr(i)).length, tsN = ts.filter(i => !isTmr(i)).length;
+  const hwH = sec(hw, [['Overdue', i => i.over, true], ['Planned for today', i => !i.over && isToday(i) && dayDiff(i.d) !== 0], ['Due today', i => !i.over && dayDiff(i.d) === 0], ['Due tomorrow', isTmr, false, 'tmrw']]);
+  const tsH = sec(ts, [['Missed', i => i.over, true], ['Today', i => !i.over && isToday(i)], ['Tomorrow', isTmr, false, 'tmrw']]);
+  const nextHw = vis.find(i => i.k === 'hw' && !i.over && !isToday(i) && !isTmr(i)), nextTs = vis.find(i => i.k === 'test' && !i.over && !isToday(i) && !isTmr(i));
   const nextLine = (it, view, label) => it ? `<button class="hl nextup" data-view="${view}">${label}: ${esc(it.title)} · ${esc(dayName(it.d))} ${ico('chev')}</button>` : '';
   const col = (title, icon, n, body, emptyEmo, emptyT, emptyS, next) => `<section class="tcol"><div class="th">${emo(icon, 's')}<b>${title}</b><span>${n}</span></div>${body || `<div class="tempty">${emo(emptyEmo, 'l')}<b>${emptyT}</b><span>${emptyS}</span></div>`}${next}</section>`;
-  return h + `<div class="cols2">${col('Assignments', 'book', hw.length, hwH, done ? 'sparkle' : 'cup', done ? 'You cleared today' : 'Nothing due today', done ? 'Take a break, you earned it.' : 'Plan something from the Plan page, or enjoy it.', nextLine(nextHw, 'upcoming', 'Next up'))}${col('Tests', 'cap', ts.length, tsH, 'check', 'No tests today', 'Nothing to take today.', nextLine(nextTs, 'tests', 'Next test'))}</div>`;
+  return h + `<div class="cols2">${col('Assignments', 'book', hwN, hwH, done ? 'sparkle' : 'cup', done ? 'You cleared today' : 'Nothing due today', done ? 'Take a break, you earned it.' : 'Plan something from the Plan page, or enjoy it.', nextLine(nextHw, 'upcoming', 'Next up'))}${col('Tests', 'cap', tsN, tsH, 'check', 'No tests today', 'Nothing to take today.', nextLine(nextTs, 'tests', 'Next test'))}</div>`;
 }
 
 /* ---------- from teachers ---------- */
@@ -3430,6 +3455,51 @@ function docsHTML() {
   }
   return h;
 }
+
+/* ---------- reorder Today by dragging ---------- */
+let drag = null;
+function saveOrder(box) {
+  const ids = [...box.querySelectorAll(':scope > .row')].map(r => r.dataset.id);
+  S.todayOrder = [...ids, ...(S.todayOrder || []).filter(x => !ids.includes(x))].slice(0, 300);
+  saveState();
+}
+$('#list').addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-grip]');
+  if (!g || e.button > 0) return;
+  e.preventDefault();
+  const row = g.closest('.row');
+  drag = {row, box: row.parentElement, y: e.clientY, moved: false, pid: e.pointerId};
+  try { g.setPointerCapture(e.pointerId); } catch (er) {}
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  if (!drag.moved) { if (Math.abs(e.clientY - drag.y) < 4) return; drag.moved = true; drag.row.classList.add('dragging'); drag.box.classList.add('sorting'); document.body.classList.add('grabbing'); }
+  const sibs = [...drag.box.querySelectorAll(':scope > .row')].filter(x => x !== drag.row);
+  const before = sibs.find(x => { const b = x.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
+  const first = sibs.map(x => [x, x.getBoundingClientRect().top]);
+  if (before) { if (drag.row.nextElementSibling !== before) drag.box.insertBefore(drag.row, before); else return; }
+  else if (drag.box.lastElementChild !== drag.row) drag.box.appendChild(drag.row); else return;
+  if (S.ui.motion) for (const [x, top] of first) { const d = top - x.getBoundingClientRect().top; if (d) x.animate([{transform: `translateY(${d}px)`}, {transform: 'none'}], {duration: 160, easing: 'cubic-bezier(.2,.8,.2,1)'}); }
+});
+const endDrag = e => {
+  if (!drag || (e && e.pointerId !== drag.pid)) return;
+  const d = drag; drag = null;
+  d.row.classList.remove('dragging'); d.box.classList.remove('sorting'); document.body.classList.remove('grabbing');
+  if (d.moved) { saveOrder(d.box); ding('click'); }
+};
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
+$('#list').addEventListener('keydown', e => {
+  const g = e.target.closest('[data-grip]');
+  if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  e.preventDefault();
+  const row = g.closest('.row'), box = row.parentElement, id = row.dataset.id;
+  const other = e.key === 'ArrowUp' ? row.previousElementSibling : row.nextElementSibling;
+  if (!other || !other.classList.contains('row')) return;
+  if (e.key === 'ArrowUp') box.insertBefore(row, other); else box.insertBefore(other, row);
+  saveOrder(box); render();
+  document.querySelector(`.row[data-id="${CSS.escape(id)}"] [data-grip]`)?.focus();
+});
 
 /* ---------- quick add ---------- */
 const WDS = ['sun','mon','tue','wed','thu','fri','sat'];
@@ -3897,7 +3967,7 @@ async function phoneRefresh(quiet) {
   if (!S.cache) showWelcome('No Canvas data yet. Open CheckList on your computer once so it can share your list.');
 }
 async function syncStart(fresh) {
-  const c = await api('syncCfg').catch(() => ({on: false}));
+  const c = (await api('syncCfg').catch(() => null)) || {on: false};
   syncCfgOn = !!c.on; syncServer = c.server || '';
   if (!syncCfgOn) return;
   if (fresh) delete S.syncBase;
@@ -4003,6 +4073,7 @@ async function refresh(quiet) {
 }
 function pruneOld() {
   if (!S.cache?.items?.length) return;
+  if (Array.isArray(S.todayOrder)) { const live = new Set(allItems().map(i => i.id)); S.todayOrder = S.todayOrder.filter(id => live.has(id)).slice(0, 300); }
   const cut = Date.now() - 45 * 864e5, live = new Set(allItems().map(i => i.id));
   for (const m of [S.done, S.kind, S.hidden, S.annDone]) for (const k in m) if (!live.has(k) && (typeof m[k] !== 'number' || m[k] < cut)) delete m[k];
   S.manual = S.manual.filter(m => !(S.done[m.id] && S.done[m.id] < Date.now() - 30 * 864e5));

@@ -535,7 +535,14 @@ kbd{font:600 11px/16px var(--font);padding:0 6px;border:1px solid var(--ctlStrok
 --fly:light-dark(rgb(255 255 255/.96),rgb(40 41 47/.97));
 --r:10px;--rs:6px;
 --shLift:0 1px 2px rgb(15 20 30/.05),0 1px 1px rgb(15 20 30/.03)}
-html.tint{--base:color-mix(in srgb,var(--acc) 7%,light-dark(#eef0f3,#1c1d21));--layer:color-mix(in srgb,var(--acc) 4%,light-dark(#f7f8fa,#222328))}
+html{--ta:22}
+html.tint{--tcol:var(--tc,var(--acc));
+  --base:color-mix(in srgb,var(--tcol) calc(var(--ta) * 1%),light-dark(#eef0f3,#1c1d21));
+  --layer:color-mix(in srgb,var(--tcol) calc(var(--ta) * .62%),light-dark(#f7f8fa,#222328));
+  --sheet:color-mix(in srgb,var(--tcol) calc(var(--ta) * .22%),light-dark(#ffffff,#2a2b31));
+  --sheetHover:color-mix(in srgb,var(--tcol) calc(var(--ta) * .4%),light-dark(#f6f7f9,#303138));
+  --layerStroke:color-mix(in srgb,var(--tcol) calc(var(--ta) * .5%),light-dark(rgb(15 20 30/.06),rgb(255 255 255/.05)));
+  --sheetStroke:color-mix(in srgb,var(--tcol) calc(var(--ta) * .7%),light-dark(rgb(15 20 30/.08),rgb(255 255 255/.06)))}
 html.square{--r:2px;--rs:2px}
 body{font-feature-settings:"ss01"}
 .due,.ni .ct,.gh .ct,.stamp,.tm,.dtime,.cd .n,.dnum,.stxt{font-variant-numeric:tabular-nums}
@@ -695,6 +702,19 @@ nav{padding:6px 8px 10px}
 .ptip>svg.i{color:var(--acc);width:20px;height:20px;flex:none}
 .ptip>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ptip b{font-weight:600}.ptip span{color:var(--t2);font-size:13px;line-height:18px}
 .row{position:relative}
+.bgrow{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding-left:36px}
+.bga,.bgc{display:flex;align-items:center;gap:10px;color:var(--t2);font-size:13px}.bga input{width:180px}
+.bgc input{width:36px;height:28px;padding:0;border:1px solid var(--ctlStroke);border-radius:6px;background:none}
+.bgsw{display:flex;gap:6px}.bgsw .swb{width:22px;height:22px}
+.badge.chg{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.chgbox{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:6px 0 10px;border-radius:var(--r);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.chgbox svg.i{color:var(--acc)}.chgbox div{display:flex;flex-direction:column}.chgbox span{font:600 16px/22px var(--disp)}
+.dlg.wide{width:min(720px,calc(100vw - 32px))}
+.mrep{max-height:min(56vh,520px);overflow:auto;display:flex;flex-direction:column;gap:14px}
+.mrh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.mrh i{width:9px;height:9px;border-radius:50%}
+.mrr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:7px 10px;border-radius:6px;background:var(--sub);margin-bottom:3px}
+.mrr .mt{font-weight:500}.mrr .mm{grid-column:1;color:var(--t2);font-size:12px}.mrr .mres{grid-column:2;grid-row:1/span 2;align-self:center;color:var(--t2);font-size:12px;text-align:right;max-width:260px}
+.mrr.ok .mres{color:var(--acc);font-weight:600}
 /* =================== phone app =================== */
 .ngr .gh{gap:7px}.ngr .gh>svg.i{color:var(--acc);width:16px;height:16px}
 .ngr .items{border-color:color-mix(in srgb,var(--acc) 35%,var(--sheetStroke));box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 8%,transparent),var(--shLift)}
@@ -2977,7 +2997,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const PALETTE = ['#4f6bed','#e3008c','#00a36c','#ca5010','#0099bc','#8764b8','#d13438','#498205','#c19c00','#038387'];
-const UI_DEF = {notifyGrades:true, remind:true, remindTime:'19:00', morning:false, morningTime:'07:00', syncCanvas:true, closeToTray:true, quickKey:'ctrl+shift+space', confetti:true, autoCountdowns:true, theme:'system', accent:'windows', zoom:1, density:'comfy', corners:'round', tint:false, motion:true, startView:'last', dates:'relative', clock:'12', showClass:true, showSource:true, showTime:true, sound:'chime', volume:0.6, refreshMin:15, nav:'auto'};
+const UI_DEF = {bg:'plain', bgAmt:22, bgColor:'#2f6fed', notifyGrades:true, remind:true, remindTime:'19:00', morning:false, morningTime:'07:00', syncCanvas:true, closeToTray:true, quickKey:'ctrl+shift+space', confetti:true, autoCountdowns:true, theme:'system', accent:'windows', zoom:1, density:'comfy', corners:'round', tint:false, motion:true, startView:'last', dates:'relative', clock:'12', showClass:true, showSource:true, showTime:true, sound:'chime', volume:0.6, refreshMin:15, nav:'auto'};
 let winAccent = null;
 let S = {ui:{}, classColors:{}, base:'https://mcpsmd.instructure.com', done:{}, renames:{}, kind:{}, hidden:{}, missingDays:14, aheadDays:14, hideExit:false, group:'class', view:'today', navCompact:null, sound:true, cache:null, manual:[], schedules:{}, courses:[], annDone:{}, hiddenClasses:{}, shownClasses:{}, navClassesOpen:true, plan:{}, notes:{}, countdowns:[], imported:{}, dueOverride:{}, alarms:{}, log:{}, lastNotified:{}, ovIds:{}, lastParty:''};
 let planWeek = 0, detId = null, noteT = null;
@@ -3039,7 +3059,8 @@ let saveQ = Promise.resolve();
 let syncT = null, syncCfgOn = false;
 const saveState = quiet => { if (quiet !== true && syncCfgOn) { clearTimeout(syncT); syncT = setTimeout(() => syncNow(), 2500); } return (saveQ = saveQ.then(() => api('saveState', JSON.stringify(S))).catch(e => console.error(e))); };
 function fixShape() {
-  for (const k of ['done','renames','kind','hidden','schedules','annDone','hiddenClasses','shownClasses','plan','notes','log','lastNotified','ovIds','imported','dueOverride','alarms','classColors','gradeSeen','gradeNotified']) S[k] = S[k] && typeof S[k] === 'object' ? S[k] : {};
+  if (S.ui && S.ui.bg === undefined && S.ui.tint) S.ui.bg = 'tint';  // the old tinted-background switch carries over
+  for (const k of ['done','renames','kind','hidden','schedules','annDone','hiddenClasses','shownClasses','plan','notes','log','lastNotified','ovIds','imported','dueOverride','alarms','classColors','gradeSeen','gradeNotified','gradeHist']) S[k] = S[k] && typeof S[k] === 'object' ? S[k] : {};
   for (const k of ['countdowns','manual','courses']) S[k] = Array.isArray(S[k]) ? S[k] : [];
   S.ui = {...UI_DEF, ...(S.ui || {})};
 }
@@ -3082,7 +3103,9 @@ function applyUI() {
   const dark = u.theme === 'dark' || (u.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   api('setDark', dark ? 'on' : 'off').catch(() => {});
   setAccent(u.accent === 'windows' ? winAccent : u.accent);
-  const cl = {compactRows: u.density === 'compact', square: u.corners === 'square', tint: !!u.tint, nomotion: !u.motion, noClass: !u.showClass, noSrc: !u.showSource, noTime: !u.showTime};
+  root.style.setProperty('--ta', Math.max(3, Math.min(60, +u.bgAmt || 22)));
+  if (u.bg === 'custom' && /^#[0-9a-f]{6}$/i.test(u.bgColor)) root.style.setProperty('--tc', u.bgColor); else root.style.removeProperty('--tc');
+  const cl = {compactRows: u.density === 'compact', square: u.corners === 'square', tint: u.bg === 'tint' || u.bg === 'custom', nomotion: !u.motion, noClass: !u.showClass, noSrc: !u.showSource, noTime: !u.showTime};
   for (const k in cl) root.classList.toggle(k, cl[k]);
   if (u.zoom !== lastZoom) { lastZoom = u.zoom; api('zoom', String(u.zoom)).catch(() => {}); }
   S.navCompact = u.nav === 'auto' ? null : u.nav === 'compact';
@@ -3162,38 +3185,63 @@ function mapPlanner(all) {
   }).filter(it => it.due && (it.type !== 'calendar_event' || TEST_RE.test(it.raw)));
 }
 const MON3 = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
-// A date written in a title, like "Unit 3 Test 12/12" or "Quiz - Dec 12". Tests start at school time.
-function titleDate(t) {
-  const now = new Date(), low = String(t).toLowerCase();
-  let m = low.match(/(?:^|[^\d.])(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?(?![\d/])/), d = null;
-  if (m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) d = inferDate(+m[1], +m[2], now);
-  else if ((m = low.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/))) d = inferDate(MON3.indexOf(m[1]) + 1, +m[2], now);
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+// A single date in some text, like "12/12" or "Dec 12".
+function textDate(low) {
+  let m = low.match(/(?:^|[^\d.])(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?(?![\d/])/);
+  if (m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) return inferDate(+m[1], +m[2], new Date());
+  if ((m = low.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/))) return inferDate(MON3.indexOf(m[1]) + 1, +m[2], new Date());
+  return null;
+}
+// When a module item is: a date in its title ("Unit 3 Test 12/12"), a weekday ("Quiz Thursday")
+// placed in the module's week ("Week of 12/7") or the next one coming, or the module's own date.
+function titleDate(t, modName = '') {
+  const low = String(t).toLowerCase(), mod = String(modName).toLowerCase();
+  let d = textDate(low);
+  if (!d) {
+    const wd = low.match(/\b(sun|mon|tue|tues|wed|weds|thu|thur|thurs|fri|sat)(?:day|nesday|sday|urday|s)?\b\.?/);
+    if (wd) {
+      const want = WEEKDAYS.indexOf(wd[1].slice(0, 3)), wk = /\bweek\b/.test(mod) || /\d\/\d+\s*[-–]\s*\d/.test(mod) ? textDate(mod) : null;
+      if (wk && !isNaN(wk)) { d = dayStart(wk); const diff = (want - d.getDay() + 7) % 7; d = addDays(d, diff); }
+      else { d = dayStart(new Date()); d = addDays(d, (want - d.getDay() + 7) % 7); }
+    } else if (mod && !/\bweek\b/.test(mod) && !/\d\/\d+\s*[-–]/.test(mod)) d = textDate(mod);
+  }
   if (!d || isNaN(d)) return null;
   const dd = dayDiff(d);
   return dd < -14 || dd > 90 ? null : atTime(d, 7, 45);
 }
 // Quizzes and tests listed in class modules that aren't already on your list.
-// Ones with a date (from Canvas or the title) are added; the rest wait for you to set one.
+// Ones with a date (from Canvas, the title or the module) are added; the rest wait for you to set one.
+let modReport = [];
 function mapModules(byCourse, known) {
-  const out = [], seen = new Set(), knownKeys = new Set();
-  for (const it of known) { const k = normKey(it.raw); if (k) knownKeys.add(it.course + '|' + k); }
-  const knownIds = new Set(known.map(i => i.id));
+  const out = [], seen = new Set(), report = [];
+  const knownTests = new Map(); for (const it of known) { const k = normKey(it.raw); if (k && kindOf(it) === 'test') knownTests.set(it.course + '|' + k, it); }
+  const knownIds = new Map(known.map(i => [i.id, i]));
   for (const [cid, mods] of Object.entries(byCourse || {})) {
-    const recent = new Set((mods || []).filter(m => (m.items || []).length).slice(-2).map(m => m.id));
-    for (const m of mods || []) for (const x of m.items || []) {
-      const t = String(x.title || '').trim();
-      if (!t || !TEST_RE.test(t) || NOT_TEST_RE.test(t) || !['Quiz', 'Assignment', 'SubHeader', 'Page', 'Discussion', 'ExternalTool', 'ExternalUrl'].includes(x.type)) continue;
+    if (!Array.isArray(mods)) { report.push({cid, module: '', title: '', result: mods?.err === 401 || mods?.err === 403 ? 'This class keeps its modules hidden from students' : 'Couldn\'t read this class\'s modules'}); continue; }
+    const withItems = mods.filter(m => (m.items || []).length), recent = new Set(withItems.slice(-3).map(m => m.id));
+    for (const m of withItems) { const md = textDate(String(m.name || '').toLowerCase()); if (md && Math.abs(dayDiff(md)) <= 21) recent.add(m.id); }
+    for (const m of mods) for (const x of m.items || []) {
+      const t = String(x.title || '').trim(), r = res => report.push({cid, module: m.name || '', title: t, type: x.type, result: res});
+      if (!t || !TEST_RE.test(t)) continue;
+      if (NOT_TEST_RE.test(t)) { r('Skipped: looks like a review, practice or check-in'); continue; }
+      if (!['Quiz', 'Assignment', 'SubHeader', 'Page', 'Discussion', 'ExternalTool', 'ExternalUrl', 'File'].includes(x.type)) { r('Skipped: not something you take'); continue; }
+      if (x.type === 'File' && !/\b(test|exam|quiz)\b.*\b(on|is|date|day)\b|\d\/\d/i.test(t)) { r('Skipped: a file, probably notes or a key'); continue; }
       const pid = x.type === 'Quiz' ? 'quiz:' + x.content_id : x.type === 'Assignment' ? 'assignment:' + x.content_id : x.type === 'Discussion' ? 'discussion_topic:' + x.content_id : null;
-      const key = normKey(t), dup = cid + '|' + (key || t.toLowerCase().replace(/\s+/g, ' '));
-      if ((pid && knownIds.has(pid)) || (key && knownKeys.has(cid + '|' + key)) || seen.has(dup)) continue;
-      let due = x.content_details?.due_at || '', from = due ? 'canvas' : '';
-      if (!due) { const d = titleDate(t); if (d) { due = d.toISOString(); from = 'title'; } }
-      if (!due && !recent.has(m.id)) continue;
-      if (due && dayDiff(new Date(due)) < -S.missingDays) continue;
+      const key = normKey(t), dup = cid + '|' + t.toLowerCase().replace(/\s+/g, ' ');
+      if (pid && knownIds.has(pid)) { r('Already on your list'); continue; }
+      if (key && knownTests.has(cid + '|' + key)) { r(`Already on your list as "${knownTests.get(cid + '|' + key).title}"`); continue; }
+      if (seen.has(dup)) continue;
+      let due = x.content_details?.due_at || x.content_details?.lock_at || '', from = due ? 'canvas' : '';
+      if (!due) { const d = titleDate(t, m.name); if (d) { due = d.toISOString(); from = 'title'; } }
+      if (!due && !recent.has(m.id)) { r('Skipped: no date, and it\'s in an older module'); continue; }
+      if (due && dayDiff(new Date(due)) < -S.missingDays) { r('Skipped: already past'); continue; }
       seen.add(dup);
+      r(due ? 'Added to Tests' : 'Needs a date (Inbox → From teachers)');
       out.push({id: `mod:${cid}:${x.id}`, type: 'module', raw: t, title: t.replace(/^\s*\((N?R)\)\s*/i, '').replace(/\s+/g, ' '), course: String(cid), due, url: x.html_url || '', k0: 'test', module: m.name || '', dateFrom: from, submittable: false});
     }
   }
+  modReport = report;
   return out;
 }
 const gradeKey = g => g.id + '@' + g.at;
@@ -3209,15 +3257,15 @@ function mapGrades(list) {
 // Courses worth scanning: active ones you haven't hidden.
 const scanCourses = () => (S.courses || []).filter(c => !S.hiddenClasses[String(c.id)] && (!c.end || Date.parse(c.end) > Date.now() - 864e5)).slice(0, 15);
 async function fetchModules(known) {
-  if (S.modCache && Date.now() - S.modCache.at < 2 * 36e5 && S.modCache.raw) return mapModules(S.modCache.raw, known);
+  if (S.modCache && Date.now() - S.modCache.at < 45 * 6e4 && S.modCache.raw && S.modCache.v === 2) return mapModules(S.modCache.raw, known);
   const raw = {};
   for (const c of scanCourses()) {
     try {
       let url = `${S.base}/api/v1/courses/${c.id}/modules?include%5B%5D=items&include%5B%5D=content_details&per_page=50`; raw[c.id] = [];
-      for (let i = 0; url && i < 4; i++) { const r = await canvas(url); raw[c.id].push(...r.json.map(m => ({id: m.id, name: m.name, items: (m.items || []).map(x => ({id: x.id, title: x.title, type: x.type, content_id: x.content_id, html_url: x.html_url, content_details: x.content_details?.due_at ? {due_at: x.content_details.due_at} : undefined}))}))); url = r.next; }
-    } catch (e) { delete raw[c.id]; }
+      for (let i = 0; url && i < 4; i++) { const r = await canvas(url); raw[c.id].push(...r.json.map(m => ({id: m.id, name: m.name, items: (m.items || []).map(x => ({id: x.id, title: x.title, type: x.type, content_id: x.content_id, html_url: x.html_url, content_details: x.content_details?.due_at || x.content_details?.lock_at ? {due_at: x.content_details.due_at || undefined, lock_at: x.content_details.lock_at || undefined} : undefined}))}))); url = r.next; }
+    } catch (e) { raw[c.id] = {err: /\b(401|403|404)\b/.exec(String(e.message))?.[1] | 0}; }
   }
-  S.modCache = {at: Date.now(), raw};
+  S.modCache = {at: Date.now(), raw, v: 2};
   return mapModules(raw, known);
 }
 async function fetchGrades() {
@@ -3231,14 +3279,25 @@ async function fetchGrades() {
   return mapGrades(all);
 }
 // New grades: badge everywhere, a Windows notification on the computer.
+// Remembers each grade's last score, so a regrade can say what it was before.
+function trackChanges(grades) {
+  for (const g of grades) {
+    const h = S.gradeHist[g.id], now = scoreText(g);
+    if (!h) S.gradeHist[g.id] = {at: g.at, s: now};
+    else if (h.at !== g.at) { S.gradeHist[g.id] = {at: g.at, s: now, prev: h.s !== now ? h.s : h.prev}; }
+    const cur = S.gradeHist[g.id]; if (cur.prev && cur.prev !== now) g.prev = cur.prev;
+  }
+  for (const k in S.gradeHist) if (!grades.some(g => g.id === k) && Date.now() - Date.parse(S.gradeHist[k].at) > 120 * 864e5) delete S.gradeHist[k];
+}
 function noteGrades(grades) {
+  trackChanges(grades);
   if (!S.gradesInit) { for (const g of grades) S.gradeSeen[gradeKey(g)] = Date.now(); S.gradesInit = 1; return; }
   if (WEB || !S.ui.notifyGrades) return;
   const fresh = grades.filter(g => !S.gradeSeen[gradeKey(g)] && !S.gradeNotified[gradeKey(g)] && Date.now() - Date.parse(g.at) < 3 * 864e5);
   if (!fresh.length) return;
   fresh.forEach(g => S.gradeNotified[gradeKey(g)] = Date.now());
   if (fresh.length > 2) api('notify', `${fresh.length} new grades`, fresh.map(g => g.title).join(', ')).catch(() => {});
-  else for (const g of fresh) api('notify', `New grade: ${scoreText(g)}`, `${g.title} · ${courseName(g.course)}`).catch(() => {});
+  else for (const g of fresh) api('notify', g.prev ? `Grade changed: ${g.prev} → ${scoreText(g)}` : `New grade: ${scoreText(g)}`, `${g.title} · ${courseName(g.course)}`).catch(() => {});
 }
 const num = n => n == null ? '' : (Math.round(n * 100) / 100).toString();
 function scoreText(g) {
@@ -3729,12 +3788,31 @@ $('#list').addEventListener('keydown', e => {
   document.querySelector(`.row[data-id="${CSS.escape(id)}"] [data-grip]`)?.focus();
 });
 
+/* ---------- what the module scan found ---------- */
+function showModReport() {
+  const byC = new Map(); for (const r of modReport) { if (!byC.has(r.cid)) byC.set(r.cid, []); byC.get(r.cid).push(r); }
+  const scanned = new Set(Object.keys(S.modCache?.raw || {}));
+  const body = !scanned.size ? '<p class="nocm">No classes scanned yet. Click Scan now.</p>' : [...scanned].map(cid => {
+    const rs = byC.get(cid) || [];
+    return `<div class="mrc"><div class="mrh"><i style="background:${colorFor(cid)}"></i><b>${esc(courseName(cid))}</b></div>${rs.length ? rs.map(r => `<div class="mrr${/^Added|^Needs/.test(r.result) ? ' ok' : ''}">${r.title ? `<span class="mt">${esc(r.title)}</span>${r.module ? `<span class="mm">${esc(r.module)}</span>` : ''}` : ''}<span class="mres">${esc(r.result)}</span></div>`).join('') : '<div class="mrr"><span class="mres">No quizzes or tests in this class\'s modules</span></div>'}</div>`;
+  }).join('');
+  $('#dialog').innerHTML = `<div class="smoke" id="smoke"><div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="mrH"><div class="db"><h2 id="mrH">What's in your class modules</h2>
+    <p style="color:var(--t2);margin:0 0 14px">Every quiz, test and exam CheckList saw, and what it did with each.${S.modCache?.at ? ` Scanned ${esc(ago(S.modCache.at).replace(/^Updated /, ''))}.` : ''}</p><div class="mrep">${body}</div></div>
+    <div class="df"><button class="btn acc" id="mrScan">${ico('sync')}Scan now</button><button class="btn" id="mrX">Done</button></div></div></div>`;
+  $('#dialog').hidden = false;
+  const close = () => { $('#dialog').hidden = true; $('#dialog').innerHTML = ''; dlgClose = null; };
+  dlgClose = close; $('#mrX').onclick = close;
+  $('#mrScan').onclick = async () => { $('#mrScan').disabled = true; $('#mrScan').lastChild.textContent = 'Scanning…'; S.modCache = null; await refresh(); showModReport(); };
+  $('#smoke').onmousedown = e => { if (e.target.id === 'smoke') close(); };
+}
+document.addEventListener('click', e => { if (e.target.closest('#modRep')) showModReport(); });
+
 /* ---------- grades ---------- */
 function gradeRow(g) {
   const pct = pctOf(g), isNew = !S.gradeSeen[gradeKey(g)];
   return `<div class="grow${isNew ? ' new' : ''}" data-grade="${esc(g.id)}" style="--cc:${colorFor(g.course)}" tabindex="0" role="button" aria-label="${esc(g.title)}, ${esc(scoreText(g))}${isNew ? ', new' : ''}">
     <div class="ti"><span class="t">${esc(g.title)}</span>
-      <div class="meta"><span><i class="dot" style="background:${colorFor(g.course)}"></i>${esc(courseName(g.course))}</span><span>Graded ${esc(dayName(new Date(g.at)).toLowerCase() === 'today' ? 'today' : dayName(new Date(g.at)))}</span>${g.comments.length ? `<span class="cm">${ico('note')}${g.comments.length}</span>` : ''}${g.late ? '<span class="badge late">Late</span>' : ''}${g.missing ? '<span class="badge late">Missing</span>' : ''}</div></div>
+      <div class="meta"><span><i class="dot" style="background:${colorFor(g.course)}"></i>${esc(courseName(g.course))}</span><span>${g.prev ? 'Regraded' : 'Graded'} ${esc(dayName(new Date(g.at)).toLowerCase() === 'today' ? 'today' : dayName(new Date(g.at)))}</span>${g.prev ? `<span class="badge chg" title="The grade changed">Was ${esc(g.prev)}</span>` : ''}${g.comments.length ? `<span class="cm">${ico('note')}${g.comments.length}</span>` : ''}${g.late ? '<span class="badge late">Late</span>' : ''}${g.missing ? '<span class="badge late">Missing</span>' : ''}</div></div>
     <div class="gs"><b>${esc(scoreText(g))}</b>${pct != null ? `<small>${pct}%</small>` : ''}</div>${ico('chev')}</div>`;
 }
 // The "Newly graded" block: on Today (up to three) and at the top of Grades (all of them).
@@ -3761,7 +3839,8 @@ function openGrade(id) {
     <div class="dbd"><div class="gbig" style="--cc:${colorFor(g.course)}"><b>${esc(scoreText(g))}</b>${pct != null ? `<span>${pct}%</span>` : ''}</div>
     <h2 id="gH">${esc(g.title)}</h2>
     <div class="fld">${ico('test')}<div class="sb">Class</div><b>${esc(courseName(g.course))}</b></div>
-    <div class="fld">${ico('check')}<div class="sb">Graded</div><b>${esc(new Date(g.at).toLocaleString(undefined, {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))}</b></div>
+    ${g.prev ? `<div class="chgbox">${ico('sync')}<div><b>Grade changed</b><span>${esc(g.prev)} → ${esc(scoreText(g))}</span></div></div>` : ''}
+    <div class="fld">${ico('check')}<div class="sb">${g.prev ? 'Regraded' : 'Graded'}</div><b>${esc(new Date(g.at).toLocaleString(undefined, {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))}</b></div>
     ${g.due ? `<div class="fld">${ico('clock')}<div class="sb">Was due</div><b>${esc(dueLabel(new Date(g.due)))}</b></div>` : ''}
     <h3 class="cmh">Teacher comments</h3>
     ${g.comments.length ? g.comments.map(c => `<div class="cmt"><div class="cmw"><b>${esc(c.who)}</b><span>${c.at ? esc(new Date(c.at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})) : ''}</span></div><p>${esc(c.text)}</p></div>`).join('') : '<p class="nocm">No comments on this one.</p>'}
@@ -4629,6 +4708,7 @@ $('#list').addEventListener('click', async e => {
   }
   const sg = t.closest('[data-ui]');
   if (sg) { const k = sg.dataset.ui; S.ui[k] = k === 'zoom' ? +sg.dataset.val : sg.dataset.val; applyUI(); saveState(); refreshSettings(); return; }
+  const bgc = t.closest('[data-bgc]'); if (bgc) { S.ui.bgColor = bgc.dataset.bgc; applyUI(); saveState(); refreshSettings(); return; }
   const ac = t.closest('[data-accent]');
   if (ac) { S.ui.accent = ac.dataset.accent; applyUI(); saveState(); refreshSettings(); return; }
   if (t.closest('#sndTest')) ding();
@@ -4782,12 +4862,15 @@ function settingsHTMLAll() {
   <div class="sc">${ico('text')}<div class="sb">Text size<small>Makes everything bigger or smaller</small></div>${seg('zoom', [['0.9','Small'],['1','Medium'],['1.12','Large'],['1.25','Extra large']])}</div>
   <div class="sc">${ico('rows')}<div class="sb">Density<small>How much room each item gets</small></div>${seg('density', [['comfy','Comfortable'],['compact','Compact']])}</div>
   <div class="sc">${ico('corner')}<div class="sb">Corners</div>${seg('corners', [['round','Rounded'],['square','Square']])}</div>
-  <div class="sc">${ico('drop')}<div class="sb">Tinted background<small>Blend a little of your accent color into the background</small></div>${tgl('ui-tint', S.ui.tint, 'Tinted background')}</div>
+  <div class="sc col"><div style="display:flex;align-items:center;gap:16px;width:100%">${ico('drop')}<div class="sb">Background<small>Color the whole app, not just the buttons</small></div>${seg('bg', [['plain', 'Plain'], ['tint', 'Accent color'], ['custom', 'Pick a color']])}</div>
+    ${S.ui.bg !== 'plain' ? `<div class="bgrow">${S.ui.bg === 'custom' ? `<label class="bgc">Color <input type="color" id="ui-bgColor" value="${esc(S.ui.bgColor)}" aria-label="Background color"></label><div class="bgsw">${['#2f6fed', '#7048e8', '#d6336c', '#e8590c', '#2b8a3e', '#0c8599', '#495057', '#1b1f3b'].map(c => `<button class="swb" data-bgc="${c}" style="background:${c}" aria-label="Use ${c}" aria-pressed="${S.ui.bgColor === c}"></button>`).join('')}</div>` : ''}
+      <label class="bga">Strength <input type="range" id="ui-bgAmt" min="5" max="60" step="1" value="${S.ui.bgAmt}" aria-label="How strong the background color is"></label></div>` : ''}</div>
   <div class="sc">${ico('spark')}<div class="sb">Animations</div>${tgl('ui-motion', S.ui.motion, 'Animations')}</div>
   <div class="sc">${ico('spark')}<div class="sb">Celebrate<small>Confetti when you finish everything for the day</small></div>${tgl('ui-confetti', S.ui.confetti, 'Celebrate')}</div>
   <h2>Reminders</h2>
   <div class="sc">${ico('moon')}<div class="sb">Evening reminder<small>What's due tomorrow</small></div><input type="time" class="tb" id="ui-remindTime" value="${esc(S.ui.remindTime)}" aria-label="Evening reminder time">${tgl('ui-remind', S.ui.remind, 'Evening reminder')}</div>
   <div class="sc">${ico('sun')}<div class="sb">Morning summary<small>What's due and planned today</small></div><input type="time" class="tb" id="ui-morningTime" value="${esc(S.ui.morningTime)}" aria-label="Morning summary time">${tgl('ui-morning', S.ui.morning, 'Morning summary')}</div>
+  <div class="sc">${ico('test')}<div class="sb">Tests in class modules<small>See every quiz and test CheckList found in your classes' modules, and scan again</small></div><button class="btn" id="modRep">Show</button></div>
   <div class="sc">${ico('grade')}<div class="sb">New grades<small>Tell me when a teacher grades something</small></div>${tgl('ui-notifyGrades', S.ui.notifyGrades, 'New grade notifications')}</div>
   <div class="sc">${ico('bell')}<div class="sb">Try it<small>Reminders arrive while CheckList is running, even when it's closed to the tray. If the test doesn't show up, open Windows Settings → System → Notifications and make sure notifications and CheckList are on and Do not disturb is off.</small></div><button class="btn" id="notifyTest">Send a test reminder</button></div>
   <h2>Quick add</h2>
@@ -4858,13 +4941,15 @@ function classRows() {
 }
 const setTg = (id, on) => { const l = document.getElementById(id + 'L'); if (l) l.textContent = on ? 'On' : 'Off'; };
 async function loadSettingsLive() { const on = await api('getAutostart').catch(() => false); const a = $('#auto'); if (a) { a.checked = on; setTg('auto', on); } }
+// background strength and color update live while you drag
+$('#list').addEventListener('input', e => { if (e.target.id === 'ui-bgAmt' || e.target.id === 'ui-bgColor') { S.ui[e.target.id.slice(3)] = e.target.id === 'ui-bgAmt' ? +e.target.value : e.target.value; applyUI(); } });
 $('#list').addEventListener('change', e => {
   const id = e.target.id;
   if (id === 'ahead' || id === 'miss') { S[id === 'ahead' ? 'aheadDays' : 'missingDays'] = +e.target.value; saveState(); renderNav(); snack('Saved'); refresh(true); }
   if (id.startsWith('ui-')) {
     const key = id.slice(3), el = e.target;
     let v = el.type === 'checkbox' ? el.checked : el.value;
-    if (['volume', 'refreshMin'].includes(key)) v = +v;
+    if (['volume', 'refreshMin', 'bgAmt'].includes(key)) v = +v;
     if (key === 'accent') { S.ui.accent = v; applyUI(); saveState(); return refreshSettings(); }
     S.ui[key] = v; if (el.type === 'checkbox') setTg(id, v);
     applyUI(); saveState(); renderNav();

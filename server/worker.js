@@ -94,7 +94,7 @@ async function fetchModules(cv, base, courses) {
 async function saveGrades(env, id, fresh) {
   const cur = await getFile(env, id, 'grades'), prev = cur ? JSON.parse(cur.data) : null;
   const byId = new Map((prev?.list || []).map(g => [g.id, g])), known = new Set((prev?.list || []).map(g => g.id + '@' + g.graded_at));
-  const added = fresh.filter(g => !known.has(g.id + '@' + g.graded_at));
+  const added = fresh.filter(g => !known.has(g.id + '@' + g.graded_at)).map(g => { const o = byId.get(g.id); return o && scoreText(o) !== scoreText(g) ? {...g, was: scoreText(o)} : g; });
   for (const g of fresh) byId.set(g.id, g);
   const list = [...byId.values()].filter(g => Date.parse(g.graded_at) > now() - 62 * 864e5).sort((a, b) => Date.parse(b.graded_at) - Date.parse(a.graded_at)).slice(0, 300);
   const data = JSON.stringify({at: now(), list});
@@ -311,7 +311,7 @@ async function checkGrades(env, acct) {
   if (first || !added.length) return;
   const name = id => shortCourse(courses.find(c => String(c.id) === String(id))?.name);
   if (added.length > 2) await pushTo(env, acct, {title: `${added.length} new grades`, body: added.map(x => x.assignment.name).join(', ').slice(0, 180), tag: 'grades', view: 'grades'});
-  else for (const x of added) await pushTo(env, acct, {title: `New grade: ${scoreText(x)}`, body: `${x.assignment.name} · ${name(x.course_id)}`, tag: 'grade-' + x.id, view: 'grades'});
+  else for (const x of added) await pushTo(env, acct, {title: x.was ? `Grade changed: ${x.was} → ${scoreText(x)}` : `New grade: ${scoreText(x)}`, body: `${x.assignment.name} · ${name(x.course_id)}`, tag: 'grade-' + x.id, view: 'grades'});
 }
 async function runGrades(env) {
   const {results} = await env.DB.prepare(`SELECT a.id FROM accounts a LEFT JOIN checks c ON c.acct = a.id

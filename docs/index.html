@@ -46,7 +46,7 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CheckList">
 <meta name="theme-color" content="#202020">
-<script>window.CL_VERSION = "2.2.0";</script>
+<script>window.CL_VERSION = "2.3.0";</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -703,6 +703,12 @@ nav{padding:6px 8px 10px}
 .ptip>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ptip b{font-weight:600}.ptip span{color:var(--t2);font-size:13px;line-height:18px}
 .row{position:relative}
 /* =================== phone app =================== */
+.ngr .gh{gap:7px}.ngr .gh>svg.i{color:var(--acc);width:16px;height:16px}
+.ngr .items{border-color:color-mix(in srgb,var(--acc) 35%,var(--sheetStroke));box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 8%,transparent),var(--shLift)}
+.ngr .hl{font:500 13px/18px var(--font);color:var(--acc);display:inline-flex;align-items:center;gap:2px}.ngr .hl svg{width:12px;height:12px}
+.grow>svg.i:last-child{width:14px;height:14px;color:var(--t3);flex:none;margin-left:-4px}
+.grow.new .t{font-weight:600}
+.grow.new .t::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
 #mbar,#ptr{display:none}
 html.mob{-webkit-tap-highlight-color:transparent}
 html.mob body{overscroll-behavior-y:none}
@@ -715,7 +721,20 @@ html.mob body{overscroll-behavior-y:none}
 .mob h1{font:700 32px/38px var(--disp);letter-spacing:-.025em}
 .mob .subt{font-size:14px}
 .mob .stamp{display:none}
-.mob .head #addH{order:9;width:40px;height:40px;border-radius:50%;padding:0;font-size:0;gap:0;box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 35%,transparent)}
+.mob .head{flex-wrap:nowrap;align-items:flex-start;gap:10px}
+.mob .head .hb{flex:1;min-width:0}
+.mob .head #addH,.mob .head #gearH{margin:4px 0 0!important;flex:none;align-self:flex-start;transform:none}
+.mob .head .hb{display:flex;flex-direction:column;align-items:flex-start}
+.mob .head #addH{order:9;width:36px;height:36px;border-radius:50%;padding:0;font-size:0;gap:0;box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 35%,transparent)}
+.mob .head #gearH{order:10;width:36px;height:36px;border-radius:50%;background:var(--sub);color:var(--t1)}
+.mob .head #gearH svg.i{width:20px;height:20px}
+.mob #mback2{margin:0 0 2px -8px}
+/* segmented control (To Do, Inbox) */
+#mseg{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:0;margin:2px 0 16px;padding:2px;border-radius:9px;background:var(--sub)}
+#mseg::before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px) / var(--n));transform:translateX(calc(100% * var(--i)));border-radius:7px;background:var(--sheet);box-shadow:0 1px 3px rgb(0 0 0/.12),0 0 0 .5px rgb(0 0 0/.04);transition:transform .25s cubic-bezier(.3,.9,.3,1)}
+#mseg button{position:relative;z-index:1;height:32px;border:0;background:none;color:var(--t1);font:500 13px/16px var(--font);display:flex;align-items:center;justify-content:center;gap:5px}
+#mseg button[aria-selected=true]{font-weight:600}
+#mseg .tbb{position:static;box-shadow:none;min-width:16px;height:16px;font-size:10px;line-height:16px}
 /* slim title bar that appears once the big title scrolls away */
 .mob #mbar{display:flex;position:fixed;top:0;left:0;right:0;z-index:30;height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);align-items:center;justify-content:center;
   background:color-mix(in srgb,var(--layer) 82%,transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);
@@ -762,7 +781,7 @@ html.mob body{overscroll-behavior-y:none}
 /* touch feedback instead of hover */
 .mob .row:active,.mob .grow:active,.mob .drow:active{background:var(--sub)}
 .mob .row,.mob .grow{min-height:64px}
-.mob .cmd{margin-bottom:14px}.mob #addB{display:none}
+.mob .cmd{margin-bottom:14px;flex-wrap:nowrap}.mob .cmd .box{flex:1 1 auto;min-width:0}.mob #addB{display:none}
 #tabs button span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.mob .box{max-width:none}
 .mob .ptip{margin-bottom:16px}
 @media (prefers-reduced-motion:reduce){.mob #drawer .drawer,.sheet,.mob #quickWrap .quick{animation:none}.mob .app>.content{transition:none}}
@@ -3236,7 +3255,8 @@ function scoreText(g) {
   return g.out ? `${num(g.score)}/${num(g.out)}` : num(g.score) + ' pts';
 }
 const pctOf = g => !g.excused && g.out > 0 && g.score != null ? Math.round(g.score / g.out * 1000) / 10 : null;
-const unseenGrades = () => (S.cache?.grades || []).filter(g => !S.gradeSeen[gradeKey(g)]);
+const unseenGrades = () => (S.cache?.grades || []).filter(g => !S.gradeSeen[gradeKey(g)] && !S.hiddenClasses[g.course] && Date.now() - Date.parse(g.at) < 21 * 864e5);
+const seeGrade = g => { if (g && !S.gradeSeen[gradeKey(g)]) { S.gradeSeen[gradeKey(g)] = Date.now(); saveState(); renderNav(); } };
 const htmlText = h => { const d = new DOMParser().parseFromString(String(h || ''), 'text/html'); d.querySelectorAll('br').forEach(b => b.replaceWith('\n')); d.querySelectorAll('p,div,li,h1,h2,h3,h4,tr').forEach(p => p.append('\n')); return (d.body.textContent || '').replace(/ /g, ' ').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim(); };
 const ACTION_RE = /\b(due|bring|test|quiz|exam|finish|complete|turn(ed)? in|submit|study|read|sign(ed)?|return|deadline|tomorrow|tonight|make sure|don'?t forget|remember to|needs? to|must|by (mon|tues|wednes|thurs|fri|satur|sun)day)\b|\b\d{1,2}\/\d{1,2}\b/i;
 const WD = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
@@ -3381,7 +3401,6 @@ function renderNav() {
 }
 function go(v) {
   if (document.documentElement.classList.contains('mob') && S.ui.motion && v !== S.view) requestAnimationFrame(() => $('#list').animate([{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}], {duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)'}));
-  if (S.view === 'grades' && v !== 'grades') gradesFresh = new Set();
   if (v.startsWith('class:') && !courseIds().includes(v.slice(6))) v = 'upcoming';
   const changed = S.view !== v;
   if (changed) { S.view = v; if (v !== 'settings') saveState(); $('#scroller').scrollTop = 0; }
@@ -3616,7 +3635,7 @@ function todayHTML() {
   const nextHw = vis.find(i => i.k === 'hw' && !i.over && !isToday(i) && !isTmr(i)), nextTs = vis.find(i => i.k === 'test' && !i.over && !isToday(i) && !isTmr(i));
   const nextLine = (it, view, label) => it ? `<button class="hl nextup" data-view="${view}">${label}: ${esc(it.title)} · ${esc(dayName(it.d))} ${ico('chev')}</button>` : '';
   const col = (title, icon, n, body, emptyEmo, emptyT, emptyS, next) => `<section class="tcol"><div class="th">${emo(icon, 's')}<b>${title}</b><span>${n}</span></div>${body || `<div class="tempty">${emo(emptyEmo, 'l')}<b>${emptyT}</b><span>${emptyS}</span></div>`}${next}</section>`;
-  return h + pushTipHTML() + `<div class="cols2">${col('Assignments', 'book', hwN, hwH, done ? 'sparkle' : 'cup', done ? 'You cleared today' : 'Nothing due today', done ? 'Take a break, you earned it.' : 'Plan something from the Plan page, or enjoy it.', nextLine(nextHw, 'upcoming', 'Next up'))}${col('Tests', 'cap', tsN, tsH, 'check', 'No tests today', 'Nothing to take today.', nextLine(nextTs, 'tests', 'Next test'))}</div>`;
+  return h + pushTipHTML() + newGradesHTML(3) + `<div class="cols2">${col('Assignments', 'book', hwN, hwH, done ? 'sparkle' : 'cup', done ? 'You cleared today' : 'Nothing due today', done ? 'Take a break, you earned it.' : 'Plan something from the Plan page, or enjoy it.', nextLine(nextHw, 'upcoming', 'Next up'))}${col('Tests', 'cap', tsN, tsH, 'check', 'No tests today', 'Nothing to take today.', nextLine(nextTs, 'tests', 'Next test'))}</div>`;
 }
 
 /* ---------- from teachers ---------- */
@@ -3718,26 +3737,30 @@ $('#list').addEventListener('keydown', e => {
 });
 
 /* ---------- grades ---------- */
-let gradesFresh = new Set();
 function gradeRow(g) {
-  const pct = pctOf(g), isNew = gradesFresh.has(gradeKey(g));
-  return `<div class="grow${isNew ? ' new' : ''}" data-grade="${esc(g.id)}" style="--cc:${colorFor(g.course)}" tabindex="0" role="button" aria-label="${esc(g.title)}, ${esc(scoreText(g))}">
-    <div class="ti"><span class="t">${isNew ? '<i class="ndot" aria-label="New"></i>' : ''}${esc(g.title)}</span>
+  const pct = pctOf(g), isNew = !S.gradeSeen[gradeKey(g)];
+  return `<div class="grow${isNew ? ' new' : ''}" data-grade="${esc(g.id)}" style="--cc:${colorFor(g.course)}" tabindex="0" role="button" aria-label="${esc(g.title)}, ${esc(scoreText(g))}${isNew ? ', new' : ''}">
+    <div class="ti"><span class="t">${esc(g.title)}</span>
       <div class="meta"><span><i class="dot" style="background:${colorFor(g.course)}"></i>${esc(courseName(g.course))}</span><span>Graded ${esc(dayName(new Date(g.at)).toLowerCase() === 'today' ? 'today' : dayName(new Date(g.at)))}</span>${g.comments.length ? `<span class="cm">${ico('note')}${g.comments.length}</span>` : ''}${g.late ? '<span class="badge late">Late</span>' : ''}${g.missing ? '<span class="badge late">Missing</span>' : ''}</div></div>
-    <div class="gs"><b>${esc(scoreText(g))}</b>${pct != null ? `<small>${pct}%</small>` : ''}</div></div>`;
+    <div class="gs"><b>${esc(scoreText(g))}</b>${pct != null ? `<small>${pct}%</small>` : ''}</div>${ico('chev')}</div>`;
+}
+// The "Newly graded" block: on Today (up to three) and at the top of Grades (all of them).
+function newGradesHTML(limit) {
+  const nw = unseenGrades().filter(g => matches(g.title, courseName(g.course)));
+  if (!nw.length) return '';
+  const shown = limit ? nw.slice(0, limit) : nw;
+  return `<section class="grp ngr"><h3 class="gh">${ico('grade')}Newly graded<span class="ct">${nw.length}</span><span class="sp"></span>${limit && nw.length > limit ? `<button class="hl" data-view="grades">See all ${ico('chev')}</button>` : `<button class="hl" data-seeall>Mark all seen</button>`}</h3><div class="items gitems">${shown.map(gradeRow).join('')}</div></section>`;
 }
 function gradesHTML() {
   const gs = (S.cache?.grades || []).filter(g => !S.hiddenClasses[g.course] && matches(g.title, courseName(g.course)));
   if (!gs.length) return emptyHTML(query ? 'No matches' : 'No grades yet', query ? 'Try a different search.' : 'Graded work from the last two months shows up here.');
-  // what's new on this visit stays marked until you leave
-  for (const g of gs) if (!S.gradeSeen[gradeKey(g)]) { gradesFresh.add(gradeKey(g)); S.gradeSeen[gradeKey(g)] = Date.now(); }
-  saveState(); setTimeout(renderNav, 0);
-  const wk = addDays(dayStart(new Date()), -7), sec = (t, list) => list.length ? `<section class="grp"><h3 class="gh">${t}<span class="ct">${list.length}</span></h3><div class="items gitems">${list.map(gradeRow).join('')}</div></section>` : '';
-  const nw = gs.filter(g => gradesFresh.has(gradeKey(g))), rest = gs.filter(g => !gradesFresh.has(gradeKey(g)));
-  return sec('New', nw) + sec('This week', rest.filter(g => new Date(g.at) >= wk)) + sec('Earlier', rest.filter(g => new Date(g.at) < wk));
+  const nw = new Set(unseenGrades().map(gradeKey)), rest = gs.filter(g => !nw.has(gradeKey(g))), wk = addDays(dayStart(new Date()), -7);
+  const sec = (t, list) => list.length ? `<section class="grp"><h3 class="gh">${t}<span class="ct">${list.length}</span></h3><div class="items gitems">${list.map(gradeRow).join('')}</div></section>` : '';
+  return newGradesHTML(0) + sec('This week', rest.filter(g => new Date(g.at) >= wk)) + sec('Earlier', rest.filter(g => new Date(g.at) < wk));
 }
 function openGrade(id) {
   const g = (S.cache?.grades || []).find(x => x.id === id); if (!g) return;
+  seeGrade(g); setTimeout(() => { if (S.view === 'grades' || S.view === 'today') render(); }, 450);
   const pct = pctOf(g), d = $('#drawer');
   detId = null;
   d.innerHTML = `<aside class="drawer gdrawer" role="dialog" aria-labelledby="gH">
@@ -3752,7 +3775,7 @@ function openGrade(id) {
     </div><div class="dft">${g.url ? `<button class="btn" data-open="${esc(g.url)}">${ico('open')}Open in Canvas</button>` : ''}</div></aside>`;
   d.hidden = false; $('#dX').focus();
 }
-$('#list').addEventListener('click', e => { const r = e.target.closest('[data-grade]'); if (r) openGrade(r.dataset.grade); });
+$('#list').addEventListener('click', e => { const r = e.target.closest('[data-grade]'); if (r) openGrade(r.dataset.grade); if (e.target.closest('[data-seeall]')) { for (const g of unseenGrades()) S.gradeSeen[gradeKey(g)] = Date.now(); saveState(); render(); snack('Marked as seen'); } });
 $('#drawer').addEventListener('click', e => { if (!e.target.closest('.gdrawer')) return; if (e.target.closest('#dX')) closeDetails(); const o = e.target.closest('[data-open]'); if (o) api('openUrl', o.dataset.open).catch(() => {}); });
 $('#list').addEventListener('keydown', e => { const r = e.target.closest('[data-grade]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openGrade(r.dataset.grade); } });
 $('#list').addEventListener('change', e => {
@@ -4303,38 +4326,47 @@ function initPush() {
 /* ---------- phone app: tabs, collapsing title, slide-in pages, pull to refresh ---------- */
 const mobQ = matchMedia('(max-width: 700px)');
 const isMob = () => document.documentElement.classList.contains('mob');
-const TABS = [['today', 'Today', 'sun'], ['upcoming', 'To Do', 'cal'], ['tests', 'Tests', 'test'], ['grades', 'Grades', 'grade'], ['more', 'More', 'menu']];
-const MORE = [['plan', 'Plan', 'board'], ['all', 'Everything', 'all'], ['ann', 'Announcements', 'ann'], ['docs', 'From teachers', 'doc'], ['settings', 'Settings', 'gear']];
+const TABS = [['today', 'Today', 'sun', ['today']], ['todo', 'To Do', 'cal', ['upcoming', 'tests', 'all']], ['plan', 'Plan', 'board', ['plan']], ['grades', 'Grades', 'grade', ['grades']], ['inbox', 'Inbox', 'ann', ['ann', 'docs']]];
+const SEGS = {todo: [['upcoming', 'Assignments'], ['tests', 'Tests'], ['all', 'All']], inbox: [['ann', 'Announcements'], ['docs', 'From teachers']]};
+const tabOf = v => (TABS.find(t => t[3].includes(v)) || [])[0];
+let lastTabView = {todo: 'upcoming', inbox: 'ann'}, beforeSettings = 'today';
 function mobSet() {
   document.documentElement.classList.toggle('mob', WEB && mobQ.matches);
   mobTabs();
 }
-function moreBadges() { return {ann: anns().length, docs: needDate().length + (typeof docNew === 'function' ? docNew() : 0)}; }
 function mobTabs() {
-  if (!isMob()) { $('#tabs')?.remove(); return; }
+  if (!isMob()) { $('#tabs')?.remove(); $('#mseg')?.remove(); $('#gearH')?.remove(); $('#mback2')?.remove(); return; }
   let t = $('#tabs');
-  if (!t) { t = document.createElement('nav'); t.id = 'tabs'; t.setAttribute('aria-label', 'Sections'); document.body.append(t); }
-  const mb = moreBadges(), badge = {grades: unseenGrades().length, more: mb.ann + mb.docs};
-  t.innerHTML = TABS.map(([v, l, i]) => {
-    const on = v === 'more' ? MORE.some(m => m[0] === S.view) : S.view === v;
-    return `<button data-tab="${v}" aria-current="${on}">${ico(i)}<span>${l}</span>${badge[v] ? `<i class="tbb">${badge[v] > 9 ? '9+' : badge[v]}</i>` : ''}</button>`;
-  }).join('');
-  $('#mbarT').textContent = $('#h1').textContent;
-}
-function openMore() {
-  const mb = moreBadges();
-  $('#dialog').innerHTML = `<div class="smoke msheet" id="smoke"><div class="sheet" role="dialog" aria-modal="true" aria-label="More"><div class="grab"></div>
-    ${MORE.map(([v, l, i]) => `<button class="srow" data-mgo="${v}" aria-current="${S.view === v}">${ico(i)}<span>${l}</span>${mb[v] ? `<i class="tbb">${mb[v]}</i>` : ''}${ico('chev')}</button>`).join('')}</div></div>`;
-  $('#dialog').hidden = false;
-  const close = () => { const sh = $('#dialog .sheet'); if (!sh) return; dlgClose = null; const done = () => { $('#dialog').hidden = true; $('#dialog').innerHTML = ''; }; if (!S.ui.motion) return done(); sh.animate([{transform: 'none'}, {transform: 'translateY(100%)'}], {duration: 220, easing: 'cubic-bezier(.32,.72,0,1)'}).onfinish = done; $('#smoke').animate([{opacity: 1}, {opacity: 0}], {duration: 220, fill: 'forwards'}); };
-  dlgClose = close;
-  $('#smoke').onclick = e => { const g = e.target.closest('[data-mgo]'); if (g) { close(); go(g.dataset.mgo); $('#scroller').scrollTop = 0; } else if (e.target.id === 'smoke') close(); };
+  if (!t) { t = document.createElement('div'); t.id = 'tabs'; t.setAttribute('role', 'navigation'); t.setAttribute('aria-label', 'Sections'); document.body.append(t); }
+  const tab = tabOf(S.view); if (SEGS[tab]) lastTabView[tab] = S.view;
+  const badge = {grades: unseenGrades().length, inbox: anns().length + needDate().length + (typeof docNew === 'function' ? docNew() : 0)};
+  t.innerHTML = TABS.map(([v, l, i]) => `<button data-tab="${v}" aria-current="${tab === v}">${ico(i)}<span>${l}</span>${badge[v] ? `<i class="tbb">${badge[v] > 9 ? '9+' : badge[v]}</i>` : ''}</button>`).join('');
+  // settings button in the top-right corner, next to +
+  if (!$('#gearH')) { $('#addH').insertAdjacentHTML('afterend', `<button class="ibtn" id="gearH" aria-label="Settings" title="Settings">${ico('gear')}</button>`); }
+  $('#gearH').hidden = S.view === 'settings'; $('#addH').hidden = S.view === 'settings';
+  // settings is a page you go into and come back out of
+  $('#mback2')?.remove();
+  if (S.view === 'settings') $('#head .hb').insertAdjacentHTML('afterbegin', `<button class="mback" id="mback2">${ico('chev')}<span>${esc(VIEWS[beforeSettings] || 'Back')}</span></button>`);
+  // To Do and Inbox switch with a segmented control under the title
+  let sg = $('#mseg');
+  if (SEGS[tab]) {
+    if (!sg) { sg = document.createElement('div'); sg.id = 'mseg'; sg.setAttribute('role', 'tablist'); $('#head').after(sg); }
+    const mb = {ann: anns().length, docs: needDate().length + (typeof docNew === 'function' ? docNew() : 0)};
+    sg.innerHTML = SEGS[tab].map(([v, l]) => `<button role="tab" data-seg="${v}" aria-selected="${S.view === v}">${l}${mb[v] ? `<i class="tbb">${mb[v]}</i>` : ''}</button>`).join('');
+    sg.style.setProperty('--n', SEGS[tab].length); sg.style.setProperty('--i', SEGS[tab].findIndex(x => x[0] === S.view));
+  } else sg?.remove();
+  $('#mbarT').textContent = SEGS[tab] ? TABS.find(x => x[0] === tab)[1] : $('#h1').textContent;
+  if (SEGS[tab]) $('#h1').textContent = TABS.find(x => x[0] === tab)[1];
 }
 document.addEventListener('click', e => {
+  if (e.target.closest('#gearH')) { beforeSettings = S.view; go('settings'); $('#scroller').scrollTop = 0; return; }
+  if (e.target.closest('#mback2')) { go(beforeSettings || 'today'); $('#scroller').scrollTop = 0; return; }
+  const sgb = e.target.closest('#mseg [data-seg]'); if (sgb) { go(sgb.dataset.seg); return; }
+});
+document.addEventListener('click', e => {
   const b = e.target.closest('#tabs [data-tab]'); if (!b) return;
-  const v = b.dataset.tab;
-  if (v === 'more') return openMore();
-  if (S.view === v) { $('#scroller').scrollTo({top: 0, behavior: S.ui.motion ? 'smooth' : 'auto'}); return; }
+  const tab = b.dataset.tab, v = SEGS[tab] ? lastTabView[tab] : tab;
+  if (tabOf(S.view) === tab) { $('#scroller').scrollTo({top: 0, behavior: S.ui.motion ? 'smooth' : 'auto'}); return; }
   go(v); $('#scroller').scrollTop = 0;
 });
 // the big title tucks into a slim bar as you scroll, like Canvas and iOS
@@ -4344,7 +4376,7 @@ new MutationObserver(() => {
   const d = $('#drawer'), open = !d.hidden && d.querySelector('.drawer');
   $('#app').classList.toggle('pushed', !!open && isMob());
   if (open && isMob() && !d.querySelector('.mback')) {
-    d.querySelector('.dh')?.insertAdjacentHTML('afterbegin', `<button class="mback" aria-label="Back">${ico('chev')}<span>${esc(VIEWS[S.view] || 'Back')}</span></button>`);
+    d.querySelector('.dh')?.insertAdjacentHTML('afterbegin', `<button class="mback" aria-label="Back">${ico('chev')}<span>${esc(isMob() && tabOf(S.view) ? TABS.find(x => x[0] === tabOf(S.view))[1] : VIEWS[S.view] || 'Back')}</span></button>`);
     d.querySelector('.mback').onclick = () => closeDetails();
   }
 }).observe($('#drawer'), {childList: true, attributes: true, attributeFilter: ['hidden']});

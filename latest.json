@@ -1,6 +1,6 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "bc039f99746494eb6bd5b5dfc083c70b144ea0e0be4d84caf4177a188c5331f1",
-  "notes": "Phone app redesign, grades with teacher comments, tests found in class modules, real phone notifications"
+  "sha256": "43666e5addc301eb39ff9c2c03fcf5e9ad584b05d5901f62e71982ca17c21c8b",
+  "notes": "New phone layout with settings top-right, Newly graded section on Today and Grades"
 }

@@ -46,7 +46,7 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CheckList">
 <meta name="theme-color" content="#202020">
-<script>window.CL_VERSION = "1.9.0";</script>
+<script>window.CL_VERSION = "2.0.0";</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -78,6 +78,7 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
   <symbol id="i-power" viewBox="0 0 16 16"><path d="M8 1.75V7.5M4.6 3.9a5.25 5.25 0 1 0 6.8 0"/></symbol>
   <symbol id="i-phone" viewBox="0 0 16 16"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5"/><path d="M7 12.5h2"/></symbol>
   <symbol id="i-pc" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="9" rx="1"/><path d="M5.5 14.5h5M8 11.5v3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></symbol>
   <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5" cy="11" r="3"/><path d="M7.2 8.8L13.5 2.5M11 5l1.75 1.75M12.75 3.25L14 4.5"/></symbol>
   <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1"/></symbol>
   <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></symbol>
@@ -517,6 +518,172 @@ kbd{font:600 11px/16px var(--font);padding:0 6px;border:1px solid var(--ctlStrok
 .mini .content{border:0;border-radius:0}
 #miniOut{display:none}.mini #miniOut{display:inline-grid}
 </style>
+<style>
+/* =====================================================================
+   CheckList 2.0 skin.
+   IDEA: a paper planner page. Each class is one sheet; work sits on it as
+   lines, not floating cards. The class colour is the tab on the sheet and
+   the ring you tick. One bold moment: the date block and day strip on Today.
+   Only looks change here: every setting (theme, accent, density, corners,
+   tint, motion) keeps working through the same classes and variables.
+   ===================================================================== */
+:root{
+--base:light-dark(#eef0f3,#1c1d21);
+--layer:light-dark(#f7f8fa,#222328);--layerStroke:light-dark(rgb(15 20 30/.06),rgb(255 255 255/.04));
+--sheet:light-dark(#ffffff,#2a2b31);--sheetHover:light-dark(#f6f7f9,#303138);--sheetStroke:light-dark(rgb(15 20 30/.08),rgb(255 255 255/.06));
+--card:var(--sheet);--cardHover:var(--sheetHover);--cardStroke:var(--sheetStroke);
+--line:light-dark(rgb(15 20 30/.07),rgb(255 255 255/.06));
+--ctl:light-dark(#ffffff,rgb(255 255 255/.06));--ctlHover:light-dark(#f4f5f7,rgb(255 255 255/.09));--ctlStroke:light-dark(rgb(15 20 30/.11),rgb(255 255 255/.08));--ctlStrokeB:light-dark(rgb(15 20 30/.18),rgb(255 255 255/.06));
+--sub:light-dark(rgb(15 20 30/.045),rgb(255 255 255/.06));--subPress:light-dark(rgb(15 20 30/.07),rgb(255 255 255/.04));--div:light-dark(rgb(15 20 30/.08),rgb(255 255 255/.07));
+--t1:light-dark(#16181d,#f1f2f4);--t2:light-dark(#5b5f69,#a9acb5);--t3:light-dark(#8b8f99,#767a84);
+--red:light-dark(#c4314b,#ff8f9e);--redBg:light-dark(#fdecef,#43262c);
+--fly:light-dark(rgb(255 255 255/.96),rgb(40 41 47/.97));
+--r:10px;--rs:6px;
+--shLift:0 1px 2px rgb(15 20 30/.05),0 1px 1px rgb(15 20 30/.03)}
+html.tint{--base:color-mix(in srgb,var(--acc) 7%,light-dark(#eef0f3,#1c1d21));--layer:color-mix(in srgb,var(--acc) 4%,light-dark(#f7f8fa,#222328))}
+html.square{--r:2px;--rs:2px}
+body{font-feature-settings:"ss01"}
+.due,.ni .ct,.gh .ct,.stamp,.tm,.dtime,.cd .n,.dnum,.stxt{font-variant-numeric:tabular-nums}
+
+/* ---- frame ---- */
+.content{background:var(--layer);border-color:var(--layerStroke);border-top-left-radius:12px}
+.page{padding-top:32px}
+h1{font:650 30px/38px var(--disp);letter-spacing:-.02em}
+.subt{color:var(--t2);margin-top:4px}
+.head{margin-bottom:24px}
+.stamp{color:var(--t3)}
+
+/* ---- navigation: quiet, with a filled pill for where you are ---- */
+nav{padding:6px 8px 10px}
+.brand{font:650 13px/16px var(--disp);letter-spacing:-.01em}
+.ni{height:36px;border-radius:8px;color:var(--t2);font-weight:500}
+.ni svg.i{color:var(--t2)}
+.ni:hover{color:var(--t1)}
+.ni[aria-current=true]{background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--t1)}
+.ni[aria-current=true] svg.i{color:var(--acc)}
+.ni[aria-current=true]::before{left:-8px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0}
+.square .ni{border-radius:2px}
+.cap{color:var(--t3);font-weight:600}
+.sep{background:var(--div);margin:8px 6px}
+
+/* ---- buttons ---- */
+.btn{height:34px;padding:0 14px;border-radius:var(--rs);font-weight:500;box-shadow:var(--shLift)}
+.btn.acc{box-shadow:0 1px 2px color-mix(in srgb,var(--acc) 35%,transparent);font-weight:600}
+.btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,var(--ctlStroke))}
+.btn.danger:hover{background:var(--redBg)}
+.ibtn{border-radius:8px;color:var(--t2)}.ibtn:hover{color:var(--t1)}
+.tb{border-radius:var(--rs)}
+
+/* ---- lists: one sheet per group, items are lines on it ---- */
+.grp{margin-bottom:26px}
+.gh{margin:0 0 10px 2px;font:650 15px/20px var(--disp);letter-spacing:-.005em}
+.gh .ct{color:var(--t3);font:500 13px/20px var(--font)}
+.gh .dot{width:9px;height:9px}
+.items{gap:0;background:var(--sheet);border:1px solid var(--sheetStroke);border-radius:var(--r);box-shadow:var(--shLift);overflow:hidden;position:relative}
+.grp[style*="--cc"] .items{box-shadow:inset 3px 0 0 var(--cc),var(--shLift)}
+.row{border:0;border-radius:0;background:transparent;min-height:58px;padding:9px 10px 9px 18px;gap:14px}
+.row+.row{box-shadow:inset 0 1px 0 var(--line)}
+.row:hover{background:var(--sheetHover)}
+.items .row:first-child{border-top-left-radius:var(--r);border-top-right-radius:var(--r)}
+.ti .t{font-weight:500;letter-spacing:-.003em}
+.meta{color:var(--t2);gap:4px 12px;margin-top:3px}
+.due{min-width:76px}
+.due b{font-weight:600}
+.compactRows .row{min-height:44px}
+
+/* the ring you tick takes the class colour */
+.ck{width:22px;height:22px;border:1.75px solid color-mix(in srgb,var(--cc,var(--t2)) 70%,var(--t3));transition:background .14s,border-color .14s,transform .14s}
+.ck:hover{border-color:var(--cc,var(--acc));color:var(--cc,var(--acc));background:color-mix(in srgb,var(--cc,var(--acc)) 10%,transparent)}
+.ck:active{transform:scale(.88)}
+.ck.on{background:var(--cc,var(--acc));border-color:var(--cc,var(--acc));color:#fff}
+.square .ck{border-radius:4px}
+
+.chip{border-radius:999px;padding:0 7px}
+.square .chip{border-radius:2px}
+.badge{border-radius:999px;padding:0 8px}
+.exp{color:var(--t2)}
+
+/* ---- Today: planner date block and the day strip ---- */
+.dayhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 22px;align-items:center;margin:0 0 26px;padding:18px 22px 20px;background:var(--sheet);border:1px solid var(--sheetStroke);border-radius:calc(var(--r) + 4px);box-shadow:var(--shLift)}
+.dnum{grid-row:span 2;font:700 64px/56px var(--disp);letter-spacing:-.045em;color:var(--acc);padding-right:22px;border-right:1px solid var(--line);min-width:84px;text-align:center}
+.dtop{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dtop b{font:650 20px/26px var(--disp);letter-spacing:-.015em}
+.dtop span{color:var(--t2)}
+.stripw{display:flex;align-items:center;gap:14px}
+.strip{flex:1;display:flex;gap:4px;height:10px}
+.strip i{flex:1;border-radius:3px;background:var(--sub);box-shadow:inset 0 0 0 1px var(--line);transition:background .3s}
+.strip i.on{background:var(--acc);box-shadow:none}
+.strip.solid i{border-radius:5px}
+.stxt{color:var(--t2);font-size:13px;white-space:nowrap}
+.dayhead .cds{grid-column:1/-1;margin:10px 0 0;padding:14px 0 0;border-top:1px solid var(--line);overflow-x:auto}
+.square .strip i{border-radius:0}
+
+/* countdowns: small chips, not cards */
+.cds{gap:8px}
+.cd{min-width:0;padding:6px 12px 6px 6px;gap:10px;border-radius:999px;background:var(--sub);border:0;box-shadow:none}
+.cd .it{width:28px;height:28px;border-radius:50%}
+.cd .cb b{font-size:13px;line-height:16px}
+.cd .cb small{font-size:11px;line-height:14px}
+.cd .n{font:650 15px/16px var(--disp);color:var(--acc);display:flex;align-items:baseline;gap:3px;margin-left:4px}
+.cd .n small{font:500 11px/14px var(--font);color:var(--t2)}
+.cd.add{background:none;box-shadow:inset 0 0 0 1px var(--div);color:var(--t2);padding:6px 14px}
+.cd.add:hover{color:var(--t1);background:var(--sub)}
+.cd .x{width:24px;height:24px}
+.square .cd{border-radius:2px}
+
+/* two columns on Today: headings sit on a rule, no icon tiles */
+.th{border-bottom:0;padding-bottom:0;margin-bottom:12px}
+.th .it{display:none}
+.th b{font:650 20px/26px var(--disp);letter-spacing:-.015em}
+.th span{color:var(--t3);font-variant-numeric:tabular-nums}
+.tcol .gh{font:600 13px/18px var(--font);color:var(--t2);margin-left:2px}
+.tempty{border:1px dashed var(--div);background:transparent;border-radius:var(--r)}
+.nextup{font-weight:500}
+
+/* ---- details panel: a plain list of fields ---- */
+.drawer{background:var(--sheet);border-left:1px solid var(--sheetStroke);box-shadow:-12px 0 40px rgb(15 20 30/.18)}
+.drawer h2{font:650 22px/28px var(--disp);letter-spacing:-.015em}
+.fld{border:0;border-radius:0;background:transparent;padding:10px 2px;margin:0;box-shadow:inset 0 -1px 0 var(--line);min-height:50px}
+.fld svg.i{color:var(--t2)}
+
+/* ---- settings: grouped sheets ---- */
+.settings h2{font:650 17px/22px var(--disp);letter-spacing:-.01em;margin:30px 0 10px 2px}
+.sc{border-radius:0;border:0;background:var(--sheet);box-shadow:inset 0 -1px 0 var(--line);margin:0}
+.settings h2+.sc,.settings h2+details.sc{border-top-left-radius:var(--r);border-top-right-radius:var(--r)}
+.settings .sc:has(+h2),.settings .sc:last-child,.settings details.sc:has(+h2){border-bottom-left-radius:var(--r);border-bottom-right-radius:var(--r);box-shadow:none}
+.settings{--shLift:none}
+
+/* ---- dialogs, menus, snackbar ---- */
+.dlg{border-radius:calc(var(--r) + 4px);background:var(--sheet);border:1px solid var(--sheetStroke)}
+.fly{border-radius:var(--r)}
+.snack{border-radius:999px}
+.square .snack{border-radius:2px}
+
+/* ---- other pages ---- */
+.ann{background:var(--sheet);border:1px solid var(--sheetStroke);border-radius:var(--r);box-shadow:var(--shLift)}
+.colm{background:var(--sheet);border:1px solid var(--sheetStroke);border-radius:var(--r);box-shadow:var(--shLift)}
+.colm.now{box-shadow:inset 0 3px 0 var(--acc),var(--shLift)}
+.pc{background:var(--layer);border-radius:var(--rs);border:1px solid var(--sheetStroke)}
+.drow{background:var(--sheet);border-color:var(--sheetStroke);border-radius:var(--rs)}
+.welcome{background:var(--sheet);border:1px solid var(--sheetStroke);border-radius:calc(var(--r) + 6px);box-shadow:0 12px 40px rgb(15 20 30/.10)}
+
+.grp:not([style]) .row{box-shadow:inset 3px 0 0 var(--cc)}
+.grp:not([style]) .row+.row{box-shadow:inset 3px 0 0 var(--cc),inset 0 1px 0 var(--line)}
+.fld .achips{flex-basis:100%;justify-content:flex-start;padding-left:28px;gap:6px}
+.fld .achips .tb{margin-left:auto}
+.tempty .it{filter:saturate(.6)}
+@media (max-width:600px){
+  .head #addH{width:36px;padding:0;font-size:0;gap:0}
+  .head #addH svg{margin:0}
+  .page{padding-top:18px}
+  h1{font-size:26px;line-height:32px}
+  .dayhead{padding:14px 16px;gap:4px 16px}
+  .dnum{font-size:48px;line-height:44px;min-width:60px;padding-right:16px}
+  .dtop b{font-size:17px}
+  .row{padding-left:14px}
+}
+</style>
+
 <div id="fly" class="fly" role="menu" hidden></div>
 <div id="drawer" hidden></div>
 <div id="alarmWrap" hidden></div>
@@ -2687,19 +2854,18 @@ let snackT = null, lastUndo = null, query = '', busy = false, version = {version
 
 /* ---------- phone / browser mode ---------- */
 const WEB = /^https?:$/.test(location.protocol) && !window.cl_call;
-const PHONE_URL = 'https://fikerbiruk.github.io/CheckList/';
 const b64e = t => { const b = new TextEncoder().encode(t); let x = ''; for (let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(x); };
 const b64d = t => new TextDecoder().decode(Uint8Array.from(atob(String(t).replace(/\s/g, '')), c => c.charCodeAt(0)));
 const codeEnc = o => b64e(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const codeDec = c => { try { const j = JSON.parse(b64d(String(c).trim().replace(/^.*pair=/, '').replace(/-/g, '+').replace(/_/g, '/'))); return j && j.r && j.t ? j : null; } catch (e) { return null; } };
+const codeDec = c => { try { const j = JSON.parse(b64d(String(c).trim().replace(/^.*pair=/, '').replace(/-/g, '+').replace(/_/g, '/'))); return j && j.i && j.k ? j : null; } catch (e) { return null; } };
 if (WEB) {
   document.documentElement.classList.add('web');
   const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } return true; };
   const pair = () => { try { return JSON.parse(LS('cl_sync') || 'null'); } catch (e) { return null; } };
-  const hp = codeDec(location.hash); if (hp) LS('cl_sync', JSON.stringify({repo: hp.r, token: hp.t}));
-  const gh = async (p, method, path, body) => {
+  const hp = codeDec(location.hash); if (hp) LS('cl_sync', JSON.stringify({id: hp.i, key: hp.k}));
+  const srv = async (p, method, path, body) => {
     try {
-      const r = await fetch(`https://api.github.com/repos/${p.repo}/${path}`, {method, cache: 'no-store', headers: {Authorization: 'Bearer ' + p.token, Accept: 'application/vnd.github+json'}, body: body || undefined});
+      const r = await fetch(`${location.origin}/api/${path}`, {method, cache: 'no-store', headers: {Authorization: `Bearer ${p.id}.${p.key}`, ...(body ? {'Content-Type': 'application/json'} : {})}, body: body || undefined});
       return {status: r.status, body: await r.text()};
     } catch (e) { return {status: 0}; }
   };
@@ -2708,22 +2874,22 @@ if (WEB) {
     loadState: () => LS('cl_state') || '{}',
     saveState: t => LS('cl_state', t),
     hasToken: () => !!pair(),
-    syncCfg: () => pair() ? {on: true, repo: pair().repo} : {on: false},
-    syncCode: () => codeEnc({r: pair().repo, t: pair().token}),
+    syncCfg: () => pair() ? {on: true, server: location.origin} : {on: false},
+    syncCode: () => codeEnc({i: pair().id, k: pair().key}),
     syncOff: () => LS('cl_sync', null),
-    syncSet: async (repo, token) => {
-      const r = await gh({repo, token}, 'GET', '').catch(() => ({status: 0}));
-      if (r.status !== 200) return {ok: false, error: r.status === 0 ? 'Couldn\'t reach GitHub.' : 'That setup code didn\'t work. Make a new one on your PC.'};
-      LS('cl_sync', JSON.stringify({repo, token})); return {ok: true};
+    syncSet: async (id, key) => {
+      const r = await srv({id, key}, 'GET', 'canvas-key');
+      if (r.status !== 200) return {ok: false, error: r.status === 0 ? 'Couldn\'t reach the sync server.' : 'That setup code doesn\'t work. Copy a fresh one from your computer.'};
+      LS('cl_sync', JSON.stringify({id, key})); return {ok: true};
     },
-    gh: (method, path, body) => pair() ? gh(pair(), method, path, body) : Promise.reject(new Error('Sync isn\'t set up')),
+    srv: (method, path, body) => pair() ? srv(pair(), method, path, body) : Promise.reject(new Error('Sync isn\'t set up')),
     openUrl: u => { window.open(u, '_blank', 'noopener'); return true; },
-    notify: (t, b) => { try { if (window.Notification && Notification.permission === 'granted') new Notification(t, {body: b, icon: 'icon.png'}); } catch (e) {} return true; },
+    notify: (t, b) => { try { if (window.Notification && Notification.permission === 'granted') new Notification(t, {body: b, icon: 'icon-192.png'}); } catch (e) {} return true; },
     setClip: t => navigator.clipboard.writeText(t).then(() => true),
     zoom: z => { document.documentElement.style.zoom = +z || 1; return true; },
     theme: () => ({}), getAutostart: () => false, checkUpdate: () => ({}), applyUpdate: () => false,
   };
-  const PC_ONLY = new Set(['docSignIn', 'docFetch', 'ghSecretCanvas', 'canvas', 'canvasWrite', 'setToken']);
+  const PC_ONLY = new Set(['docSignIn', 'docFetch', 'srvCanvasKey', 'syncNew', 'canvas', 'canvasWrite', 'setToken']);
   window.cl_call = (id, method, args) => {
     Promise.resolve().then(() => { if (PC_ONLY.has(method)) throw new Error('Do this in CheckList on your computer'); return (H[method] || (() => false))(...JSON.parse(args)); })
       .then(r => window.__clDone(id, true, r), e => window.__clDone(id, false, e.message || String(e)));
@@ -3042,14 +3208,14 @@ function rowHTML(it, showClass) {
     nt?.text ? `<span class="chip" title="Has notes">${ico('note')}</span>` : '',
     S.alarms[it.id] ? `<span class="chip pl" title="${esc(alarmLabel(S.alarms[it.id].at))}">${ico('bell')}${esc(new Date(S.alarms[it.id].at).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit', hour12: S.ui.clock !== '24'}))}</span>` : '',
     it.dueEdited ? `<span class="chip" title="You changed the due date">${ico('edit')}</span>` : ''].join('');
-  return `<div class="row" data-id="${esc(it.id)}">
+  return `<div class="row" data-id="${esc(it.id)}" style="--cc:${colorFor(it.course)}">
     <button class="ck" aria-label="Mark ${esc(it.title)} done">${ico('check')}</button>
     <div class="ti">${title}<div class="meta">${meta}</div></div>
     <div class="due ${cls}"><b>${esc(it.over ? 'Overdue' : dayName(it.d))}</b>${it.over ? esc(dayName(it.d)) : `<span class="tm">${esc(timeOf(it.d))}</span>`}</div>
     <button class="ibtn more" data-more="${esc(it.id)}" aria-label="More options for ${esc(it.title)}" aria-haspopup="menu" aria-expanded="false">${ico('more')}</button>
   </div>`;
 }
-const group = (title, items, opts = {}) => `<section class="grp"><h3 class="gh ${opts.red ? 'red' : ''}">${opts.course != null ? `<button data-view="class:${esc(opts.course)}" title="Show only ${esc(title)}"><span class="dot" style="background:${colorFor(opts.course)}"></span>${esc(title)}</button>` : esc(title)}<span class="ct">${items.length}</span></h3><div class="items">${items.map(i => rowHTML(i, opts.showClass)).join('')}</div></section>`;
+const group = (title, items, opts = {}) => `<section class="grp"${opts.course != null ? ` style="--cc:${colorFor(opts.course)}"` : ''}><h3 class="gh ${opts.red ? 'red' : ''}">${opts.course != null ? `<button data-view="class:${esc(opts.course)}" title="Show only ${esc(title)}"><span class="dot" style="background:${colorFor(opts.course)}"></span>${esc(title)}</button>` : esc(title)}<span class="ct">${items.length}</span></h3><div class="items">${items.map(i => rowHTML(i, opts.showClass)).join('')}</div></section>`;
 const emptyHTML = (title, sub) => `<div class="empty">${emo('check', 'xl')}<b>${esc(title)}</b><span>${esc(sub)}</span></div>`;
 function listHTML() {
   const v = S.view, all = visible().filter(i => inView(i) && matches(i.title, i.raw, courseName(i.course), i.note));
@@ -3103,7 +3269,7 @@ function subtitle() {
   if (S.view === 'settings') return 'Canvas, display, schedules and updates';
   if (S.view === 'plan') return 'Drag work onto the day you\'ll actually do it';
   if (S.view === 'docs') return 'Everything from your teachers\' schedule docs. Add what you want to track.';
-  if (S.view === 'today') { const h = new Date().getHours(); return `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'} · ${today}`; }
+  if (S.view === 'today') { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
   const v = visible().filter(i => inView(i)), over = v.filter(i => i.over).length, td = v.filter(i => !i.over && dayDiff(i.d) === 0).length, wk = v.filter(i => !i.over && dayDiff(i.d) <= 6).length;
   const parts = [today];
   if (over) parts.push(`${over} overdue`);
@@ -3221,8 +3387,12 @@ function todayHTML() {
   const done = S.log[t] || 0, left = over.length + now.length, total = done + left, pct = total ? done / total : 1, C = 2 * Math.PI * 28;
   let h = '';
   if (!document.documentElement.classList.contains('mini')) {
-    h += `<div class="hero"><div class="tile"><svg class="ring" viewBox="0 0 68 68" role="img" aria-label="${Math.round(pct * 100)} percent done"><circle class="bg" cx="34" cy="34" r="28"/><circle class="fg" cx="34" cy="34" r="28" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/><text x="34" y="35">${Math.round(pct * 100)}%</text></svg><div><span class="big">${left ? `${left} left for today` : total ? 'All done for today' : 'Nothing due today'}</span><small>${done ? `${done} finished today` : left ? 'Check things off as you go' : 'Enjoy the free time'}</small></div></div>
-      ${countdownsHTML()}</div>`;
+    const nd = new Date(), seg = Math.max(total, 1), many = seg > 14;
+    const strip = many ? `<div class="strip solid"><i class="on" style="flex:${done}"></i><i style="flex:${left}"></i></div>` : `<div class="strip">${Array.from({length: seg}, (_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</div>`;
+    h += `<section class="dayhead" aria-label="Today"><div class="dnum">${nd.getDate()}</div>
+      <div class="dtop"><b>${esc(nd.toLocaleDateString(undefined, {weekday: 'long'}))}</b><span>${esc(nd.toLocaleDateString(undefined, {month: 'long', year: 'numeric'}))}</span></div>
+      <div class="stripw" role="img" aria-label="${done} of ${total} done today">${total ? strip : '<div class="strip"><i></i></div>'}<span class="stxt">${total ? (left ? `${done} of ${total} done` : 'All done for today') : 'Nothing due today'}</span></div>
+      ${countdownsHTML()}</section>`;
   }
   const sec = (items, groups) => groups.map(([title, f, red]) => { const its = items.filter(f); return its.length ? group(title, its, {showClass: true, red}) : ''; }).join('');
   const hw = [...over, ...now].filter(i => i.k === 'hw'), ts = [...over, ...now].filter(i => i.k === 'test');
@@ -3604,7 +3774,7 @@ window.__docFailed = () => { S.syncErr = 'Couldn\'t load the doc. Check your int
 /* ---------- sync across devices (through a private GitHub repo) ---------- */
 const SYNC_SKIP = new Set(['view','navCompact','cache','lastNotified','seenToday','importMigrated','googleOk','needsSignIn','syncAt','syncErr','navClassesOpen','syncBase','syncOkAt','syncFirst','canvasUp','lastParty']);
 const UI_LOCAL = ['zoom','closeToTray','quickKey','nav'];
-let syncing = false, syncAgain = false, syncErrMsg = '', syncRepo = '', remoteCanvasAt = 0, waitingFresh = false;
+let syncing = false, syncAgain = false, syncErrMsg = '', waitingFresh = false;
 function syncView(st) {
   const o = {};
   for (const k in st) if (!SYNC_SKIP.has(k)) o[k] = st[k];
@@ -3638,20 +3808,21 @@ function merge3(base, mine, theirs) {
   }
   return mine;
 }
-const deviceName = () => WEB ? 'phone' : 'PC';
-const ghErr = st => st === 401 ? 'Your sync key stopped working. It may have expired. Set up sync again in Settings.' : st === 404 ? 'Can\'t find the sync repo. Was it deleted or renamed?' : st === 403 ? 'GitHub turned this down. Check the sync key\'s permissions.' : st === 0 ? 'Offline. Will sync when you\'re back online.' : 'GitHub had a problem (' + st + '). Trying again soon.';
-async function ghGet(path) {
-  const r = await api('gh', 'GET', 'contents/' + path);
-  if (r.status === 404) return {sha: null, data: null};
-  if (r.status !== 200) throw new Error(ghErr(r.status));
+const deviceName = () => WEB ? 'phone' : 'computer';
+let syncServer = '';
+const srvErr = st => st === 401 ? 'This device was disconnected from sync. Turn sync on again in Settings.' : st === 0 ? 'Offline. Will sync when you\'re back online.' : st === 413 ? 'Your list is too big to sync.' : 'The sync server had a problem (' + st + '). Trying again soon.';
+async function srvGet(name) {
+  const r = await api('srv', 'GET', 'file/' + name);
+  if (r.status === 404) return {ver: 0, data: null};
+  if (r.status !== 200) throw new Error(srvErr(r.status));
   const j = JSON.parse(r.body);
-  return {sha: j.sha, data: j.content ? JSON.parse(b64d(j.content)) : null};
+  return {ver: j.ver, data: JSON.parse(j.data)};
 }
-async function ghPut(path, data, sha, msg, text) {
-  const r = await api('gh', 'PUT', 'contents/' + path, JSON.stringify({message: msg, content: b64e(text ?? JSON.stringify(data)), ...(sha ? {sha} : {})}));
-  if (r.status === 409 || r.status === 422) return null;
-  if (r.status >= 300 || r.status === 0) throw new Error(ghErr(r.status));
-  return JSON.parse(r.body).content.sha;
+async function srvPut(name, data, ver) {
+  const r = await api('srv', 'PUT', 'file/' + name, JSON.stringify({ver, data: JSON.stringify(data)}));
+  if (r.status === 409) return null;
+  if (r.status !== 200) throw new Error(srvErr(r.status));
+  return JSON.parse(r.body).ver;
 }
 function applyMerged(snapshot, merged) {
   const fin = JSON.parse(JSON.stringify(merge3(snapshot, syncView(S), merged)));
@@ -3669,13 +3840,12 @@ async function syncNow() {
   syncing = true; clearTimeout(syncT);
   try {
     for (let tries = 0; tries < 4; tries++) {
-      const {sha, data} = await ghGet('state.json');
+      const {ver, data} = await srvGet('state');
       const snap = syncView(S), theirs = data ? syncView(data) : null;
-      const first = !S.syncBase;
-      const merged = !theirs ? snap : first ? merge3({}, theirs, snap) : merge3(S.syncBase, snap, theirs);
+      const merged = !theirs ? snap : !S.syncBase ? merge3({}, theirs, snap) : merge3(S.syncBase, snap, theirs);
       if (!same(merged, snap)) applyMerged(snap, merged);
       if (theirs && same(merged, theirs)) { S.syncBase = JSON.parse(JSON.stringify(merged)); break; }
-      if (await ghPut('state.json', merged, sha, 'Sync from ' + deviceName())) { S.syncBase = JSON.parse(JSON.stringify(merged)); break; }
+      if (await srvPut('state', merged, ver)) { S.syncBase = JSON.parse(JSON.stringify(merged)); break; }
     }
     S.syncOkAt = Date.now(); syncErrMsg = '';
   } catch (e) { syncErrMsg = e.message; console.warn('sync', e); }
@@ -3685,118 +3855,91 @@ async function syncNow() {
     if (syncAgain) { syncAgain = false; setTimeout(syncNow, 400); }
   }
 }
-const syncStatusText = () => syncErrMsg ? `<span class="msg err">${esc(syncErrMsg)}</span>` : S.syncOkAt ? `Synced ${esc(ago(S.syncOkAt).replace(/^Updated /, ''))} with ${esc(syncRepo)}` : 'Not synced yet';
-// A PC shares its Canvas list so the phone always has something recent.
+const syncStatusText = () => syncErrMsg ? `<span class="msg err">${esc(syncErrMsg)}</span>` : S.syncOkAt ? `Last synced ${esc(ago(S.syncOkAt).replace(/^Updated /, ''))}` : 'Not synced yet';
+// A computer shares its Canvas list so the phone always has something recent.
 async function pushCanvas() {
   if (!syncCfgOn || WEB || !S.cache) return;
-  const sig = JSON.stringify([S.cache.items, S.cache.anns]).length + ':' + S.cache.items.length + ':' + S.cache.items.map(i => i.id + (i.submitted ? 1 : 0)).join(',').length;
+  const sig = JSON.stringify([S.cache.items, S.cache.anns]).length + ':' + S.cache.items.map(i => i.id + (i.submitted ? 1 : 0)).join(',');
   if (S.canvasUp?.sig === sig && Date.now() - S.canvasUp.at < 30 * 6e4) return;
   try {
     for (let t = 0; t < 3; t++) {
-      const {sha} = await ghGet('pc-canvas.json');
-      if (await ghPut('pc-canvas.json', {at: S.cache.at, src: 'pc', items: S.cache.items, anns: S.cache.anns, courses: S.courses}, sha, 'Canvas from PC')) { S.canvasUp = {sig, at: Date.now()}; saveState(true); return; }
+      const {ver} = await srvGet('pc-canvas');
+      if (await srvPut('pc-canvas', {at: S.cache.at, src: 'pc', items: S.cache.items, anns: S.cache.anns, courses: S.courses}, ver)) { S.canvasUp = {sig, at: Date.now()}; saveState(true); return; }
     }
   } catch (e) { console.warn('pushCanvas', e); }
 }
-async function phoneRefresh(quiet) {
-  const [a, b] = await Promise.all([ghGet('canvas.json').catch(e => ({err: e})), ghGet('pc-canvas.json').catch(e => ({err: e}))]);
-  if (a.err && b.err) throw a.err;
-  const A = a.data, B = b.data;
-  const aOk = A && A.planner && !A.error ? A.at : 0, bOk = B && B.items ? B.at : 0;
-  remoteCanvasAt = Math.max(aOk, bOk);
+function useCanvas(A, B) {
+  const aOk = A && A.planner ? A.at : 0, bOk = B && B.items ? B.at : 0;
   let items, anns;
   if (aOk >= bOk && aOk) { mapCourses(A.courses); items = mapPlanner(A.planner); anns = mapAnns(A.anns); }
   else if (bOk) { S.courses = B.courses || S.courses; items = B.items; anns = B.anns || []; }
-  if (items) {
-    for (const it of items) { if (it.ovId) S.ovIds[it.id] = it.ovId; if (S.ui.syncCanvas && it.canvasDone && !S.done[it.id]) S.done[it.id] = Date.now(); }
-    S.cache = {items, anns, at: remoteCanvasAt, checked: Date.now()};
-  } else if (S.cache) S.cache.checked = Date.now();
-  refreshErr = A?.error === 'token' && !bOk ? 'GitHub can\'t sign in to Canvas for your phone. On your PC, open Settings → Sync and click Fix.' : '';
-  pruneOld(); saveState(); render();
-  if (!items && !S.cache) showWelcome('No Canvas data yet. Open CheckList on your PC once so it can share your list, then pull to refresh.');
-  if (Date.now() - remoteCanvasAt > 20 * 6e4 || !quiet) askFresh();
+  if (!items) return false;
+  for (const it of items) { if (it.ovId) S.ovIds[it.id] = it.ovId; if (S.ui.syncCanvas && it.canvasDone && !S.done[it.id]) S.done[it.id] = Date.now(); }
+  S.cache = {items, anns, at: Math.max(aOk, bOk), checked: Date.now()};
+  return true;
 }
-// Ask GitHub to read Canvas now, then pick up the result when it lands.
-async function askFresh() {
-  if (waitingFresh || Date.now() - (+localStorage.getItem('cl_fresh') || 0) < 3 * 6e4) return;
-  try { localStorage.setItem('cl_fresh', Date.now()); } catch (e) {}
-  const r = await api('gh', 'POST', 'actions/workflows/canvas.yml/dispatches', JSON.stringify({ref: 'main'})).catch(() => ({status: 0}));
-  if (r.status !== 204) return;
-  waitingFresh = true; const was = remoteCanvasAt; stampIt();
-  for (let i = 0; i < 12 && waitingFresh; i++) {
-    await new Promise(z => setTimeout(z, 15000));
-    const c = await ghGet('canvas.json').catch(() => ({}));
-    if (c.data?.at > was) { waitingFresh = false; await phoneRefresh(true).catch(console.error); }
+// The phone reads Canvas through the sync server, which keeps the phone's Canvas key.
+async function phoneRefresh(quiet) {
+  const [a, b] = await Promise.all([srvGet('canvas').catch(e => ({err: e})), srvGet('pc-canvas').catch(e => ({err: e}))]);
+  if (a.err && b.err) throw a.err;
+  const fresh = Math.max(a.data?.at || 0, b.data?.at || 0);
+  if (useCanvas(a.data, b.data)) { pruneOld(); saveState(); render(); }
+  if (!quiet || Date.now() - fresh > 10 * 6e4) {
+    waitingFresh = true; stampIt();
+    const r = await api('srv', 'POST', 'refresh').catch(() => ({status: 0}));
+    waitingFresh = false;
+    if (r.status === 200) { useCanvas(JSON.parse(JSON.parse(r.body).data), b.data); refreshErr = ''; }
+    else if (r.status === 400) refreshErr = 'Your phone can\'t read Canvas yet. On your computer, open Settings → Sync and click "Fix phone Canvas".';
+    else if (r.status === 502) refreshErr = JSON.parse(r.body || '{}').error === 'token' ? 'Canvas stopped accepting your access token. Make a new one and paste it in CheckList on your computer.' : 'Couldn\'t reach Canvas right now. Showing your last list.';
   }
-  waitingFresh = false; stampIt();
-}
-const SYNC_FILES = /*SYNC_FILES*/{".github/canvas.py": "# CheckList: reads Canvas for your phone. Runs on GitHub on a schedule.\n# Written by the CheckList app. It is replaced when CheckList updates.\n# CHECKLIST-SCRIPT 1\nimport datetime, json, os, re, time, urllib.error, urllib.request\n\nTOKEN = os.environ.get(\"CANVAS_TOKEN\", \"\").strip()\ntry:\n    state = json.load(open(\"state.json\"))\nexcept Exception:\n    state = {}\nbase = str(state.get(\"base\") or \"https://mcpsmd.instructure.com\").rstrip(\"/\")\ntry:\n    prev = json.load(open(\"canvas.json\"))\nexcept Exception:\n    prev = {}\n\n\ndef save(data):\n    data[\"at\"] = int(time.time() * 1000)\n    data[\"src\"] = \"action\"\n    with open(\"canvas.json\", \"w\") as f:\n        json.dump(data, f, separators=(\",\", \":\"))\n\n\nif not re.match(r\"^https://[\\w.-]+$\", base) or not TOKEN:\n    prev[\"error\"] = \"token\" if not TOKEN else \"address\"\n    save(prev)\n    raise SystemExit(0)\n\n\ndef req(url, method=\"GET\", body=None):\n    r = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body is not None else None)\n    r.add_header(\"Authorization\", \"Bearer \" + TOKEN)\n    r.add_header(\"User-Agent\", \"CheckList-sync\")\n    if body is not None:\n        r.add_header(\"Content-Type\", \"application/json\")\n    with urllib.request.urlopen(r, timeout=30) as resp:\n        link = resp.headers.get(\"Link\") or \"\"\n        return json.loads(resp.read().decode() or \"null\"), link\n\n\ndef get_all(url):\n    out = []\n    for _ in range(10):\n        data, link = req(url)\n        out += data if isinstance(data, list) else []\n        m = re.search(r'<([^>]+)>;\\s*rel=\"next\"', link)\n        if not m:\n            break\n        url = m.group(1)\n    return out\n\n\ntoday = datetime.date.today()\nd = datetime.timedelta\ntry:\n    planner = get_all(f\"{base}/api/v1/planner/items?start_date={today - d(35)}&end_date={today + d(35)}&per_page=100\")\n    courses = get_all(f\"{base}/api/v1/courses?enrollment_state=active&include%5B%5D=term&per_page=100\")\nexcept urllib.error.HTTPError as e:\n    prev[\"error\"] = \"token\" if e.code == 401 else \"canvas\"\n    save(prev)\n    raise SystemExit(0)\n\nanns = []\nids = [c[\"id\"] for c in courses if isinstance(c, dict) and c.get(\"id\")]\nif ids:\n    qs = \"&\".join(\"context_codes%5B%5D=course_\" + str(i) for i in ids)\n    try:\n        anns = get_all(f\"{base}/api/v1/announcements?{qs}&start_date={today - d(8)}&end_date={today + d(1)}&per_page=50\")\n    except Exception:\n        anns = prev.get(\"anns\", [])\n\n# Things checked off on the phone get marked done in Canvas too.\nui = state.get(\"ui\") or {}\ndone = state.get(\"done\") or {}\ncut = (time.time() - 14 * 86400) * 1000\nif ui.get(\"syncCanvas\", True):\n    for p in planner:\n        key = f\"{p.get('plannable_type')}:{p.get('plannable_id')}\"\n        ov = p.get(\"planner_override\") or {}\n        t = done.get(key)\n        if not isinstance(t, (int, float)) or t < cut or ov.get(\"marked_complete\"):\n            continue\n        try:\n            if ov.get(\"id\"):\n                j, _ = req(f\"{base}/api/v1/planner/overrides/{ov['id']}\", \"PUT\", {\"marked_complete\": True})\n            else:\n                j, _ = req(f\"{base}/api/v1/planner/overrides\", \"POST\", {\"plannable_type\": p[\"plannable_type\"], \"plannable_id\": p[\"plannable_id\"], \"marked_complete\": True})\n            if isinstance(j, dict):\n                p[\"planner_override\"] = j\n        except Exception as e:\n            print(\"could not mark\", key, e)\n\n\ndef pick(o, keys):\n    return {k: o.get(k) for k in keys if k in o}\n\n\nsave({\n    \"planner\": [dict(pick(p, [\"plannable_type\", \"plannable_id\", \"course_id\", \"context_name\", \"plannable_date\", \"html_url\", \"submissions\"]),\n                     plannable=pick(p.get(\"plannable\") or {}, [\"title\", \"name\", \"due_at\"]),\n                     planner_override=pick(p.get(\"planner_override\") or {}, [\"id\", \"marked_complete\"]) or None) for p in planner],\n    \"courses\": [pick(c, [\"id\", \"name\", \"start_at\", \"end_at\", \"term\"]) for c in courses if isinstance(c, dict)],\n    \"anns\": [dict(pick(a, [\"id\", \"title\", \"posted_at\", \"html_url\", \"context_code\"]), message=str(a.get(\"message\") or \"\")[:6000]) for a in anns],\n})\nprint(\"Canvas updated:\", len(planner), \"items,\", len(anns), \"announcements\")\n", ".github/workflows/canvas.yml": "name: canvas\n# Written by CheckList. Fetches Canvas for your phone about once an hour,\n# and right away when the phone asks for fresh data.\non:\n  schedule:\n    - cron: \"23 * * * *\"\n  workflow_dispatch:\npermissions:\n  contents: write\nconcurrency:\n  group: canvas\n  cancel-in-progress: false\njobs:\n  fetch:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - uses: actions/checkout@v4\n      - run: python3 .github/canvas.py\n        env:\n          CANVAS_TOKEN: ${{ secrets.CANVAS_TOKEN }}\n      - run: |\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git add canvas.json\n          git diff --cached --quiet && exit 0\n          git commit -q -m \"Canvas update\"\n          for i in 1 2 3; do git push -q && exit 0; git pull -q --rebase; done\n          exit 1\n", "README.md": "# CheckList sync\n\nThis private repo keeps CheckList the same on your phone and computers. CheckList writes these files itself.\nKeep this repo private.\n"}/*END*/;
-// Puts the phone's Canvas helper into the repo, or updates it.
-async function ensureRepoFiles() {
-  if (WEB || !SYNC_FILES['.github/canvas.py']) return;
-  for (const [path, text] of Object.entries(SYNC_FILES)) {
-    const r = await api('gh', 'GET', 'contents/' + path);
-    if (r.status !== 200 && r.status !== 404) continue;
-    const j = r.status === 200 ? JSON.parse(r.body) : null;
-    if (j && b64d(j.content || '') === text) continue;
-    await ghPut(path, null, j?.sha, 'CheckList setup', text).catch(e => console.warn(path, e));
-  }
+  if (S.cache) S.cache.checked = Date.now();
+  pruneOld(); saveState(); render(); stampIt();
+  if (!S.cache) showWelcome('No Canvas data yet. Open CheckList on your computer once so it can share your list.');
 }
 async function syncStart(fresh) {
   const c = await api('syncCfg').catch(() => ({on: false}));
-  syncCfgOn = !!c.on; syncRepo = c.repo || '';
+  syncCfgOn = !!c.on; syncServer = c.server || '';
   if (!syncCfgOn) return;
-  if (fresh) { delete S.syncBase; }
+  if (fresh) delete S.syncBase;
   await syncNow();
-  if (!WEB) { ensureRepoFiles().then(() => fresh ? api('ghSecretCanvas').then(r => { if (!r?.ok) syncErrMsg = 'Couldn\'t give GitHub your Canvas key (' + (r?.status || '?') + '). Check the sync key has Secrets: Read and write.'; }) : null).catch(e => console.warn(e)); pushCanvas(); }
+  if (!WEB) { if (fresh) api('srvCanvasKey', S.base).catch(e => console.warn(e)); pushCanvas(); }
 }
 setInterval(() => { if (syncCfgOn && (!WEB || document.visibilityState === 'visible')) syncNow(); }, WEB ? 45e3 : 90e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && syncCfgOn) { syncNow(); if (WEB && S.cache && Date.now() - (S.cache.checked || 0) > 2 * 6e4) refresh(true); } });
 
 /* ---------- sync settings ---------- */
-const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new?name=CheckList+sync&description=Lets+CheckList+keep+your+devices+in+sync&expires_in=366&contents=write&actions=write&secrets=write&workflows=write';
 function syncSettingsHTML() {
   if (syncCfgOn) return `
   <div class="sc">${ico('sync')}<div class="sb">Sync is on<small id="syncS">${syncStatusText()}</small></div><button class="btn" id="syncGo">Sync now</button></div>
-  ${WEB ? '' : `<div class="sc">${ico('phone')}<div class="sb">Your phone<small>Scan a code with your phone's camera. Then add CheckList to your home screen.</small></div><button class="btn acc" id="pairPhone">Set up your phone</button></div>`}
-  <div class="sc">${ico('pc')}<div class="sb">Another computer<small>Install CheckList there, open Settings → Sync, and paste this setup code. Keep it private, like a password.</small></div><button class="btn" id="copyCode">Copy setup code</button></div>
-  ${WEB ? '' : `<div class="sc">${ico('key')}<div class="sb">Canvas for your phone<small>Your phone gets Canvas updates from GitHub about once an hour, and right away when you refresh. Click Fix if the phone says GitHub can't sign in to Canvas.</small></div><button class="btn" id="fixCanvas">Fix</button></div>`}
-  <div class="sc">${ico('close')}<div class="sb">Stop syncing on this ${WEB ? 'phone' : 'computer'}<small>Your list stays here. Nothing is deleted.</small></div><button class="btn" id="syncOff">Stop syncing</button></div>`;
-  if (WEB) return `<div class="sc col"><div style="display:flex;align-items:center;gap:16px">${ico('sync')}<div class="sb">Sync with your computer<small>On your computer, open CheckList → Settings → Sync and copy the setup code, then paste it here.</small></div></div><div style="display:flex;gap:8px"><input class="tb" id="syCode" placeholder="Setup code" spellcheck="false" autocomplete="off" style="flex:1"><button class="btn acc" id="syCodeGo">Connect</button></div><div class="msg" id="syM"></div></div>`;
-  return `
-  <div class="sc col">
-    <div style="display:flex;align-items:center;gap:16px">${ico('sync')}<div class="sb">Sync your phone and computers<small>Check-offs, plans, notes, alarms, teacher docs and settings stay the same everywhere. It uses a private GitHub repo that only you can see.</small></div></div>
-    <div class="systeps">
-      <p><b>Make a private repo.</b> Keep the name CheckList-sync and leave it Private. <button class="hl" data-open="https://github.com/new?name=CheckList-sync&visibility=private&description=CheckList+sync+data">${ico('open')}Open GitHub</button></p>
-      <p><b>Make a key for it.</b> Under <i>Repository access</i>, pick <i>Only select repositories</i> → CheckList-sync. The permissions are already filled in. Click <i>Generate token</i> and copy it. <button class="hl" data-open="${TOKEN_URL}">${ico('open')}Make the key</button></p>
-      <p><b>Paste it here.</b></p>
-    </div>
-    <div class="syrow"><input class="tb" id="syRepo" placeholder="yourname/CheckList-sync" spellcheck="false" autocomplete="off"><input class="tb" id="syTok" type="password" placeholder="Paste the key" spellcheck="false" autocomplete="off"><button class="btn acc" id="syGo">Turn on sync</button></div>
+  ${WEB ? '' : `<div class="sc">${ico('phone')}<div class="sb">Your phone<small>Scan a code with your phone's camera, then add CheckList to your home screen.</small></div><button class="btn acc" id="pairPhone">Set up your phone</button></div>`}
+  <div class="sc">${ico('pc')}<div class="sb">Another computer<small>Install CheckList there, open Settings → Sync, and paste this code. Keep it private, like a password.</small></div><button class="btn" id="copyCode">Copy setup code</button></div>
+  ${WEB ? '' : `<div class="sc">${ico('key')}<div class="sb">Phone Canvas<small>Lets the sync server read Canvas for your phone. Click this if your phone says it can't read Canvas, or after you change your Canvas token.</small></div><button class="btn" id="fixCanvas">Fix phone Canvas</button></div>`}
+  <div class="sc">${ico('close')}<div class="sb">Stop syncing on this ${deviceName()}<small>Your list stays here. Other devices keep syncing.</small></div><button class="btn" id="syncOff">Stop syncing</button></div>
+  <div class="sc">${ico('trash')}<div class="sb">Delete synced data<small>Erases your list from the sync server and turns sync off on every device. Your list stays on this ${deviceName()}.</small></div><button class="btn danger" id="syncDel">Delete</button></div>`;
+  return `<div class="sc col">
+    <div style="display:flex;align-items:center;gap:16px">${ico('sync')}<div class="sb">Sync your phone and computers<small>Check-offs, plans, notes, alarms, teacher docs and settings stay the same everywhere. Nothing to sign up for.</small></div>${WEB ? '' : '<button class="btn acc" id="syNew">Turn on sync</button>'}</div>
+    <details ${WEB ? 'open' : ''}><summary>${WEB ? 'Paste the setup code from your computer' : 'Already syncing another device? Use its setup code'}</summary>
+      <div class="syrow"><input class="tb" id="syCode" placeholder="Setup code" spellcheck="false" autocomplete="off"><button class="btn" id="syCodeGo">Connect</button></div></details>
     <div class="msg" id="syM"></div>
-    <details style="margin-top:4px"><summary style="color:var(--t2);font-size:13px">Already set up on another computer?</summary>
-      <div class="syrow" style="margin-top:8px"><input class="tb" id="syCode" placeholder="Paste the setup code from that computer" spellcheck="false" autocomplete="off"><button class="btn" id="syCodeGo">Connect</button></div></details>
   </div>`;
 }
-async function turnOnSync(repo, token, m) {
-  m.className = 'msg'; m.textContent = 'Checking…';
-  const r = await api('syncSet', repo, token).catch(e => ({ok: false, error: e.message}));
-  if (!r.ok) { m.className = 'msg err'; m.textContent = r.error || 'That didn\'t work.'; return; }
-  m.textContent = 'Syncing…';
+async function afterSyncOn(m) {
+  m.className = 'msg'; m.textContent = 'Syncing…';
   await syncStart(true);
-  if (WEB) { refresh(); }
+  if (WEB) refresh();
   refreshSettings();
   snack(syncErrMsg || 'Sync is on');
 }
 function showPairQR() {
   api('syncCode').then(code => {
-    const url = PHONE_URL + '#pair=' + code, m = window.__QR(url), n = m.length, q = 4;
+    const url = syncServer + '/#pair=' + code, m = window.__QR(url), n = m.length, q = 4;
     let path = ''; m.forEach((row, y) => row.forEach((on, x) => { if (on) path += `M${x + q} ${y + q}h1v1h-1z`; }));
     $('#dialog').innerHTML = `<div class="smoke" id="smoke"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="qrH"><div class="db" style="text-align:center">
       <h2 id="qrH">Set up your phone</h2>
-      <p style="color:var(--t2);margin:0 0 14px">Point your phone's camera at this code and open the link.</p>
+      <p style="color:var(--t2);margin:0 0 16px">Point your phone's camera at this code and open the link.</p>
       <svg class="qr" viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="#000"/></svg>
-      <div class="systeps" style="text-align:left;margin-top:14px"><p><b>iPhone:</b> once it opens in Safari, tap Share → <i>Add to Home Screen</i>.</p><p><b>Android:</b> tap ⋮ → <i>Add to Home screen</i>.</p></div>
-      <p style="color:var(--t2);font-size:12px;margin:8px 0 0">This code works like a password. Don't share it.</p></div>
+      <div class="systeps" style="text-align:left;margin:18px 0 0"><p><b>iPhone:</b> when it opens in Safari, tap Share, then <i>Add to Home Screen</i>.</p><p><b>Android:</b> tap ⋮, then <i>Add to Home screen</i>.</p></div>
+      <p style="color:var(--t2);font-size:12px;margin:10px 0 0">This code works like a password. Don't share it.</p></div>
       <div class="df"><button class="btn" id="qrX">Done</button></div></div></div>`;
     $('#dialog').hidden = false;
     const close = () => { $('#dialog').hidden = true; $('#dialog').innerHTML = ''; dlgClose = null; };
@@ -3805,15 +3948,40 @@ function showPairQR() {
   }).catch(e => snack('Couldn\'t make the code: ' + e.message));
 }
 $('#list').addEventListener('click', async e => {
-  const t = e.target;
-  if (t.closest('#syGo')) { const repo = $('#syRepo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/+$/, ''), tok = $('#syTok').value.trim(); if (!repo || !tok) { $('#syM').className = 'msg err'; $('#syM').textContent = 'Fill in both boxes.'; return; } return turnOnSync(repo, tok, $('#syM')); }
-  if (t.closest('#syCodeGo')) { const c = codeDec($('#syCode').value); if (!c) { $('#syM').className = 'msg err'; $('#syM').textContent = 'That doesn\'t look like a setup code.'; return; } return turnOnSync(c.r, c.t, $('#syM')); }
+  const t = e.target, m = $('#syM');
+  if (t.closest('#syNew')) {
+    t.closest('#syNew').disabled = true; m.className = 'msg'; m.textContent = 'Setting up…';
+    const r = await api('syncNew').catch(er => ({ok: false, error: er.message}));
+    if (!r.ok) { m.className = 'msg err'; m.textContent = r.error; t.closest('#syNew').disabled = false; return; }
+    return afterSyncOn(m);
+  }
+  if (t.closest('#syCodeGo')) {
+    const c = codeDec($('#syCode').value);
+    if (!c) { m.className = 'msg err'; m.textContent = 'That doesn\'t look like a setup code.'; return; }
+    m.className = 'msg'; m.textContent = 'Connecting…';
+    const r = await api('syncSet', c.i, c.k).catch(er => ({ok: false, error: er.message}));
+    if (!r.ok) { m.className = 'msg err'; m.textContent = r.error; return; }
+    return afterSyncOn(m);
+  }
   if (t.closest('#syncGo')) { await syncNow(); if (WEB) refresh(); else pushCanvas(); snack(syncErrMsg || 'Synced'); return; }
   if (t.closest('#pairPhone')) return showPairQR();
   if (t.closest('#copyCode')) { const c = await api('syncCode').catch(() => ''); api('setClip', c).then(() => snack('Setup code copied. Keep it private.')).catch(() => snack('Couldn\'t copy')); return; }
-  if (t.closest('#fixCanvas')) { const r = await api('ghSecretCanvas').catch(e => ({ok: false, error: e.message})); await ensureRepoFiles().catch(() => {}); if (r.ok) api('gh', 'POST', 'actions/workflows/canvas.yml/dispatches', JSON.stringify({ref: 'main'})).catch(() => {}); snack(r.ok ? 'Fixed. Your phone gets fresh Canvas data in a minute or two.' : 'Couldn\'t fix it: ' + (r.error || 'GitHub said ' + r.status + '. Check that the sync key has Secrets and Workflows set to Read and write.')); return; }
-  if (t.closest('#syncOff')) { await api('syncOff'); syncCfgOn = false; delete S.syncBase; saveState(true); refreshSettings(); snack('Sync is off on this ' + deviceName()); }
+  if (t.closest('#fixCanvas')) { const r = await api('srvCanvasKey', S.base).catch(er => ({ok: false, error: er.message})); snack(r.ok ? 'Done. Your phone can read Canvas now.' : 'Couldn\'t do that: ' + (r.error || 'the server said ' + r.status)); return; }
+  if (t.closest('#syncOff')) { await api('syncOff'); syncCfgOn = false; delete S.syncBase; saveState(true); refreshSettings(); snack('Sync is off on this ' + deviceName()); return; }
+  if (t.closest('#syncDel')) {
+    confirmDlg('Delete synced data?', 'Your list is erased from the sync server and every device stops syncing. Your list stays on this ' + deviceName() + '.', 'Delete', async () => {
+      const r = await api('srv', 'DELETE', 'account').catch(() => ({status: 0}));
+      if (r.status !== 204 && r.status !== 401) return snack('Couldn\'t reach the sync server. Try again.');
+      await api('syncOff'); syncCfgOn = false; delete S.syncBase; saveState(true); refreshSettings(); snack('Synced data deleted');
+    });
+  }
 });
+function confirmDlg(title, text, yes, run) {
+  $('#dialog').innerHTML = `<div class="smoke" id="smoke"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="cfH"><div class="db"><h2 id="cfH">${esc(title)}</h2><p style="color:var(--t2);margin:0">${esc(text)}</p></div><div class="df"><button class="btn danger" id="cfY">${esc(yes)}</button><button class="btn" id="cfN">Cancel</button></div></div></div>`;
+  $('#dialog').hidden = false;
+  const close = () => { $('#dialog').hidden = true; $('#dialog').innerHTML = ''; dlgClose = null; };
+  dlgClose = close; $('#cfN').onclick = close; $('#cfY').onclick = () => { close(); run(); }; $('#cfN').focus();
+}
 
 /* ---------- refresh ---------- */
 async function refresh(quiet) {
@@ -3834,6 +4002,7 @@ async function refresh(quiet) {
   } finally { busy = false; b.disabled = false; svg.style.animation = ''; }
 }
 function pruneOld() {
+  if (!S.cache?.items?.length) return;
   const cut = Date.now() - 45 * 864e5, live = new Set(allItems().map(i => i.id));
   for (const m of [S.done, S.kind, S.hidden, S.annDone]) for (const k in m) if (!live.has(k) && (typeof m[k] !== 'number' || m[k] < cut)) delete m[k];
   S.manual = S.manual.filter(m => !(S.done[m.id] && S.done[m.id] < Date.now() - 30 * 864e5));
@@ -3954,7 +4123,7 @@ $('#list').addEventListener('click', async e => {
   const ac = t.closest('[data-accent]');
   if (ac) { S.ui.accent = ac.dataset.accent; applyUI(); saveState(); refreshSettings(); return; }
   if (t.closest('#sndTest')) ding();
-  if (t.closest('#notifyTest')) { remind('eve', true).then(() => snack('Test reminder sent. Look near the clock.')).catch(er => snack('Couldn\'t show a notification: ' + er.message)); }
+  if (t.closest('#notifyTest')) { remind('eve', true).then(() => snack('Sent. It shows up in the corner of your screen.')).catch(er => snack('Couldn\'t show a notification: ' + er.message)); }
   if (t.closest('#miniGo')) setMini(true);
   if (t.closest('#resetUI')) { const was = {ui: S.ui, cc: S.classColors}; S.ui = {...UI_DEF}; S.classColors = {}; applyUI(); saveState(); refreshSettings(); renderNav(); snack('Look and feel reset', () => { S.ui = was.ui; S.classColors = was.cc; applyUI(); saveState(); refreshSettings(); renderNav(); }); return; }
   if (t.closest('#reset')) { const was = S.done; S.done = {}; saveState(); renderNav(); snack('Un-checked everything', () => { S.done = was; saveState(); renderNav(); }); }
@@ -4110,7 +4279,7 @@ function settingsHTMLAll() {
   <h2>Reminders</h2>
   <div class="sc">${ico('moon')}<div class="sb">Evening reminder<small>What's due tomorrow</small></div><input type="time" class="tb" id="ui-remindTime" value="${esc(S.ui.remindTime)}" aria-label="Evening reminder time">${tgl('ui-remind', S.ui.remind, 'Evening reminder')}</div>
   <div class="sc">${ico('sun')}<div class="sb">Morning summary<small>What's due and planned today</small></div><input type="time" class="tb" id="ui-morningTime" value="${esc(S.ui.morningTime)}" aria-label="Morning summary time">${tgl('ui-morning', S.ui.morning, 'Morning summary')}</div>
-  <div class="sc">${ico('bell')}<div class="sb">Try it<small>Reminders arrive while CheckList is running. Closing the window keeps it in the tray, next to the clock.</small></div><button class="btn" id="notifyTest">Send a test reminder</button></div>
+  <div class="sc">${ico('bell')}<div class="sb">Try it<small>Reminders arrive while CheckList is running, even when it's closed to the tray. If the test doesn't show up, open Windows Settings → System → Notifications and make sure notifications and CheckList are on and Do not disturb is off.</small></div><button class="btn" id="notifyTest">Send a test reminder</button></div>
   <h2>Quick add</h2>
   <div class="sc">${ico('edit')}<div class="sb">Shortcut from anywhere<small id="qkS">Opens quick add over any app. Type things like "calc ws fri 7pm".</small></div>${sel('quickKey', [['ctrl+shift+space','Ctrl + Shift + Space'],['ctrl+alt+space','Ctrl + Alt + Space'],['ctrl+shift+a','Ctrl + Shift + A'],['alt+shift+n','Alt + Shift + N'],['off','Off']])}</div>
   <h2>Window</h2>
@@ -4246,7 +4415,7 @@ function showWelcome(err) {
       <label class="fl" for="wCode">Or paste a setup code</label><input class="tb" id="wCode" placeholder="Setup code" spellcheck="false" autocomplete="off">
       <div class="msg ${err ? 'err' : ''}" id="wMsg" style="margin-top:12px">${esc(err || '')}</div>
       <button class="btn acc" id="wGo" style="width:100%;margin-top:16px">Connect</button></div>`;
-    $('#wGo').onclick = async () => { const c = codeDec($('#wCode').value); if (!c) { $('#wMsg').className = 'msg err'; $('#wMsg').textContent = 'That doesn\'t look like a setup code.'; return; } const r = await api('syncSet', c.r, c.t); if (!r.ok) { $('#wMsg').className = 'msg err'; $('#wMsg').textContent = r.error; return; } location.reload(); };
+    $('#wGo').onclick = async () => { const c = codeDec($('#wCode').value); if (!c) { $('#wMsg').className = 'msg err'; $('#wMsg').textContent = 'That doesn\'t look like a setup code.'; return; } const r = await api('syncSet', c.i, c.k); if (!r.ok) { $('#wMsg').className = 'msg err'; $('#wMsg').textContent = r.error; return; } location.reload(); };
     return;
   }
   $('#list').innerHTML = `<div class="welcome fadein"><svg class="lg"><use href="#i-logo"/></svg><h1>Welcome to CheckList</h1><p>Connect Canvas and your assignments show up here, sorted by class with clean, short names.</p>

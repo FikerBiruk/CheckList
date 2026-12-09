@@ -1,0 +1,9 @@
+name = "checklist-sync"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "checklist"
+database_id = "__DB_ID__"

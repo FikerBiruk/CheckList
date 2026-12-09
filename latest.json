@@ -1,6 +1,6 @@
 {
-  "version": "1.9.0",
+  "version": "2.0.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "ca065f7ba642d831d02f0e4178e01f92cc5c30f6258041f6d6e9a431af8c69e6",
-  "notes": "Sync between your computers and phone"
+  "sha256": "7010b0ef58b06d17dcf07b35f433c07b3c107cad97868dba82df211e6be933e7",
+  "notes": "New look, sync with your phone and other computers, working reminders"
 }

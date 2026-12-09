@@ -4,7 +4,6 @@ set -euo pipefail
 V="${1:?version}"; NOTES="${2:-}"
 REPO="FikerBiruk/CheckList"
 export GOPROXY=direct GOSUMDB=off GOFLAGS=-mod=mod
-python3 tools/syncfiles/main.py .
 go run tools/genres/main.go icon.ico "$V" rsrc_windows_amd64.syso
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-H windowsgui -s -w -X main.Version=$V -X main.UpdateRepo=$REPO" -o CheckList.exe .
 SUM=$(sha256sum CheckList.exe | cut -d' ' -f1)

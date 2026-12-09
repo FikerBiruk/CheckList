@@ -52,19 +52,24 @@ var (
 )
 
 const (
-	wmClose      = 0x0010
-	wmCommand    = 0x0111
-	wmHotkey     = 0x0312
-	wmTray       = 0x8001 // WM_APP+1
-	wmNull       = 0x0000
-	wmLButtonUp  = 0x0202
-	wmRButtonUp  = 0x0205
-	wmLButtonDbl = 0x0203
-	nimAdd       = 0
-	nimDelete    = 2
-	nifMessage   = 1
-	nifIcon      = 2
-	nifTip       = 4
+	wmClose         = 0x0010
+	wmCommand       = 0x0111
+	wmHotkey        = 0x0312
+	wmTray          = 0x8001 // WM_APP+1
+	wmNull          = 0x0000
+	wmLButtonUp     = 0x0202
+	wmRButtonUp     = 0x0205
+	wmLButtonDbl    = 0x0203
+	nimAdd          = 0
+	nimDelete       = 2
+	nimModify       = 1
+	nifInfo         = 0x10
+	niifUser        = 4
+	niifLargeIcon   = 0x20
+	ninBalloonClick = 0x405
+	nifMessage      = 1
+	nifIcon         = 2
+	nifTip          = 4
 )
 
 type notifyIconData struct {
@@ -183,7 +188,7 @@ func mainProc(hwnd, msg, wp, lp uintptr) uintptr {
 
 func trayProc(hwnd, msg, wp, lp uintptr) uintptr {
 	switch {
-	case msg == wmTray && (lp&0xffff == wmLButtonUp || lp&0xffff == wmLButtonDbl):
+	case msg == wmTray && (lp&0xffff == wmLButtonUp || lp&0xffff == wmLButtonDbl || lp&0xffff == ninBalloonClick):
 		showMain()
 		return 0
 	case msg == wmTray && lp&0xffff == wmRButtonUp:
@@ -320,8 +325,46 @@ func xmlEsc(s string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;", "'", "&apos;").Replace(s)
 }
 
-// notify shows a Windows notification. Clicking it opens CheckList.
+// notify shows a Windows notification from CheckList's tray icon. Windows
+// shows it as a normal notification; clicking it opens CheckList. If the tray
+// icon isn't there, it falls back to a toast through PowerShell.
 func notify(title, body string) error {
+	if trayHwnd != 0 {
+		d := notifyIconData{HWnd: trayHwnd, UID: 1, UFlags: nifInfo | nifIcon | nifTip, HIcon: trayIcon, DwInfoFlags: niifUser | niifLargeIcon, HBalloonIcon: bigIcon()}
+		d.CbSize = uint32(unsafe.Sizeof(d))
+		copy(d.SzTip[:], windows.StringToUTF16("CheckList"))
+		copy(d.SzInfoTitle[:63], windows.StringToUTF16(clip(title, 63)))
+		copy(d.SzInfo[:255], windows.StringToUTF16(clip(body, 255)))
+		if r, _, _ := procShellNotifyIcon.Call(nimModify, uintptr(unsafe.Pointer(&d))); r != 0 {
+			return nil
+		}
+		addTray()
+		if r, _, _ := procShellNotifyIcon.Call(nimModify, uintptr(unsafe.Pointer(&d))); r != 0 {
+			return nil
+		}
+	}
+	return toastPS(title, body)
+}
+
+func clip(s string, n int) string {
+	r := []rune(s)
+	if len(r) > n-1 {
+		return string(r[:n-2]) + "…"
+	}
+	return s
+}
+
+var bigIconH uintptr
+
+func bigIcon() uintptr {
+	if bigIconH == 0 {
+		h, _, _ := procGetModuleHandle.Call(0)
+		bigIconH, _, _ = procLoadImage.Call(h, 1, 1 /* IMAGE_ICON */, 64, 64, 0)
+	}
+	return bigIconH
+}
+
+func toastPS(title, body string) error {
 	xml := `<toast activationType="protocol" launch="checklist://open"><visual><binding template="ToastGeneric"><text>` + xmlEsc(title) + `</text><text>` + xmlEsc(body) + `</text></binding></visual><audio src="ms-winsoundevent:Notification.Reminder"/></toast>`
 	script := `[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
 [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null

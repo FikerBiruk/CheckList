@@ -46,7 +46,7 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CheckList">
 <meta name="theme-color" content="#202020">
-<script>window.CL_VERSION = "2.5.0";</script>
+<script>window.CL_VERSION = "2.6.0";</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -82,6 +82,9 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
   <symbol id="i-timer" viewBox="0 0 16 16"><circle cx="8" cy="9" r="5.5"/><path d="M8 9V6.2M6.5 1.5h3M12.3 4.2l1-1"/></symbol>
   <symbol id="i-pause" viewBox="0 0 16 16"><path d="M5.5 3.5v9M10.5 3.5v9"/></symbol>
   <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.2v9.6L12.5 8z"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5L9 7M2.5 13.5L7 9"/></symbol>
+  <symbol id="i-shrink" viewBox="0 0 16 16"><path d="M13 7H9V3M3 9h4v4M9 7l4.5-4.5M7 9l-4.5 4.5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.5"/></symbol>
   <symbol id="i-grip" viewBox="0 0 16 16"><path d="M6 3.5h.01M10 3.5h.01M6 8h.01M10 8h.01M6 12.5h.01M10 12.5h.01"/></symbol>
   <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></symbol>
   <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5" cy="11" r="3"/><path d="M7.2 8.8L13.5 2.5M11 5l1.75 1.75M12.75 3.25L14 4.5"/></symbol>
@@ -713,6 +716,47 @@ nav{padding:6px 8px 10px}
 .ptip>svg.i{color:var(--acc);width:20px;height:20px;flex:none}
 .ptip>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ptip b{font-weight:600}.ptip span{color:var(--t2);font-size:13px;line-height:18px}
 .row{position:relative}
+.rsnd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.rsnd .tchip{height:34px;padding:0 12px;display:inline-flex;align-items:center;gap:6px}.rsnd .tchip svg{width:12px;height:12px}
+.fsopen{margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-size:13px}
+#focus{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:radial-gradient(1200px 700px at 35% 40%,color-mix(in srgb,var(--acc) 10%,var(--base)),var(--base));color:var(--t1);animation:fadeIn .25s}
+#focus[hidden]{display:none}
+html.focusing #tpill{display:none}
+.ftop{display:flex;align-items:center;gap:10px;padding:14px 18px calc(10px) ;padding-top:max(14px,env(safe-area-inset-top))}
+.fbrand{display:flex;align-items:center;gap:8px;font:600 15px/20px var(--disp);color:var(--t2)}.fbrand svg{color:var(--acc)}
+.fbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px)}
+.fmain{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:20px}
+.fring{position:relative;width:min(56vh,420px,80vw);aspect-ratio:1;container-type:inline-size}
+.fring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.fring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.fring .bg{stroke:color-mix(in srgb,var(--t1) 9%,transparent)}
+.fring .fg{stroke:var(--acc);transition:stroke-dashoffset .5s linear}
+.fring.paused .fg{stroke:var(--t3)}
+.fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ftime{font:650 clamp(40px,21cqw,92px)/1 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.fsub{color:var(--t2);font-size:15px}
+.ftitle{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;max-width:560px}
+.ftitle b{font:650 22px/28px var(--disp);letter-spacing:-.015em}
+.ftitle span{color:var(--t2);display:flex;align-items:center;gap:7px}.ftitle span i{width:8px;height:8px;border-radius:50%}
+.fctl{display:flex;align-items:center;gap:18px}
+.fbtn{width:56px;height:56px;border-radius:50%;border:1px solid var(--ctlStroke);background:var(--sheet);color:var(--t1);display:grid;place-items:center;font:600 15px/1 var(--font);box-shadow:var(--shLift)}
+.fbtn:hover{background:var(--sheetHover)}.fbtn svg.i{width:20px;height:20px}
+.fbtn.big{width:76px;height:76px;background:var(--acc);border-color:transparent;color:#fff;box-shadow:0 6px 20px color-mix(in srgb,var(--acc) 40%,transparent)}
+.fbtn.big svg.i{width:28px;height:28px;stroke-width:2.2}
+.fstart{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:420px}.fstart .tchip{width:92px}.fstart .tpc{width:100%;justify-content:center}.fstart .tpc .tb{max-width:140px}
+.fside{border-left:1px solid var(--line);background:color-mix(in srgb,var(--sheet) 70%,transparent);overflow:auto;padding:6px 14px 24px}
+.fsh{display:flex;align-items:baseline;justify-content:space-between;padding:12px 6px 8px}.fsh b{font:650 17px/22px var(--disp)}.fsh span{color:var(--t2);font-size:13px}
+.fsgh{font:600 12px/16px var(--font);color:var(--t2);margin:14px 6px 6px}.fsgh.red{color:var(--red)}
+.fsr{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:var(--r);margin-bottom:4px;box-shadow:inset 3px 0 0 var(--cc)}
+.fsr:hover{background:var(--sub)}
+.fsr.cur{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.fsr .ck{flex:none}
+.fst{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;border:0;background:none;color:inherit;text-align:left;padding:2px 0;font:inherit}
+.fst .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fst .m{color:var(--t2);font-size:12px;display:flex;align-items:center;gap:6px}.fst .m i{width:7px;height:7px;border-radius:50%}
+.fnow{display:inline-flex;align-items:center;gap:4px;font:600 11px/1 var(--font);color:var(--acc);flex:none}.fnow svg{width:12px;height:12px}
+.fsempty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:40px 10px;color:var(--t2)}.fsempty b{color:var(--t1)}
+@media (max-width:760px){.fbody{display:block;overflow:auto}.fmain{padding:10px 16px 24px}.fside{border-left:0;border-top:1px solid var(--line);background:none}.fring{width:min(72vw,320px)}}
+html.nomotion #focus{animation:none}html.nomotion .fring .fg{transition:none}
 #tpill{position:fixed;z-index:45;right:24px;bottom:24px;display:flex;align-items:center;gap:2px;padding:4px 6px 4px 4px;border-radius:999px;background:var(--sheet);border:1px solid var(--sheetStroke);box-shadow:0 10px 30px rgb(15 20 30/.22);overflow:hidden;max-width:min(440px,calc(100vw - 32px))}
 #tpill .tbar{position:absolute;left:0;bottom:0;height:3px;width:calc(var(--f) * 100%);background:var(--acc);transition:width .5s linear}
 #tpill .tl{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 10px;border:0;border-radius:999px;background:none;color:var(--t1);font:inherit}
@@ -867,6 +911,7 @@ body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none}
 <div id="drawer" hidden></div>
 <div id="alarmWrap" hidden></div>
 <div id="tpill" hidden></div>
+<div id="focus" hidden role="dialog" aria-modal="true" aria-label="Focus timer"></div>
 <div id="quickWrap" hidden></div>
 <div id="mbar" aria-hidden="true"><span id="mbarT"></span></div>
 <div id="ptr" aria-hidden="true"><svg class="i"><use href="#i-sync"/></svg></div>
@@ -3028,7 +3073,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const PALETTE = ['#4f6bed','#e3008c','#00a36c','#ca5010','#0099bc','#8764b8','#d13438','#498205','#c19c00','#038387'];
-const UI_DEF = {timerMin:25, bg:'plain', bgAmt:22, bgColor:'#2f6fed', notifyGrades:true, remind:true, remindTime:'19:00', morning:false, morningTime:'07:00', syncCanvas:true, closeToTray:true, quickKey:'ctrl+shift+space', confetti:true, autoCountdowns:true, theme:'system', accent:'windows', zoom:1, density:'comfy', corners:'round', tint:false, motion:true, startView:'last', dates:'relative', clock:'12', showClass:true, showSource:true, showTime:true, sound:'chime', volume:0.6, refreshMin:15, nav:'auto'};
+const UI_DEF = {ringSound:'bells', timerMin:25, bg:'plain', bgAmt:22, bgColor:'#2f6fed', notifyGrades:true, remind:true, remindTime:'19:00', morning:false, morningTime:'07:00', syncCanvas:true, closeToTray:true, quickKey:'ctrl+shift+space', confetti:true, autoCountdowns:true, theme:'system', accent:'windows', zoom:1, density:'comfy', corners:'round', tint:false, motion:true, startView:'last', dates:'relative', clock:'12', showClass:true, showSource:true, showTime:true, sound:'chime', volume:0.6, refreshMin:15, nav:'auto'};
 let winAccent = null;
 let S = {ui:{}, classColors:{}, base:'https://mcpsmd.instructure.com', done:{}, renames:{}, kind:{}, hidden:{}, missingDays:14, aheadDays:14, hideExit:false, group:'class', view:'today', navCompact:null, sound:true, cache:null, manual:[], schedules:{}, courses:[], annDone:{}, hiddenClasses:{}, shownClasses:{}, navClassesOpen:true, plan:{}, notes:{}, countdowns:[], imported:{}, dueOverride:{}, alarms:{}, log:{}, lastNotified:{}, ovIds:{}, lastParty:''};
 let planWeek = 0, detId = null, noteT = null;
@@ -3836,7 +3881,7 @@ function showModReport() {
   $('#mrScan').onclick = async () => { $('#mrScan').disabled = true; $('#mrScan').lastChild.textContent = 'Scanning…'; S.modCache = null; await refresh(); showModReport(); };
   $('#smoke').onmousedown = e => { if (e.target.id === 'smoke') close(); };
 }
-document.addEventListener('click', e => { if (e.target.closest('#modRep')) showModReport(); });
+document.addEventListener('click', e => { if (e.target.closest('#modRep')) showModReport(); const rs = e.target.closest('[data-ringsnd]'); if (rs) { S.ui.ringSound = rs.dataset.ringsnd; saveState(); ringSound(); document.querySelectorAll('[data-ringsnd]').forEach(b => { const on = b === rs; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); } });
 
 /* ---------- grades ---------- */
 function gradeRow(g) {
@@ -4095,25 +4140,27 @@ const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor
 const timerLeft = () => !S.timer ? 0 : S.timer.left != null ? S.timer.left : S.timer.ends - Date.now();
 let timerRinging = false, timerRT = null, baseTitle = document.title;
 function startTimer(min, id) {
+  if (id === undefined && !$('#focus').hidden) id = focusOn || undefined;
   const it = id ? allItems().find(i => i.id === id) : null, dur = Math.round(min * 6e4);
   if (!(dur > 0)) return;
   S.timer = {id: it ? id : null, title: it ? it.title : '', dur, ends: Date.now() + dur};
   S.ui.timerMin = min; saveState(true); closeTimerPick(); tickTimer();
-  snack(`Timer set for ${min} min${it ? ' · ' + it.title : ''}`);
+  if ($('#focus').hidden) snack(`Timer set for ${min} min${it ? ' · ' + it.title : ''}`);
 }
 function stopTimer() { S.timer = null; saveState(true); tickTimer(); }
 function tickTimer() {
   const p = $('#tpill'), t = S.timer;
-  if (!t) { p.hidden = true; p.innerHTML = ''; document.title = baseTitle; return; }
+  if (!t) { p.hidden = true; p.innerHTML = ''; document.title = baseTitle; if (!$('#focus').hidden) focusTick(); return; }
   const left = timerLeft(), paused = t.left != null;
   if (!paused && left <= 0 && !timerRinging) return timerDone();
   const frac = Math.min(1, Math.max(0, 1 - left / t.dur));
   const html = `<div class="tbar" style="--f:${frac}"></div><button class="tl" data-tfocus aria-label="Timer: ${mmss(left)} left${t.title ? ' for ' + esc(t.title) : ''}">${ico('timer')}<b>${mmss(left)}</b>${t.title ? `<span>${esc(t.title)}</span>` : ''}</button>
-    <button class="ibtn" data-tpause aria-label="${paused ? 'Resume' : 'Pause'}">${ico(paused ? 'play' : 'pause')}</button><button class="ibtn tplus" data-tplus aria-label="Add 5 minutes">+5</button><button class="ibtn" data-tstop aria-label="Stop timer">${ico('close')}</button>`;
+    <button class="ibtn" data-tfull aria-label="Full screen" title="Full screen (F)">${ico('expand')}</button><button class="ibtn" data-tpause aria-label="${paused ? 'Resume' : 'Pause'}">${ico(paused ? 'play' : 'pause')}</button><button class="ibtn tplus" data-tplus aria-label="Add 5 minutes">+5</button><button class="ibtn" data-tstop aria-label="Stop timer">${ico('close')}</button>`;
   if (p.hidden || p.dataset.k !== (paused ? 'p' : 'r') + (t.title || '')) { p.innerHTML = html; p.dataset.k = (paused ? 'p' : 'r') + (t.title || ''); p.hidden = false; }
   else { p.querySelector('.tl b').textContent = mmss(left); p.querySelector('.tbar').style.setProperty('--f', frac); }
   p.classList.toggle('paused', paused);
   document.title = `${mmss(left)} · ${baseTitle}`;
+  if (!$('#focus').hidden) focusTick();
 }
 setInterval(tickTimer, 500);
 function timerDone() {
@@ -4124,7 +4171,7 @@ function timerDone() {
   $('#alarmWrap').innerHTML = `<div class="smoke"><div class="dlg alarmd" role="alertdialog" aria-modal="true" aria-labelledby="tuT"><div class="db" style="text-align:center">${emo('clock', 'xl')}<div class="alarmTime">Time's up</div><h2 id="tuT">${esc(t.title || `${Math.round(t.dur / 6e4)} minutes are done`)}</h2><p style="color:var(--t2);margin:0">${it ? 'Did you finish it?' : 'Take a break or start another round.'}</p></div>
     <div class="df">${it && !S.done[it.id] ? `<button class="btn acc" id="tuDone">${ico('check')}Mark done</button>` : ''}<button class="btn${it && !S.done[it.id] ? '' : ' acc'}" id="tuMore">5 more minutes</button><button class="btn" id="tuStop">Stop</button></div></div></div>`;
   $('#alarmWrap').hidden = false; ($('#tuDone') || $('#tuMore')).focus();
-  let n = 0; ringOnce(); timerRT = setInterval(() => { if (++n > 45) return endTimerRing(); ringOnce(); }, 2000);
+  let n = 0; ringOnce(); timerRT = setInterval(() => { if (++n > 45) return endTimerRing(); ringOnce(); }, ringGap());
   tickTimer();
 }
 function endTimerRing() { clearInterval(timerRT); timerRT = null; timerRinging = false; $('#alarmWrap').hidden = true; $('#alarmWrap').innerHTML = ''; }
@@ -4135,6 +4182,7 @@ $('#alarmWrap').addEventListener('click', e => {
 });
 $('#tpill').addEventListener('click', e => {
   const t = S.timer; if (!t) return;
+  if (e.target.closest('[data-tfull]')) return openFocus();
   if (e.target.closest('[data-tpause]')) { if (t.left != null) { t.ends = Date.now() + t.left; delete t.left; } else t.left = t.ends - Date.now(); saveState(true); tickTimer(); }
   else if (e.target.closest('[data-tplus]')) { if (t.left != null) t.left += 5 * 6e4; else t.ends += 5 * 6e4; t.dur += 5 * 6e4; saveState(true); tickTimer(); }
   else if (e.target.closest('[data-tstop]')) { stopTimer(); snack('Timer stopped'); }
@@ -4150,6 +4198,7 @@ function openTimerPick(id) {
   const it = id ? allItems().find(i => i.id === id) : null;
   $('#dialog').innerHTML = `<div class="smoke${isMob() ? ' msheet' : ''}" id="smoke"><div class="${isMob() ? 'sheet' : 'dlg'} tdlg" role="dialog" aria-modal="true" aria-labelledby="tpH">${isMob() ? '<div class="grab"></div>' : ''}<div class="db"><h2 id="tpH">Focus timer</h2>
     <p style="color:var(--t2);margin:0 0 16px">${it ? `Give yourself a deadline for <b>${esc(it.title)}</b>.` : 'Pick how long. It rings when time\'s up.'}</p>${timerPickHTML(id)}</div>
+    <button class="hl fsopen" data-fsopen="${esc(id || '')}">${ico('expand')}Open full-screen focus mode</button></div>
     ${isMob() ? '' : '<div class="df"><button class="btn" id="tpX">Cancel</button></div>'}</div></div>`;
   $('#dialog').hidden = false; dlgClose = closeTimerPick;
   $('#tpX')?.addEventListener('click', closeTimerPick);
@@ -4160,16 +4209,107 @@ function closeTimerPick() { if (!$('#dialog .tdlg')) return; $('#dialog').hidden
 document.addEventListener('click', e => {
   const st = e.target.closest('[data-tstart]'); if (st) return startTimer(+st.dataset.tstart, st.dataset.tid);
   const cu = e.target.closest('[data-tcustom]'); if (cu) { const box = cu.parentElement.querySelector('input'), m = +box.value; if (m > 0 && m <= 480) startTimer(m, cu.dataset.tid); else { box.focus(); snack('Type a number of minutes, like 40'); } return; }
-  if (e.target.closest('#timerH')) return S.timer ? $('#tpill .tl').focus() : openTimerPick();
+  if (e.target.closest('#timerH')) return S.timer ? openFocus() : openTimerPick();
   const dt = e.target.closest('[data-dtimer]'); if (dt) openTimerPick(dt.dataset.dtimer);
+  const fo = e.target.closest('[data-fsopen]'); if (fo) { if (fo.dataset.fsopen && !S.timer) focusOn = fo.dataset.fsopen; closeTimerPick(); closeDetails?.(); openFocus(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'tCustom') { e.preventDefault(); e.target.nextElementSibling.click(); } });
 // a timer that ended while CheckList was closed rings when it opens
 setTimeout(tickTimer, 1500);
 
+/* ---------- focus mode: the timer, big, with your list beside it ---------- */
+let focusOn = null;  // which assignment the next timer is for, when none is running
+const R = 132, CIRC = 2 * Math.PI * R;
+function focusList() {
+  const vis = visible(), t = ymd(new Date()), ord = id => { const k = (S.todayOrder || []).indexOf(id); return k < 0 ? 1e9 : k; };
+  const pick = f => vis.filter(f).sort((a, b) => ord(a.id) - ord(b.id));
+  return [['Overdue', pick(i => i.over)], ['Today', pick(i => !i.over && (dayDiff(i.d) === 0 || S.plan[i.id] === t))], ['Tomorrow', pick(i => !i.over && dayDiff(i.d) === 1 && S.plan[i.id] !== t)]];
+}
+function focusSide() {
+  const cur = S.timer?.id || focusOn, secs = focusList().filter(([, l]) => l.length);
+  return `<div class="fsh"><b>Your list</b><span>${(S.log[ymd(new Date())] || 0)} done today</span></div>
+    ${secs.length ? secs.map(([h, l]) => `<div class="fsg"><div class="fsgh${h === 'Overdue' ? ' red' : ''}">${h}</div>${l.map(it => `<div class="fsr${it.id === cur ? ' cur' : ''}" style="--cc:${colorFor(it.course)}">
+      <button class="ck" data-fdone="${esc(it.id)}" aria-label="Mark ${esc(it.title)} done">${ico('check')}</button>
+      <button class="fst" data-fpick="${esc(it.id)}" aria-label="Focus on ${esc(it.title)}"><span class="t">${esc(it.title)}</span><span class="m"><i style="background:${colorFor(it.course)}"></i>${esc(courseName(it.course))}${it.k === 'test' ? ' · Test' : ''}</span></button>
+      ${it.id === cur ? `<span class="fnow">${ico('target')}Now</span>` : ''}</div>`).join('')}</div>`).join('') : `<div class="fsempty">${emo('sparkle', 'l')}<b>Nothing left today</b><span>Use the timer for anything: studying, reading, a project.</span></div>`}`;
+}
+function focusMain() {
+  const t = S.timer, left = timerLeft(), paused = t?.left != null, cur = (t?.id || focusOn) ? allItems().find(i => i.id === (t?.id || focusOn)) : null;
+  const frac = t ? Math.max(0, Math.min(1, left / t.dur)) : 1;
+  return `<div class="fring${paused ? ' paused' : ''}"><svg viewBox="0 0 300 300" aria-hidden="true"><circle class="bg" cx="150" cy="150" r="${R}"/><circle class="fg" cx="150" cy="150" r="${R}" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC * (1 - frac)}"/></svg>
+      <div class="fin"><b class="ftime">${t ? mmss(left) : mmss((S.ui.timerMin || 25) * 6e4)}</b><span class="fsub">${t ? (paused ? 'Paused' : `of ${Math.round(t.dur / 6e4)} min`) : 'Ready'}</span></div></div>
+    <div class="ftitle">${cur ? `<b>${esc(cur.title)}</b><span><i style="background:${colorFor(cur.course)}"></i>${esc(courseName(cur.course))}</span>` : `<b>${t?.title ? esc(t.title) : 'Focus'}</b><span>${t ? '' : 'Pick something from your list, or just start'}</span>`}</div>
+    ${t ? `<div class="fctl"><button class="fbtn" data-tplus2 aria-label="Add 5 minutes">+5</button><button class="fbtn big" data-tpause2 aria-label="${paused ? 'Resume' : 'Pause'}">${ico(paused ? 'play' : 'pause')}</button><button class="fbtn" data-tstop2 aria-label="Stop">${ico('close')}</button></div>`
+        : `<div class="fstart">${[15, 25, 45, 60].map(m => `<button class="tchip${S.ui.timerMin === m ? ' on' : ''}" data-tstart="${m}">${m} min</button>`).join('')}<div class="tpc"><input type="number" class="tb" id="fCustom" min="1" max="480" placeholder="Other" aria-label="Custom minutes"><button class="btn acc" data-tcustom>Start</button></div></div>`}`;
+}
+function renderFocus() {
+  const f = $('#focus');
+  f.innerHTML = `<div class="ftop"><span class="fbrand">${ico('timer')}Focus</span><span class="sp"></span><button class="btn" id="fExit">${ico('shrink')}Exit full screen</button></div>
+    <div class="fbody"><main class="fmain">${focusMain()}</main><aside class="fside">${focusSide()}</aside></div>`;
+  f.dataset.k = focusKey();
+}
+const focusKey = () => [!!S.timer, S.timer?.left != null, S.timer?.id, focusOn, S.timer?.dur, S.ui.timerMin].join('|');
+function focusTick() {
+  const f = $('#focus'); if (f.hidden) return;
+  if (f.dataset.k !== focusKey()) return renderFocus();
+  const t = S.timer; if (!t) return;
+  const left = timerLeft();
+  f.querySelector('.ftime').textContent = mmss(left);
+  f.querySelector('.fring .fg').style.strokeDashoffset = CIRC * (1 - Math.max(0, Math.min(1, left / t.dur)));
+}
+function openFocus() { focusOn = S.timer?.id || focusOn; closeTimerPick(); renderFocus(); $('#focus').hidden = false; document.documentElement.classList.add('focusing'); ($('#focus [data-tpause2]') || $('#focus [data-tstart]'))?.focus(); }
+function closeFocus() { $('#focus').hidden = true; $('#focus').innerHTML = ''; document.documentElement.classList.remove('focusing'); render(); }
+$('#focus').addEventListener('click', e => {
+  const t = S.timer, el = e.target;
+  if (el.closest('#fExit')) return closeFocus();
+  if (el.closest('[data-tpause2]')) { $('#tpill [data-tpause]')?.click(); return renderFocus(); }
+  if (el.closest('[data-tplus2]')) { $('#tpill [data-tplus]')?.click(); return renderFocus(); }
+  if (el.closest('[data-tstop2]')) { stopTimer(); return renderFocus(); }
+  const pk = el.closest('[data-fpick]');
+  if (pk) { const it = allItems().find(i => i.id === pk.dataset.fpick); if (t) { t.id = it.id; t.title = it.title; saveState(true); tickTimer(); } else focusOn = it.id; return renderFocus(); }
+  const dn = el.closest('[data-fdone]');
+  if (dn) { const id = dn.dataset.fdone; if (t?.id === id) { t.id = null; t.title = ''; } if (focusOn === id) focusOn = null; complete(id, null); setTimeout(renderFocus, 700); }
+});
+document.addEventListener('keydown', e => {
+  if ($('#focus').hidden || timerRinging) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeFocus(); }
+  if (e.key === ' ' && S.timer && !e.target.closest('input')) { e.preventDefault(); $('#tpill [data-tpause]')?.click(); renderFocus(); $('#focus [data-tpause2]')?.focus(); }
+  if (e.key === 'Enter' && e.target.id === 'fCustom') { e.preventDefault(); const m = +e.target.value; if (m > 0 && m <= 480) startTimer(m); }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,[contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key.toLowerCase() === 'f' && $('#focus').hidden && $('#dialog').hidden) { e.preventDefault(); openFocus(); }
+});
+
 /* ---------- alarms ---------- */
 let ringing = null, ringT = null;
-function ringOnce() { ['chime', 'sparkle'].forEach((k, i) => setTimeout(() => ding(k), i * 380)); }
+// Alarm and timer sounds: bell-like tones built from a few overtones, soft attack, long fade,
+// a little echo for space, through a gentle filter so nothing sounds harsh.
+const RINGS = {
+  bells: {label: 'Bells', gap: 2600, notes: [[0, 1046.5], [.22, 1318.5], [.44, 1568], [.9, 2093]], parts: [[1, 1, 1.6], [2.76, .35, .5], [5.4, .12, .25]], wave: 'sine', echo: .28},
+  marimba: {label: 'Marimba', gap: 2400, notes: [[0, 392], [.16, 493.9], [.32, 587.3], [.48, 784], [.82, 587.3], [.98, 784]], parts: [[1, 1, .55], [4, .25, .08], [10, .05, .03]], wave: 'sine', echo: .18},
+  rising: {label: 'Rising', gap: 2800, notes: [[0, 523.3], [.18, 659.3], [.36, 784], [.54, 1046.5], [.72, 1318.5], [.9, 1568]], parts: [[1, 1, .9], [2, .2, .4]], wave: 'triangle', echo: .3},
+  classic: {label: 'Classic', gap: 1600, notes: [[0, 1760], [.16, 1760], [.32, 1760], [.48, 1760]], parts: [[1, .55, .09]], wave: 'square', echo: 0, cut: 2600},
+};
+function ringSound(name = S.ui.ringSound) {
+  const r = RINGS[name] || RINGS.bells;
+  try {
+    actx = actx || new AudioContext(); if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime + .02, vol = Math.max(.0002, .5 * (S.ui.volume ?? .6));
+    const out = actx.createGain(), lp = actx.createBiquadFilter(), comp = actx.createDynamicsCompressor();
+    out.gain.value = vol; lp.type = 'lowpass'; lp.frequency.value = r.cut || 7000; lp.Q.value = .4;
+    out.connect(lp).connect(comp).connect(actx.destination);
+    if (r.echo) { const d = actx.createDelay(), fb = actx.createGain(), wet = actx.createGain(); d.delayTime.value = .19; fb.gain.value = r.echo; wet.gain.value = .35; lp.connect(d); d.connect(fb).connect(d); d.connect(wet).connect(comp); }
+    for (const [at, f] of r.notes) for (const [mul, amp, dec] of r.parts) {
+      const o = actx.createOscillator(), g = actx.createGain(), t = t0 + at;
+      o.type = r.wave; o.frequency.value = f * mul;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(amp * .3, t + .012); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+      o.connect(g).connect(out); o.start(t); o.stop(t + dec + .05);
+    }
+  } catch (e) { console.error(e); }
+}
+const ringGap = () => (RINGS[S.ui.ringSound] || RINGS.bells).gap;
+function ringOnce() { ringSound(); }
 function ring(id) {
   if (ringing) return;
   const a = S.alarms[id]; if (!a) return;
@@ -4177,7 +4317,7 @@ function ring(id) {
   api('notify', 'Alarm: ' + a.title, a.course ? a.course + ' · ' + alarmLabel(a.at).replace('Rings', 'Set for') : 'CheckList alarm').catch(() => {});
   $('#alarmWrap').innerHTML = `<div class="smoke"><div class="dlg alarmd" role="alertdialog" aria-modal="true" aria-labelledby="alT"><div class="db" style="text-align:center">${emo('bell', 'xl')}<div class="alarmTime">${esc(new Date().toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit', hour12: S.ui.clock !== '24'}))}</div><h2 id="alT">${esc(a.title)}</h2><p style="color:var(--t2);margin:0">${esc(a.course || '')}</p></div><div class="df"><button class="btn acc" id="alDone">${ico('check')}Mark done</button><button class="btn" id="alSnooze">Snooze 10 min</button><button class="btn" id="alX">Dismiss</button></div></div></div>`;
   $('#alarmWrap').hidden = false; $('#alDone').focus();
-  let n = 0; ringOnce(); ringT = setInterval(() => { if (++n > 60) return stopRing(); ringOnce(); }, 2000);
+  let n = 0; ringOnce(); ringT = setInterval(() => { if (++n > 60) return stopRing(); ringOnce(); }, ringGap());
 }
 function stopRing() { clearInterval(ringT); ringT = null; $('#alarmWrap').hidden = true; $('#alarmWrap').innerHTML = ''; const id = ringing; ringing = null; return id; }
 $('#alarmWrap').addEventListener('click', e => {
@@ -4980,6 +5120,7 @@ function settingsHTMLAll() {
   <h2>Reminders</h2>
   <div class="sc">${ico('moon')}<div class="sb">Evening reminder<small>What's due tomorrow</small></div><input type="time" class="tb" id="ui-remindTime" value="${esc(S.ui.remindTime)}" aria-label="Evening reminder time">${tgl('ui-remind', S.ui.remind, 'Evening reminder')}</div>
   <div class="sc">${ico('sun')}<div class="sb">Morning summary<small>What's due and planned today</small></div><input type="time" class="tb" id="ui-morningTime" value="${esc(S.ui.morningTime)}" aria-label="Morning summary time">${tgl('ui-morning', S.ui.morning, 'Morning summary')}</div>
+  <div class="sc">${ico('bell')}<div class="sb">Alarm and timer sound<small>What plays when an alarm goes off or time's up</small></div><div class="rsnd">${Object.entries(RINGS).map(([k, r]) => `<button class="tchip${S.ui.ringSound === k ? ' on' : ''}" data-ringsnd="${k}" aria-pressed="${S.ui.ringSound === k}">${ico('play')}${r.label}</button>`).join('')}</div></div>
   <div class="sc">${ico('test')}<div class="sb">Tests in class modules<small>See every quiz and test CheckList found in your classes' modules, and scan again</small></div><button class="btn" id="modRep">Show</button></div>
   <div class="sc">${ico('grade')}<div class="sb">New grades<small>Tell me when a teacher grades something</small></div>${tgl('ui-notifyGrades', S.ui.notifyGrades, 'New grade notifications')}</div>
   <div class="sc">${ico('bell')}<div class="sb">Try it<small>Reminders arrive while CheckList is running, even when it's closed to the tray. If the test doesn't show up, open Windows Settings → System → Notifications and make sure notifications and CheckList are on and Do not disturb is off.</small></div><button class="btn" id="notifyTest">Send a test reminder</button></div>
@@ -5176,6 +5317,7 @@ let qT = null;
 $('#q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { query = $('#q').value.trim().toLowerCase(); render(); }, 80); });
 document.addEventListener('keydown', e => {
   const typing = e.target.closest('input,textarea,select,[contenteditable]');
+  if (!$('#focus').hidden || timerRinging) return;  // focus mode and the time's-up popup handle their own keys
   if (e.key === 'Escape') {
     if (!$('#fly').hidden) { const f = flyFor; closeFly(); f?.focus(); return; }
     if (ringing) return;
@@ -5192,7 +5334,7 @@ document.addEventListener('keydown', e => {
   if (typing || e.ctrlKey || e.altKey || e.metaKey) return;
   const k = e.key.toLowerCase();
   if (k === 'n') { e.preventDefault(); openQuick(); }
-  if (k === 't') { e.preventDefault(); S.timer ? $('#tpill .tl')?.focus() : openTimerPick(); }
+  if (k === 't') { e.preventDefault(); S.timer ? openFocus() : openTimerPick(); }
   else if (k === 'm') { e.preventDefault(); setMini(!document.documentElement.classList.contains('mini')); }
   else if (k === 'r' || e.key === 'F5') { e.preventDefault(); refreshErr = ''; refresh(); }
   else if (['1','2','3','4','5','6','7','8'].includes(e.key)) go(['today','plan','upcoming','tests','all','ann','grades','docs'][+e.key - 1]);

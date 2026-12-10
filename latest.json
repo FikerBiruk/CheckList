@@ -1,6 +1,6 @@
 {
-  "version": "2.5.0",
+  "version": "2.6.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "481b07caa8100c21e0cb7bad310c04213c91ae6624575443207385839f832f61",
-  "notes": "Focus timer: set a length, it counts down and rings when time's up"
+  "sha256": "f68c9a8bb603c8bd10a2e58cf6680407b3833a7236d31ed60752c0720288f999",
+  "notes": "Full-screen focus mode with your list beside the timer, and new alarm sounds"
 }

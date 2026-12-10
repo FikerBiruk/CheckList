@@ -1,6 +1,6 @@
 {
-  "version": "2.4.1",
+  "version": "2.5.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "0ee11f42076b6c369e4a2767defcca302dbbdce1fb4e17bb9b2d6e07b978c0ca",
-  "notes": "Phone: no more blur at the top or behind the tabs"
+  "sha256": "481b07caa8100c21e0cb7bad310c04213c91ae6624575443207385839f832f61",
+  "notes": "Focus timer: set a length, it counts down and rings when time's up"
 }

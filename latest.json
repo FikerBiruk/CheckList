@@ -1,6 +1,6 @@
 {
-  "version": "2.4.0",
+  "version": "2.4.1",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "32aa023005460be3ef367491034ba3f48d870f6d2f27977eae10cdf727a8f033",
-  "notes": "Regrades show the old score, smarter module scanning with a scan report, background color and strength"
+  "sha256": "0ee11f42076b6c369e4a2767defcca302dbbdce1fb4e17bb9b2d6e07b978c0ca",
+  "notes": "Phone: no more blur at the top or behind the tabs"
 }

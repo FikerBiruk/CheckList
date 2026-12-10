@@ -750,14 +750,14 @@ html.mob body{overscroll-behavior-y:none}
 #mseg .tbb{position:static;box-shadow:none;min-width:16px;height:16px;font-size:10px;line-height:16px}
 /* slim title bar that appears once the big title scrolls away */
 .mob #mbar{display:flex;position:fixed;top:0;left:0;right:0;z-index:30;height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);align-items:center;justify-content:center;
-  background:color-mix(in srgb,var(--layer) 82%,transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);
-  border-bottom:1px solid transparent;opacity:0;pointer-events:none;transition:opacity .18s,border-color .18s}
-.mob #mbar.on{opacity:1;border-bottom-color:var(--line)}
+  background:var(--layer);border-bottom:1px solid var(--line);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .18s,visibility 0s .18s}
+/* no blur while hidden: Safari keeps blurring under a see-through element */
+.mob #mbar.on{visibility:visible;opacity:1;transition:opacity .18s}
 .mob #mbarT{font:600 17px/22px var(--disp);letter-spacing:-.01em;transform:translateY(4px);transition:transform .18s}
 .mob #mbar.on #mbarT{transform:none}
 /* bottom tabs */
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(4px + env(safe-area-inset-bottom));
-  background:color-mix(in srgb,var(--layer) 85%,transparent);backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);border-top:1px solid var(--line)}
+  background:var(--layer);border-top:1px solid var(--line)}
 #tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0 2px;border:0;background:none;color:var(--t2);font:500 10.5px/13px var(--font);letter-spacing:.01em}
 #tabs button svg.i{width:24px;height:24px;stroke-width:1.5;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
 #tabs button[aria-current=true]{color:var(--acc)}

@@ -162,16 +162,20 @@ const AI_SMART = '@cf/meta/llama-3.3-70b-instruct-fp8-fast', AI_LIGHT = '@cf/met
 // Neurons per million tokens [input, output], from Cloudflare's price list. The free plan gives 10,000 a day.
 const AI_RATE = {[AI_SMART]: [26668, 204805], [AI_LIGHT]: [4119, 34868]};
 const AI_DAY = 9500, AI_SMART_UNTIL = 7000, AI_PER_PERSON = 40;
-const ASK_RULES = `You are the helper inside CheckList, a to-do app for a high school student. You answer questions about the student's own schoolwork using ONLY the list provided.
+const ASK_RULES = `You are the helper inside CheckList, a to-do app for a high school student. You answer questions about the student's own schoolwork using ONLY the information below.
+Sources, most reliable first:
+1. "HOMEWORK THE APP FOUND": when present, the app has already gone through the teacher's schedule doc for this question. It is the complete answer for a homework check. List EVERY item in it, in the same order, and do not add or drop any.
+2. "TEACHER SCHEDULE DOCS": the teacher's day-by-day plan. Each day lists what happened in class; a "HW:" line is homework assigned that day, due at the start of the next class. Homework belongs to the lesson taught that day (HW on a "6.1 Notes" or "Finish 6.3 Notes" day is chapter 6 homework).
+3. "ASSIGNMENTS AND TESTS IN CHECKLIST": the student's list, with due dates and whether each is done.
 Rules:
-- Use only the list. Never make up assignments, dates, grades or teachers. If nothing matches, say so plainly and suggest checking Canvas or the teacher.
-- Homework from a teacher's schedule doc is often titled only with page numbers (like "pp. 327-328 (1-13 odd)"). Its "assigned in class on ... with" field says which lesson it goes with: homework assigned with "6.1 Notes" or "Finish 6.3 Notes" is chapter 6 homework.
-- A "Chapter N HW check" (or "Random HW Check") covers ALL homework assigned with chapter N lessons (N.1, N.2, N.3...), plus chapter N review worksheets and problems. List every one of them in date order, with page numbers and problems, and don't stop at the first few.
-- Match loosely: "chapter 6" or "ch 6" matches 6.1, 6.2, 6.3-6.5, "Chapter 6", "Ch. 6", "Unit 6"; also look at the module and note of each item.
-- When you mention an assignment, copy its title exactly and wrap it in double square brackets, like [[Lesson 6.2 Homework WS]].
-- Be short and direct. Prefer a bullet list: title, class, due date. Say which are already done.
-- Today's date is given; use it for words like tomorrow, tonight, this week.
-- You can't change anything in the app; tell the student how to do it themselves if they ask (for example, tap an assignment to set an alarm).`;
+- Never make up assignments, dates, page numbers or grades. If nothing matches, say so plainly and suggest checking with the teacher.
+- A "Chapter N HW check" covers all homework assigned with chapter N lessons (N.1, N.2, N.3...) plus chapter N review work. "Study for test" is not checked homework.
+- For homework from a schedule doc, write each one as: lesson and date, then the homework with page numbers and problems exactly as written, wrapped in double square brackets without the "HW:" part. Example: - 6.1 Notes (Wed 12/2): [[pp. 327-328 (1-13 odd, 35-40)]]
+- For other assignments, wrap the exact title in double square brackets, like [[Lesson 6.2 Homework WS]].
+- Don't call homework overdue or past due when the student is asking what to have ready for an upcoming check; just list it. You can mention which ones CheckList shows as done.
+- Today's date is given; use it for words like tomorrow, tonight and this week.
+- Be direct. Use a short bullet list, one item per line, then at most one short sentence after it.
+- You can't change anything in the app; if asked, tell the student how to do it themselves (for example, tap an assignment to set an alarm).`;
 async function aiBudget(env, id) {
   const day = new Date(now()).toISOString().slice(0, 10);
   const all = await env.DB.prepare('SELECT COALESCE(SUM(neurons), 0) AS n FROM ai_use WHERE day = ?').bind(day).first();
@@ -181,7 +185,7 @@ async function aiBudget(env, id) {
 async function ask(req, env, id) {
   if (!env.AI) return json({error: 'Ask isn\'t set up on this server yet.'}, 503);
   const b = await req.json().catch(() => ({}));
-  const q = String(b.question || '').trim().slice(0, 600), list = String(b.context || '').slice(0, 24000);
+  const q = String(b.question || '').trim().slice(0, 600), list = String(b.context || '').slice(0, 26000);
   if (!q) return json({error: 'Ask something first.'}, 400);
   const {day, used, mine} = await aiBudget(env, id);
   if (mine >= AI_PER_PERSON) return json({error: `You've asked ${AI_PER_PERSON} questions today. Ask resets at 7 PM Eastern.`}, 429);
@@ -189,11 +193,11 @@ async function ask(req, env, id) {
   const history = (Array.isArray(b.history) ? b.history : []).slice(-6).filter(m => m && (m.role === 'user' || m.role === 'assistant')).map(m => ({role: m.role, content: String(m.content || '').slice(0, 1500)}));
   const messages = [{role: 'system', content: ASK_RULES + '\n\n' + list}, ...history, {role: 'user', content: q}];
   let model = used < AI_SMART_UNTIL ? AI_SMART : AI_LIGHT, r;
-  try { r = await env.AI.run(model, {messages, max_tokens: 600, temperature: .2}); }
+  try { r = await env.AI.run(model, {messages, max_tokens: 900, temperature: .1}); }
   catch (e) {
     if (model === AI_LIGHT) return json({error: 'The AI is busy. Try again in a minute.'}, 503);
     model = AI_LIGHT;
-    try { r = await env.AI.run(model, {messages, max_tokens: 600, temperature: .2}); } catch (e2) { return json({error: 'The AI is busy. Try again in a minute.'}, 503); }
+    try { r = await env.AI.run(model, {messages, max_tokens: 900, temperature: .1}); } catch (e2) { return json({error: 'The AI is busy. Try again in a minute.'}, 503); }
   }
   const text = String(r?.response ?? r?.result?.response ?? '').trim();
   const u = r?.usage || {}, inTok = u.prompt_tokens || Math.ceil((ASK_RULES.length + list.length + q.length) / 4), outTok = u.completion_tokens || Math.ceil(text.length / 4);

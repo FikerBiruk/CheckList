@@ -20,6 +20,8 @@ const fakeAI = {run: async (model, inp) => {
   fs.appendFileSync((process.env.FAKE_CANVAS || '/tmp/fc') + '.ai', JSON.stringify({model, inp}) + '\n');
   if (process.env.FAKE_AI_FAIL === model) throw new Error('capacity');
   const ctx = inp.messages[0].content, q = inp.messages.at(-1).content.toLowerCase();
+  const found = ctx.split("HOMEWORK THE APP FOUND IN THE TEACHER'S SCHEDULE DOC (")[1];
+  if (found) { const ls = found.split('\n\n')[0].split('\n').filter(l => l.startsWith('- ')).map(l => { const [, when, les, hw] = l.match(/^- ([^,]+, [\d/]+), (.*): HW: (.*)$/); return `- ${les} (${when}): [[${hw}]]`; }); return {response: 'For the chapter 6 HW check:\n' + ls.join('\n'), usage: {prompt_tokens: 100, completion_tokens: 60}}; }
   const m = q.match(/chapter (\d+)/), hits = m ? ctx.split('\n').filter(l => l.startsWith('- ') && l.split(' | ').length >= 4 && new RegExp('\\b' + m[1] + '\\.\\d').test(l.split(' | ')[0])).map(l => l.slice(2).split(' | ')) : [];
   const response = hits.length ? `For chapter ${m[1]} you have:\n` + hits.map(h => `- [[${h[0]}]] (${h[1]}), ${h[2]}${h[4] === 'done' ? ' **done**' : ''}`).join('\n') : 'I don\'t see anything matching that in your list.';
   return {response, usage: {prompt_tokens: Math.ceil(ctx.length / 4), completion_tokens: 60}};

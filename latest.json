@@ -1,6 +1,6 @@
 {
-  "version": "2.7.1",
+  "version": "2.7.2",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "c87964b68d2c945936339c0434d8fb2ce00083668d5fa8a6058468e84e219753",
-  "notes": "Ask is better at homework checks: homework from your teacher's schedule doc now keeps the lesson it was assigned with (like 6.1 Notes) and its problem numbers, so \"what's on the chapter 6 HW check?\" lists all of it. If you pasted the doc instead of linking it, paste it again once."
+  "sha256": "b801441b9b732fa373c5ffc1d161d6e0d2e1dcff9849dbee9ec70bc25dbd48a9",
+  "notes": "Ask now reads your teacher's schedule doc day by day. For \"chapter 6 HW check\" questions, CheckList finds every chapter 6 homework in the doc itself, so none get skipped, and shows each with its page numbers and problems. If you pasted your doc instead of linking it, paste it again once."
 }

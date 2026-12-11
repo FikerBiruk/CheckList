@@ -46,7 +46,7 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CheckList">
 <meta name="theme-color" content="#202020">
-<script>window.CL_VERSION = "2.7.1";</script>
+<script>window.CL_VERSION = "2.7.2";</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3490,7 +3490,7 @@ function parseSchedule(rows, now) {
     }
   });
   const seen = new Set();
-  return out.filter(o => { const key = o.k + o.title + +o.date; if (seen.has(key)) return false; seen.add(key); return true; });
+  return Object.assign(out.filter(o => { const key = o.k + o.title + +o.date; if (seen.has(key)) return false; seen.add(key); return true; }), {days: school.map(d => ({d: ymd(d.date), l: d.lines.map(l => l.slice(0, 140)).slice(0, 12)}))});
 }
 const normKey = t => { const s = String(t).toLowerCase(), r = s.match(/(\d+\.\d+)(\s*-\s*\d+\.\d+)?/), w = s.match(/\b(quiz|test|review|homework|hw)\b/); return r && w ? (w[1] === 'hw' ? 'homework' : w[1]) + ':' + r[0].replace(/\s/g, '') : null; };
 function schedItems() {
@@ -4417,7 +4417,7 @@ function schedStale(id) {
 }
 function saveSchedule(id, items, extra = {}) {
   const prev = S.schedules[id], first = !prev || !(prev.items || []).length;
-  S.schedules[id] = {...(prev || {}), name: prev?.name || courseName(id), ...(items ? {items: items.map(o => ({...o, date: o.date instanceof Date ? o.date.toISOString() : o.date})), at: Date.now()} : {items: prev?.items || [], at: prev?.at || Date.now()}), ...extra};
+  S.schedules[id] = {...(prev || {}), name: prev?.name || courseName(id), ...(items ? {items: items.map(o => ({...o, date: o.date instanceof Date ? o.date.toISOString() : o.date})), at: Date.now(), ...(items.days ? {days: items.days} : {})} : {items: prev?.items || [], at: prev?.at || Date.now()}), ...extra};
   delete S.schedules[id].snooze;
   if (first && items) { const now = new Date(); for (const it of schedItems()) if (it.course === id && new Date(it.due) < now && !S.done[it.id]) S.done[it.id] = Date.now(); }
   saveState();
@@ -5037,7 +5037,7 @@ $('#list').addEventListener('click', async e => {
     const id = $('#sC').value;
     if (!id || id === 'auto') { $('#sC').focus(); return snack('Pick which class this pasted schedule is for in the dropdown above.'); }
     if (!S.schedules[id]) S.schedules[id] = {name: $('#sC').selectedOptions[0].textContent, items: [], at: Date.now()};
-    saveSchedule(id, pendingSched.map(o => ({...o, date: new Date(o.date)}))); pendingSched = null; refreshSettings(); renderNav(); snack('Schedule saved');
+    saveSchedule(id, Object.assign(pendingSched.map(o => ({...o, date: new Date(o.date)})), {days: pendingSched.days})); pendingSched = null; refreshSettings(); renderNav(); snack('Schedule saved');
     return;
   }
   const rm = t.closest('[data-rm]');
@@ -5287,7 +5287,7 @@ $('#list').addEventListener('paste', e => {
   const items = html ? parseSchedule(tableRows(html), new Date()) : [];
   const m = $('#sPm');
   if (!items.length) { pendingSched = null; m.className = 'msg err'; m.textContent = html ? 'Couldn\'t find a "Week of…" table. Copy the whole doc with Ctrl+A first.' : 'That paste had no formatting. Copy straight from the Google Doc.'; $('#sPs').disabled = true; return; }
-  pendingSched = items.map(o => ({...o, date: o.date.toISOString()}));
+  pendingSched = Object.assign(items.map(o => ({...o, date: o.date.toISOString()})), {days: items.days});
   const tests = items.filter(o => o.k === 'test').length;
   $('#sP').innerHTML = `${ico('check')}<span>Schedule pasted</span>`;
   m.className = 'msg ok'; m.textContent = `Found ${items.length - tests} assignments and ${tests} quizzes or tests.`;
@@ -5364,28 +5364,79 @@ let askLog = [], askBusy = false, askBack = false;
 new MutationObserver(() => { if (askBack && !$('#drawer .drawer')) { askBack = false; if ($('#ask').hidden) { $('#ask').hidden = false; renderAsk(); } } }).observe($('#drawer'), {childList: true});
 const ASK_SUGG = ['What homework do I have for chapter 6?', 'What\'s due tomorrow?', 'Do I have any tests this week?', 'What did I get on my last quiz?'];
 const askDay = d => d ? new Date(d).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}) : 'no date';
-function askContext() {
-  const now = Date.now(), L = ['Today is ' + new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}) + '.', '', 'ASSIGNMENTS AND TESTS (title | class | due | type | status | extra):'];
-  const its = allItems().filter(i => !S.hidden[i.id] && !S.hiddenClasses[String(i.course)] && (!i.due || (Date.parse(i.due) > now - 50 * 864e5 && Date.parse(i.due) < now + 75 * 864e5)))
+const askDayD = ymdS => { const [y, m, d] = ymdS.split('-').map(Number); return new Date(y, m - 1, d); };
+// Classes the question names, like "bc calc" or "stats". Empty means every class.
+function askClasses(q) {
+  const words = String(q).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length >= 2 && !/^(the|for|and|my|do|i|to|have|what|whats|is|on|in|of|a|an|hw|homework|check|chapter|ch|unit|test|quiz|due|class|week|this|next|all|any|homeworks|assignments|complete|finish|need|left|be|will|checked|going|get|from|about|which|ones|tomorrow|today|tonight)$/.test(w));
+  const ids = knownClasses(), score = {};
+  for (const id of ids) {
+    const name = (courseName(id) + ' ' + (courseOf(id)?.name || '') + ' ' + (S.schedules?.[id]?.docTitle || '')).toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
+    const toks = new Set(name.split(/\s+/).filter(Boolean));
+    score[id] = words.filter(w => toks.has(w) || [...toks].some(t => t.length >= 4 && (t.startsWith(w) && w.length >= 4 || (w.startsWith(t) && w.length - t.length <= 2)))).length;
+  }
+  const best = Math.max(0, ...Object.values(score));
+  return best ? ids.filter(id => score[id] === best) : [];
+}
+const askLabel = ymdS => askDayD(ymdS).toLocaleDateString('en-US', {weekday: 'short', month: 'numeric', day: 'numeric'});
+const askLesson = lines => lines.filter(l => !/^(HW|DUE|DEADLINE)\s*:/i.test(l) && !/early release|no school/i.test(l));
+// For "chapter 6 homework check": the app goes through the teacher's doc itself, so nothing gets skipped.
+function askHwCheck(q, cls) {
+  const m = String(q).match(/\b(?:chapter|ch\.?|unit)\s*(\d{1,2})\b/i); if (!m) return '';
+  const n = m[1], lessonRe = new RegExp(`(^|[^\\d.])${n}\\.\\d`), revRe = new RegExp(`\\bchapter\\s*${n}\\b(?!\\s*(test|quiz|random|hw))`, 'i'), out = [];
+  for (const [id, sc] of Object.entries(S.schedules || {})) {
+    if ((cls.length && !cls.includes(id)) || !sc.days?.length || S.hiddenClasses[id]) continue;
+    const chk = sc.days.find(d => d.l.some(l => new RegExp(`chapter\\s*${n}\\b.*\\b(hw|homework)\\s*check`, 'i').test(l)));
+    const found = [];
+    for (const d of sc.days) {
+      if (chk && d.d > chk.d) break;
+      const hw = d.l.map(l => l.match(/^HW\s*:\s*(.+)$/i)?.[1]?.trim()).filter(h => h && !/^(study|none|n\/a)\b/i.test(h));
+      if (!hw.length) continue;
+      const les = askLesson(d.l).filter(l => !/^\(\s*N?R\s*\)/i.test(l)).map(l => l.replace(/\bgo over\b.*?\b(quiz|test|mcq|problems)\b/gi, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+      const why = les.filter(l => lessonRe.test(l) || revRe.test(l));
+      for (const h of hw) if (why.length || revRe.test(h)) found.push(`- ${askLabel(d.d)}, ${(why.length ? why : les).join(' / ')}: HW: ${h}`);
+    }
+    if (found.length) out.push(`${courseName(id)}${chk ? ` (Chapter ${n} HW check is ${askLabel(chk.d)})` : ''}, ${found.length} homeworks:\n${found.join('\n')}`);
+  }
+  return out.length ? `CHAPTER ${n} HOMEWORK THE APP FOUND IN THE TEACHER'S SCHEDULE DOC (every HW line from days with chapter ${n} lessons or chapter ${n} review, in order. Treat this as the complete list for a chapter ${n} HW check: list every one, with page numbers and problems exactly as written):\n${out.join('\n\n')}` : '';
+}
+function askContext(q = '') {
+  const now = Date.now(), cls = askClasses(q), inCls = id => !cls.length || cls.includes(String(id));
+  const head = ['Today is ' + new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}) + '.'];
+  if (cls.length) head.push(`The question seems to be about: ${cls.map(courseName).join(', ')}. Only that class is included below.`);
+  const hint = askHwCheck(q, cls);
+  const docs = [];
+  for (const [id, sc] of Object.entries(S.schedules || {})) {
+    if (!inCls(id) || S.hiddenClasses[id] || !sc.days?.length) continue;
+    const from = ymd(new Date(now - 75 * 864e5)), to = ymd(new Date(now + 35 * 864e5));
+    const ds = sc.days.filter(d => d.d >= from && d.d <= to);
+    if (ds.length) docs.push(`${courseName(id)} (from "${sc.docTitle || 'the teacher\'s schedule doc'}"; each day lists what happened in class, and its "HW:" line is homework assigned that day, due next class):\n` + ds.map(d => `${askLabel(d.d)}: ${d.l.join(' / ')}`).join('\n'));
+  }
+  const its = allItems().filter(i => inCls(i.course) && !S.hidden[i.id] && !S.hiddenClasses[String(i.course)] && (!i.due || (Date.parse(i.due) > now - 50 * 864e5 && Date.parse(i.due) < now + 75 * 864e5)))
     .sort((a, b) => (Date.parse(a.due) || 9e15) - (Date.parse(b.due) || 9e15)).slice(-300);
+  const L = [];
   for (const i of its) {
     const done = S.done[i.id] || i.submitted, late = i.due && Date.parse(i.due) < now;
-    L.push(`- ${i.title} | ${courseName(i.course)} | due ${askDay(i.due)} | ${kindOf(i) === 'test' ? 'test/quiz' : 'homework'} | ${done ? 'done' : late ? 'overdue' : 'to do'}${i.module ? ' | module: ' + i.module : ''}${i.ctx ? ' | assigned in class ' + i.ctx.replace(/^([\d/]+): /, 'on $1 with: ') : ''}${i.type === 'doc' ? ' | from the teacher\'s schedule doc' : ''}${i.note ? ' | note: ' + String(i.note).slice(0, 160) : ''}${i.raw && i.raw !== i.title ? ' | full name: ' + i.raw : ''}`);
+    L.push(`- ${i.raw && i.type === 'doc' ? i.raw : i.title} | ${courseName(i.course)} | due ${askDay(i.due)} | ${kindOf(i) === 'test' ? 'test/quiz' : 'homework'} | ${done ? 'done' : late ? 'past due' : 'to do'}${i.ctx ? ' | assigned in class ' + i.ctx.replace(/^([\d/]+): /, 'on $1 with: ') : ''}${i.type === 'doc' ? ' | from the schedule doc' : ''}${i.module ? ' | module: ' + i.module : ''}${i.note ? ' | note: ' + String(i.note).slice(0, 160) : ''}${i.raw && i.raw !== i.title && i.type !== 'doc' ? ' | full name: ' + i.raw : ''}`);
   }
-  if (!its.length) L.push('(nothing)');
-  const gs = (S.cache?.grades || []).filter(g => !S.hiddenClasses[g.course]).slice(0, 40);
-  if (gs.length) { L.push('', 'RECENT GRADES:'); for (const g of gs) L.push(`- ${g.title} | ${courseName(g.course)} | ${scoreText(g)} | graded ${askDay(g.at)}`); }
-  const an = anns().slice(0, 12);
-  if (an.length) { L.push('', 'ANNOUNCEMENTS (last 7 days):'); for (const a of an) L.push(`- ${courseName(a.course)}: ${a.title}: ${String(a.text || '').replace(/\s+/g, ' ').slice(0, 220)}`); }
-  return L.join('\n').slice(0, 22000);
+  const gs = (S.cache?.grades || []).filter(g => inCls(g.course) && !S.hiddenClasses[g.course]).slice(0, 30).map(g => `- ${g.title} | ${courseName(g.course)} | ${scoreText(g)} | graded ${askDay(g.at)}`);
+  const an = anns().filter(a => inCls(a.course)).slice(0, 10).map(a => `- ${courseName(a.course)}: ${a.title}: ${String(a.text || '').replace(/\s+/g, ' ').slice(0, 200)}`);
+  // Fill a fixed budget, most useful first, so nothing important gets cut off.
+  let left = 23000; const take = (t, max) => { t = t.slice(0, Math.min(max, Math.max(0, left))); left -= t.length; return t; };
+  const parts = [head.join('\n'), hint && take(hint, 6000), docs.length && take('TEACHER SCHEDULE DOCS:\n' + docs.join('\n\n'), 9000)];
+  const gT = gs.length ? 'RECENT GRADES:\n' + gs.join('\n') : '', aT = an.length ? 'ANNOUNCEMENTS (last 7 days):\n' + an.join('\n') : '';
+  left -= Math.min(gT.length, 2500) + Math.min(aT.length, 2000);
+  let iT = 'ASSIGNMENTS AND TESTS IN CHECKLIST (title | class | due | type | status | extra):\n' + (L.length ? L.join('\n') : '(nothing)');
+  if (iT.length > left) { const keep = []; let n = 90; for (const l of L.slice().reverse()) { if (n + l.length + 1 > left) break; keep.unshift(l); n += l.length + 1; } iT = 'ASSIGNMENTS AND TESTS IN CHECKLIST (title | class | due | type | status | extra; older ones left out):\n' + keep.join('\n'); }
+  parts.push(iT, gT.slice(0, 2500), aT.slice(0, 2000));
+  return parts.filter(Boolean).join('\n\n');
 }
 function askFind(name) {
-  const n = name.trim().toLowerCase(), its = allItems().filter(i => !S.hidden[i.id]);
+  const n = name.trim().replace(/^HW\s*:\s*/i, '').toLowerCase(), its = allItems().filter(i => !S.hidden[i.id]);
   return its.find(i => i.title.toLowerCase() === n) || its.find(i => (i.raw || '').toLowerCase() === n)
     || (n.length > 5 && its.find(i => i.title.toLowerCase().includes(n) || (i.title.length > 6 && n.includes(i.title.toLowerCase())))) || null;
 }
 function askFmt(t) {
-  const link = name => { const it = askFind(name); return it ? `<button class="askit" data-askit="${esc(it.id)}" style="--cc:${colorFor(it.course)}" title="Open">${esc(it.title)}</button>` : `<b>${esc(name)}</b>`; };
+  const link = name => { const it = askFind(name); return it ? `<button class="askit" data-askit="${esc(it.id)}" style="--cc:${colorFor(it.course)}" title="Open ${esc(it.title)}">${esc(name.trim())}</button>` : `<b>${esc(name)}</b>`; };
   const inline = x => x.split(/(\[\[[^\]]+\]\])/).map(p => /^\[\[/.test(p) ? link(p.slice(2, -2)) : esc(p).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')).join('');
   let h = '', ul = false;
   for (const ln of String(t).split('\n')) {
@@ -5411,7 +5462,7 @@ async function askSend(q) {
   askLog.push({role: 'user', content: q}); askBusy = true; $('#askQ').value = ''; askGrow(); renderAsk();
   let msg;
   try {
-    const r = await api('srv', 'POST', 'ask', JSON.stringify({question: q, context: askContext(), history}));
+    const r = await api('srv', 'POST', 'ask', JSON.stringify({question: q, context: askContext(q + ' ' + history.filter(m => m.role === 'user').map(m => m.content).join(' ')), history}));
     const j = (() => { try { return JSON.parse(r.body || '{}'); } catch (e) { return {}; } })();
     msg = r.status === 200 ? {role: 'assistant', content: j.answer, left: j.left} : {role: 'assistant', err: true, content: j.error || (r.status === 0 ? 'You\'re offline. Try again when you\'re connected.' : r.status === 404 ? 'Ask isn\'t on the server yet. Try again in a few minutes.' : 'Ask had a problem (' + r.status + '). Try again.')};
   } catch (e) { msg = {role: 'assistant', err: true, content: 'Ask had a problem. Try again.'}; }

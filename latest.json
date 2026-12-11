@@ -1,6 +1,6 @@
 {
-  "version": "2.8.3",
+  "version": "2.9.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "e46c0e213f22dc50c89a9357422b94551b1c7b933b075e5cabb9da427b5e7093",
-  "notes": "Phone app: fixed the top of the page sitting under the clock and battery when opened from the home screen."
+  "sha256": "06640f16745ffe27778ad4fc6799c7ddaca3f29a4f9e6077a6c4a95063054309",
+  "notes": "New: a guided tour of where everything is (Settings \u2192 Help \u2192 Take the tour). The phone app now opens instantly and works offline, showing your last list and syncing check-offs when you're back. New setup page for friends, including a phone-only option for anyone without a Windows PC."
 }

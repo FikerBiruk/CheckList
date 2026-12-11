@@ -72,6 +72,12 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
   <symbol id="i-phone" viewBox="0 0 16 16"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5"/><path d="M7 12.5h2"/></symbol>
   <symbol id="i-pc" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="9" rx="1"/><path d="M5.5 14.5h5M8 11.5v3"/></symbol>
   <symbol id="i-grade" viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.8 4.2.6-3 3 .7 4.2L8 11.4l-3.8 2 .7-4.2-3-3 4.2-.6z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5V3A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 16 16"><path d="M8 10V1.8M5.2 4.4L8 1.6l2.8 2.8"/><path d="M5.5 6.5H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-1.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8.2M4.8 7.2L8 10.4l3.2-3.2M2.5 13.5h11"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 16 16"><rect x="2" y="2" width="4.5" height="4.5" rx=".6"/><rect x="9.5" y="2" width="4.5" height="4.5" rx=".6"/><rect x="2" y="9.5" width="4.5" height="4.5" rx=".6"/><path d="M9.5 9.5h1.8v1.8M14 9.5v.1M12.2 12.2H14V14M9.5 13v1"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3"/><path d="M10.6 5.4L9.2 9.2 5.4 10.6l1.4-3.8z"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 16 16"><path d="M1.8 6.2a9 9 0 0 1 3-1.8M7 3.9a9 9 0 0 1 7.2 2.3M4 8.6a5.5 5.5 0 0 1 2.3-1.3M9.8 7.6A5.5 5.5 0 0 1 12 8.6M6.3 11a2.4 2.4 0 0 1 3.4 0M2.5 2l11 12"/></symbol>
   <symbol id="i-ask" viewBox="0 0 16 16"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/><path d="M5.5 6.5h5M5.5 8.5h3"/></symbol>
   <symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3.5M4 7.5l4-4 4 4"/></symbol>
   <symbol id="i-timer" viewBox="0 0 16 16"><circle cx="8" cy="9" r="5.5"/><path d="M8 9V6.2M6.5 1.5h3M12.3 4.2l1-1"/></symbol>
@@ -905,6 +911,59 @@ body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none}
 }
 
 
+
+/* setup page */
+.setup{max-width:560px;margin:0 auto;padding:40px 4px 64px}
+.su-hero{text-align:center;margin-bottom:24px}
+.su-logo{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:18px;background:color-mix(in srgb,var(--acc) 14%,transparent);margin-bottom:14px}
+.su-logo .lg{width:40px;height:40px;color:var(--acc)}
+.su-hero h1{font:650 30px/36px var(--disp);letter-spacing:-.02em;margin:0 0 6px;display:block}
+.su-hero p{color:var(--t2);margin:0 auto;max-width:400px;font-size:15px;line-height:22px}
+.su-seg{display:flex;width:100%;margin:0 0 10px;border-radius:10px;padding:3px}.su-seg button{flex:1;height:36px;border-radius:8px;font-weight:600}
+.su-why{color:var(--t2);font-size:13px;line-height:19px;margin:0 0 6px;text-align:center}
+.setup #wMsg{text-align:center;min-height:0;margin:6px 0}
+.su-steps{list-style:none;margin:20px 0 0;padding:0;counter-reset:none}
+.su-step{position:relative;display:flex;gap:16px;padding:0 0 26px}
+.su-step:not(:last-child)::before{content:'';position:absolute;left:15px;top:36px;bottom:4px;width:2px;border-radius:2px;background:var(--div)}
+.su-n{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--onacc);font:650 15px/1 var(--disp);font-variant-numeric:tabular-nums}
+.su-b{flex:1;min-width:0;padding-top:4px}
+.su-b h3{font:600 17px/24px var(--disp);margin:0 0 4px}
+.su-b p{color:var(--t2);margin:0 0 10px;font-size:14px;line-height:21px}
+.su-b b{color:var(--t1)}
+.su-b .fl{margin-top:10px}
+.su-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}.su-row .tb{flex:1;min-width:0}
+.su-row .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--t1)}.su-row .btn.acc{color:var(--onacc)}.su-row .btn svg{width:16px;height:16px}
+.su-hint{display:block;color:var(--t3);font-size:12px;line-height:17px;margin-top:8px}
+.su-key{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:6px;background:var(--sub);color:var(--t1);font-weight:600;white-space:nowrap;vertical-align:1px}.su-key svg{width:14px;height:14px}
+.su-mock{display:inline-flex;flex-direction:column;align-items:center;gap:8px;padding:12px 16px 10px;border:1px solid var(--div);border-radius:12px;background:var(--layer,var(--base))}
+.su-mrow{display:flex;align-items:center;gap:8px;font-size:13px;width:100%}.su-mrow svg{width:16px;height:16px;color:var(--t2)}
+.su-on{margin-left:auto;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font-size:11px;font-weight:700}
+.su-qr{padding:4px;background:#fff;border-radius:8px;line-height:0}.su-qr svg{display:block}
+.su-mock small{color:var(--t3);font-size:11px}
+.su-more{margin-top:12px;border-top:1px solid var(--div);padding-top:10px}
+.su-more summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;list-style:none;padding:4px 0}.su-more summary::-webkit-details-marker{display:none}
+.su-more[open] summary{margin-bottom:6px}
+body:has(#app.first) #tabs{display:none}
+.mob .setup{padding:calc(24px + var(--sat)) 2px 40px}
+
+/* guided tour */
+#tour{position:fixed;inset:0;z-index:200;opacity:0;transition:opacity .2s}#tour.on{opacity:1}#tour[hidden]{display:none}
+.tour-hole{position:fixed;border-radius:12px;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 80%,#fff),0 0 0 200vmax rgb(8 10 14/.62);transition:left .35s cubic-bezier(.3,.9,.3,1),top .35s cubic-bezier(.3,.9,.3,1),width .35s cubic-bezier(.3,.9,.3,1),height .35s cubic-bezier(.3,.9,.3,1),border-radius .35s;pointer-events:none}
+#tour.center .tour-hole{box-shadow:0 0 0 200vmax rgb(8 10 14/.62)}
+.tour-card{position:fixed;width:340px;max-width:calc(100vw - 24px);padding:14px 16px 14px;border-radius:16px;background:var(--sheet,var(--base));border:1px solid var(--sheetStroke,var(--div));box-shadow:0 20px 50px rgb(0 0 0/.35);transition:left .35s cubic-bezier(.3,.9,.3,1),top .35s cubic-bezier(.3,.9,.3,1),bottom .35s cubic-bezier(.3,.9,.3,1);animation:tourIn .3s cubic-bezier(.2,.8,.2,1)}
+.mob .tour-card{width:auto;max-width:none}
+@keyframes tourIn{from{opacity:0;transform:translateY(6px)}}
+.tour-top{display:flex;align-items:center;margin:-4px -8px 2px 0}.tour-step{flex:1;color:var(--acc);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.tour-card h3{font:650 18px/24px var(--disp);margin:0 0 4px}
+.tour-card p{color:var(--t2);margin:0 0 14px;font-size:14px;line-height:21px}
+.tour-foot{display:flex;align-items:center;gap:8px}.tour-dots{flex:1;display:flex;gap:5px;flex-wrap:wrap}
+.tour-dots i{width:6px;height:6px;border-radius:3px;background:var(--div);transition:width .25s,background .25s}.tour-dots i.past{background:color-mix(in srgb,var(--acc) 45%,var(--div))}.tour-dots i.on{width:18px;background:var(--acc)}
+.tour-foot .btn[hidden]{display:none}
+.tour-offer{position:fixed;z-index:70;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:min(520px,calc(100vw - 24px));padding:12px 12px 12px 14px;border-radius:14px;background:var(--sheet,var(--base));border:1px solid var(--sheetStroke,var(--div));box-shadow:0 14px 40px rgb(0 0 0/.25);animation:tourIn .3s cubic-bezier(.2,.8,.2,1)}
+.tour-offer>div{flex:1;min-width:0;display:flex;flex-direction:column}.tour-offer b{font-size:14px}.tour-offer small{color:var(--t2);font-size:12px}
+.tour-oi{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc);flex:none}.tour-oi svg{width:20px;height:20px}
+.mob .tour-offer{bottom:calc(84px + env(safe-area-inset-bottom));flex-wrap:wrap}.mob .tour-offer>div{flex-basis:calc(100% - 52px)}.mob .tour-offer .btn{flex:1}
+@media (prefers-reduced-motion:reduce){.tour-hole,.tour-card{transition:none;animation:none}}
 /* Checky + timer dock */
 .head{flex-wrap:wrap;row-gap:8px}.head .hb{flex:1 1 240px;min-width:0}
 .head h1{white-space:nowrap;min-width:0}.head h1>span,.head h1{overflow:hidden;text-overflow:ellipsis}
@@ -3208,6 +3267,20 @@ if (WEB) {
       LS('cl_sync', JSON.stringify({id, key})); return {ok: true};
     },
     srv: (method, path, body) => pair() ? srv(pair(), method, path, body) : Promise.reject(new Error('Sync isn\'t set up')),
+    // Phone only: make an account and give it the Canvas token, then check that Canvas accepts it.
+    webJoin: async (base, token) => {
+      let r = await fetch(`${location.origin}/api/account`, {method: 'POST', cache: 'no-store'}).catch(() => null);
+      if (!r || !r.ok) return {ok: false, error: r ? 'Couldn\'t set up an account right now. Try again in a minute.' : 'Couldn\'t reach the CheckList server. Check your connection.'};
+      const p = await r.json();
+      const k = await srv(p, 'PUT', 'canvas-key', JSON.stringify({base, token}));
+      const t = k.status === 204 ? await srv(p, 'POST', 'refresh') : k;
+      if (t.status !== 200) {
+        await srv(p, 'DELETE', 'account');
+        const why = (() => { try { return JSON.parse(t.body || '{}').error; } catch (e) { return ''; } })();
+        return {ok: false, error: t.status === 0 ? 'Couldn\'t reach the CheckList server. Check your connection.' : why === 'token' || t.status === 400 ? 'Canvas didn\'t accept that token. Make a new one and paste the whole thing.' : 'Couldn\'t reach Canvas. Check the address and try again.'};
+      }
+      LS('cl_sync', JSON.stringify(p)); return {ok: true};
+    },
     openUrl: u => { window.open(u, '_blank', 'noopener'); return true; },
     notify: (t, b) => { try { if (window.Notification && Notification.permission === 'granted') new Notification(t, {body: b, icon: 'icon-192.png'}); } catch (e) {} return true; },
     setClip: t => navigator.clipboard.writeText(t).then(() => true),
@@ -3712,7 +3785,9 @@ function annHTML() {
 function barsHTML() {
   let h = '';
   if (updReady) h += `<div class="bar info">${ico('update')}<div class="bt"><b>Update ready</b>CheckList ${esc(updReady.version)} is downloaded.${updReady.notes ? ' ' + esc(updReady.notes) : ''}</div><button class="btn acc" data-act="restart">Restart now</button></div>`;
-  if (refreshErr) h += `<div class="bar err">${ico('err')}<div class="bt"><b>Couldn't refresh</b>${esc(refreshErr)}</div>${/token/i.test(refreshErr) ? '<button class="btn" data-view="settings">Settings</button>' : ''}<button class="btn" data-act="retry">Try again</button></div>`;
+  if (WEB && swUpdated) h += `<div class="bar info">${ico('sync')}<div class="bt"><b>CheckList was updated</b>Reload to get the newest version.</div><button class="btn acc" id="swReload">Reload</button></div>`;
+  if (WEB && offline) h += `<div class="bar info">${ico('offline')}<div class="bt"><b>You're offline</b>${S.cache?.checked || S.cache?.at ? 'Showing your list from ' + esc(new Date(S.cache.checked || S.cache.at).toLocaleString('en-US', {weekday: 'short', hour: 'numeric', minute: '2-digit'})) + '. ' : ''}Checking things off still works and syncs when you're back.</div></div>`;
+  else if (refreshErr) h += `<div class="bar err">${ico('err')}<div class="bt"><b>Couldn't refresh</b>${esc(refreshErr)}</div>${/token/i.test(refreshErr) ? '<button class="btn" data-view="settings">Settings</button>' : ''}<button class="btn" data-act="retry">Try again</button></div>`;
   for (const v of Object.values(S.schedules || {})) if (v.mismatch) h += `<div class="bar warn">${ico('warn')}<div class="bt"><b>Check ${esc(v.name)}</b>It's connected to a doc titled "${esc(v.docTitle)}", which looks like a different class.</div><button class="btn" data-view="settings" data-goto="sched">Fix it</button></div>`;
   if (S.needsSignIn && linkedIds().length) h += `<div class="bar warn">${ico('warn')}<div class="bt"><b>Google signed you out</b>Sign in again so your teacher schedules keep updating.</div><button class="btn" data-gsign="1">Sign in</button></div>`;
   for (const [id, v] of Object.entries(S.schedules || {})) {
@@ -4559,7 +4634,7 @@ window.__docClosed = () => { if (pendingConnect) snack('The Google window was cl
 window.__docFailed = () => { S.syncErr = 'Couldn\'t load the doc. Check your internet.'; saveState(); if (S.view === 'settings') refreshSettings(); };
 
 /* ---------- sync across devices (through a private GitHub repo) ---------- */
-const SYNC_SKIP = new Set(['timer','gradeNotified','modCache','pushTipDone','view','navCompact','cache','lastNotified','seenToday','importMigrated','googleOk','needsSignIn','syncAt','syncErr','navClassesOpen','syncBase','syncOkAt','syncFirst','canvasUp','lastParty']);
+const SYNC_SKIP = new Set(['tourSeen','timer','gradeNotified','modCache','pushTipDone','view','navCompact','cache','lastNotified','seenToday','importMigrated','googleOk','needsSignIn','syncAt','syncErr','navClassesOpen','syncBase','syncOkAt','syncFirst','canvasUp','lastParty']);
 const UI_LOCAL = ['zoom','closeToTray','quickKey','nav'];
 let syncing = false, syncAgain = false, syncErrMsg = '', waitingFresh = false;
 function syncView(st) {
@@ -4671,9 +4746,12 @@ function useCanvas(A, B, G) {
   return true;
 }
 // The phone reads Canvas through the sync server, which keeps the phone's Canvas key.
+let offline = false, swUpdated = false;
 async function phoneRefresh(quiet) {
+  if (!navigator.onLine) { offline = true; render(); stampIt(); return; }
+  offline = false;
   const [a, b, g] = await Promise.all([srvGet('canvas').catch(e => ({err: e})), srvGet('pc-canvas').catch(e => ({err: e})), srvGet('grades').catch(e => ({err: e}))]);
-  if (a.err && b.err) throw a.err;
+  if (a.err && b.err) { const r0 = await api('srv', 'GET', 'canvas-key').catch(() => ({status: 0})); if (r0.status === 0) { offline = true; render(); stampIt(); return; } throw a.err; }
   const fresh = Math.max(a.data?.at || 0, b.data?.at || 0);
   if (useCanvas(a.data, b.data, g.data)) { pruneOld(); saveState(); render(); }
   if (!quiet || Date.now() - fresh > 10 * 6e4) {
@@ -4740,6 +4818,17 @@ document.addEventListener('click', async e => {
   if (e.target.closest('[data-pushtipx]')) { S.pushTipDone = 1; saveState(); render(); }
   if (e.target.closest('#pushTest')) { const r = await api('srv', 'POST', 'push-test').catch(() => ({status: 0})); snack(r.status === 200 && JSON.parse(r.body).sent ? 'Sent. It should show up in a few seconds.' : 'Couldn\'t send it. Try turning notifications off and on.'); }
 });
+// Phone app: keep a copy of the app on the phone (opens instantly, works offline) and say when there's an update.
+function webHelper() {
+  // On iPhone, a home-screen app doesn't share storage with Safari. Keeping the code in the address means Add to Home Screen stays connected.
+  api('syncCode').then(c => { if (c && !standalone() && !location.hash.includes(c)) history.replaceState(null, '', location.pathname + location.search + '#pair=' + c); }).catch(() => {});
+  if (!WEB || !('serviceWorker' in navigator) || location.protocol !== 'https:' && location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') return;
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn(e));
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data?.updated && !swUpdated) { swUpdated = true; render(); } });
+  addEventListener('online', () => { if (offline) { offline = false; syncNow(); refresh(true); } });
+  addEventListener('offline', () => { offline = true; render(); });
+  document.addEventListener('click', e => { if (e.target.closest('#swReload')) location.reload(); });
+}
 function initPush() {
   if (!WEB || !('serviceWorker' in navigator)) return;
   navigator.serviceWorker.addEventListener('message', e => { if (e.data?.go && VIEWS[e.data.go]) go(e.data.go); });
@@ -5206,6 +5295,8 @@ function settingsHTMLAll() {
   const opts = classOptions(); opts.delete('personal');
   const sch = Object.entries(S.schedules || {});
   return `<div class="settings fadein">
+  <h2>Help</h2>
+  <div class="sc">${ico('compass')}<div class="sb">Tour<small>A quick walk through where everything is</small></div><button class="btn" id="tourGo">Take the tour</button></div>
   <h2>Personalize</h2>
   <div class="sc">${ico('sun')}<div class="sb">Theme<small>${WEB ? 'Follow your phone' : 'Follow Windows'}, or pick one</small></div>${seg('theme', [['system','System'],['light','Light'],['dark','Dark']])}</div>
   <div class="sc col"><div style="display:flex;align-items:center;gap:16px">${ico('palette')}<div class="sb">Accent color<small>Used for buttons, checkmarks and highlights</small></div></div>
@@ -5354,17 +5445,174 @@ $('#list').addEventListener('paste', e => {
 });
 $('#bars').addEventListener('click', e => { if (e.target.closest('[data-gsign]') && linkedIds()[0]) connectDoc(linkedIds()[0]); const sz = e.target.closest('[data-snooze]'); if (sz && S.schedules[sz.dataset.snooze]) { S.schedules[sz.dataset.snooze].snooze = Date.now() + 3 * 864e5; saveState(); render(); } });
 
+
+
+/* ---------- guided tour ---------- */
+const TOUR_PC = [
+  {title: 'Welcome to CheckList', text: 'A quick look at where everything is. It takes about a minute, and you can leave any time.'},
+  {sel: '#nav', side: 'right', title: 'Your views', text: 'Today, Plan, Assignments, Tests, Grades and more. Your classes are listed underneath: click one to see just that class.'},
+  {sel: '#list .row .ck', view: 'today', title: 'Check things off', text: 'Click the circle when you finish something. It moves to Completed, and you can undo it.'},
+  {sel: '#list .row', view: 'today', pad: 2, title: 'Open anything', text: 'Click an assignment for details, a reminder, notes, a new name, or to open it in Canvas.'},
+  {sel: '#list .row .grip', view: 'today', title: 'Put Today in order', text: 'Drag by the handle to line things up the way you\'ll do them.'},
+  {sel: '#addH', title: 'Add your own', text: 'Add homework, a test or anything else. Type it the way you\'d say it, like "bio lab friday 3pm". Shortcut: N.'},
+  {sel: '#askH', title: 'Ask Checky', text: 'Ask about your work, like "what\'s on the chapter 6 HW check?", or tell it what to do: "cross off p. 338". Shortcut: A.'},
+  {sel: '#timerH', title: 'Focus timer', text: 'Give an assignment a time limit. It can go full screen with your list on the side. Shortcut: T.'},
+  {sel: '#refresh', title: 'Refresh', text: 'CheckList checks Canvas on its own. Click here to check right now. Shortcut: R.'},
+  {sel: '#miniB', title: 'Mini mode', text: 'Shrinks CheckList to a small window that stays on top while you work.'},
+  {sel: '#nav [data-view="docs"]', side: 'right', title: 'From teachers', text: 'Link a teacher\'s schedule doc and its homework and tests show up with everything else. Checky can read it too.'},
+  {sel: '#navSet', side: 'right', title: 'Settings', text: 'Colors, reminders, syncing with your phone, and this tour if you want it again.'},
+  {title: 'You\'re all set', text: 'That\'s everything. Check something off to get started.', last: true},
+];
+const TOUR_PHONE = [
+  {title: 'Welcome to CheckList', text: 'A quick look at where everything is. It takes about a minute, and you can leave any time.'},
+  {sel: '#tabs', title: 'Sections', text: 'Today, To Do, Plan, Grades and Inbox. Inbox has announcements and your teachers\' docs.'},
+  {sel: '#list .row .ck', view: 'today', title: 'Check things off', text: 'Tap the circle when you finish something.'},
+  {sel: '#list .row', view: 'today', pad: 2, title: 'Open anything', text: 'Tap an assignment for details, reminders and notes. On Today, press and hold one to drag it into a new order.'},
+  {sel: '#askH', title: 'Ask Checky', text: 'Ask about your work, or tell it what to do: "cross off p. 338", "remind me about the lab at 7".'},
+  {sel: '#timerH', title: 'Focus timer', text: 'Give an assignment a time limit so it doesn\'t eat your whole night.'},
+  {sel: '#addH', title: 'Add your own', text: 'Add homework, a test or anything else. Type it the way you\'d say it, like "bio lab friday 3pm".'},
+  {sel: '#gearH', title: 'Settings', text: 'Colors, notifications, and this tour if you want it again.'},
+  {title: 'Pull, swipe, done', text: 'Pull down on a list to check Canvas. Swipe in from the left edge to close a page. That\'s it!', last: true},
+];
+let tourI = -1, tourSteps = [], tourBack = null;
+function tourStart() {
+  if ($('#ask') && !$('#ask').hidden) $('#ask').hidden = true;
+  if (typeof closeDetails === 'function' && $('#drawer .drawer')) closeNow?.();
+  tourBack = S.view;
+  if (S.view !== 'today') go('today');
+  // Leave out parts this device doesn't have (like mini mode in a browser), so the count is right.
+  tourSteps = (isMob() ? TOUR_PHONE : TOUR_PC).filter(st => !st.sel || st.view || tourVisible($(st.sel)));
+  S.tourSeen = 1; saveState(true);
+  $('#tourOffer')?.remove();
+  let t = $('#tour');
+  if (!t) {
+    document.body.insertAdjacentHTML('beforeend', `<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tourT"><div class="tour-hole"></div><div class="tour-card"><div class="tour-top"><span class="tour-step" id="tourN"></span><button class="ibtn tour-x" id="tourX" aria-label="End tour" title="End tour (Esc)">${ico('close')}</button></div><h3 id="tourT"></h3><p id="tourP"></p><div class="tour-foot"><div class="tour-dots" id="tourDots" aria-hidden="true"></div><button class="btn" id="tourPrev">Back</button><button class="btn acc" id="tourNext">Next</button></div></div></div>`);
+    t = $('#tour');
+    $('#tourX').onclick = tourEnd; $('#tourPrev').onclick = () => tourGo(tourI - 1, -1); $('#tourNext').onclick = () => tourSteps[tourI]?.last ? tourEnd() : tourGo(tourI + 1, 1);
+    t.addEventListener('click', e => { if (e.target === t || e.target.classList.contains('tour-hole')) tourGo(tourI + 1, 1); });
+    t.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); tourEnd(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); $('#tourNext').click(); } else if (e.key === 'ArrowLeft' && tourI > 0) { e.preventDefault(); tourGo(tourI - 1, -1); }
+    });
+    addEventListener('resize', () => { if (tourI >= 0) tourPlace(); });
+  }
+  t.hidden = false; requestAnimationFrame(() => t.classList.add('on'));
+  tourGo(0, 1);
+}
+const tourVisible = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[hidden]'); };
+function tourGo(i, dir) {
+  while (i >= 0 && i < tourSteps.length) {
+    const st = tourSteps[i];
+    if (st.view && S.view !== st.view) go(st.view);
+    if (!st.sel || tourVisible($(st.sel))) break;
+    i += dir || 1;
+  }
+  if (i < 0) i = 0; if (i >= tourSteps.length) return tourEnd();
+  tourI = i;
+  const st = tourSteps[i], shown = tourSteps.filter(x => !x.sel || tourVisible($(x.sel)) || x.view);
+  $('#tourT').textContent = st.title; $('#tourP').textContent = st.text;
+  $('#tourN').textContent = `${i + 1} of ${tourSteps.length}`;
+  $('#tourDots').innerHTML = tourSteps.map((_, j) => `<i class="${j === i ? 'on' : j < i ? 'past' : ''}"></i>`).join('');
+  $('#tourPrev').hidden = i === 0; $('#tourNext').textContent = st.last ? 'Done' : i === 0 ? 'Show me' : 'Next';
+  const el = st.sel && $(st.sel); if (el) el.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  $('#tour').classList.toggle('center', !el);
+  requestAnimationFrame(() => { tourPlace(); $('#tourNext').focus({preventScroll: true}); });
+}
+function tourPlace() {
+  const st = tourSteps[tourI], el = st?.sel && $(st.sel), hole = $('#tour .tour-hole'), card = $('#tour .tour-card');
+  const W = innerWidth, H = innerHeight, mob = isMob();
+  if (!el) { hole.style.cssText = `left:${W / 2}px;top:${H / 2}px;width:0;height:0`; card.style.cssText = mob ? 'left:16px;right:16px;top:50%;transform:translateY(-50%)' : `left:${(W - 340) / 2}px;top:${Math.max(24, H / 2 - 110)}px`; return; }
+  const r = el.getBoundingClientRect(), pad = st.pad ?? 6, rad = parseFloat(getComputedStyle(el).borderRadius) || 10;
+  const x = Math.max(4, r.left - pad), y = Math.max(4, r.top - pad), w = Math.min(W - 8, r.width + pad * 2), h = Math.min(H - 8, r.height + pad * 2);
+  hole.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${Math.min(rad + pad, 22)}px`;
+  if (mob) { const below = y + h / 2 < H / 2; card.style.cssText = below ? `left:12px;right:12px;top:${Math.min(y + h + 12, H - 220)}px` : `left:12px;right:12px;bottom:${Math.max(H - y + 12, 12)}px`; return; }
+  const cw = 340, ch = card.offsetHeight || 190, gap = 14;
+  let cx, cy;
+  if (st.side === 'right' && x + w + gap + cw < W) { cx = x + w + gap; cy = Math.min(Math.max(12, r.top + Math.min(r.height, 160) / 2 - ch / 2), H - ch - 12); }
+  else if (y + h + gap + ch < H) { cy = y + h + gap; cx = Math.min(Math.max(12, x + w / 2 - cw / 2), W - cw - 12); }
+  else { cy = Math.max(12, y - gap - ch); cx = Math.min(Math.max(12, x + w / 2 - cw / 2), W - cw - 12); }
+  card.style.cssText = `left:${cx}px;top:${cy}px`;
+}
+function tourEnd() {
+  const t = $('#tour'); if (!t) return; tourI = -1; t.classList.remove('on');
+  setTimeout(() => { t.hidden = true; }, 220);
+  if (tourBack && VIEWS[tourBack] && tourBack !== S.view && tourBack !== 'settings') go(tourBack);
+}
+// New here? Offer the tour once on each device.
+function tourOffer() {
+  if (S.tourSeen || $('#tourOffer') || $('#app').classList.contains('first') || !allItems().length) return;
+  document.body.insertAdjacentHTML('beforeend', `<div id="tourOffer" class="tour-offer" role="dialog" aria-label="Take the tour"><span class="tour-oi">${ico('compass')}</span><div><b>New to CheckList?</b><small>See where everything is. About a minute.</small></div><button class="btn" id="tourNo">Not now</button><button class="btn acc" id="tourYes">Show me</button></div>`);
+  $('#tourYes').onclick = tourStart; $('#tourNo').onclick = () => { S.tourSeen = 1; saveState(true); $('#tourOffer').remove(); };
+}
+
+/* ---------- setup page for new people (phone and browser) ---------- */
+const EXE_URL = 'https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe';
+let suPath = null;
+// A made-up code that looks like a QR code (it's just a picture).
+function suQR() {
+  const n = 21, on = (x, y) => {
+    for (const [ox, oy] of [[0, 0], [14, 0], [0, 14]]) { const a = x - ox, b = y - oy; if (a >= 0 && a < 7 && b >= 0 && b < 7) return a === 0 || a === 6 || b === 0 || b === 6 || (a >= 2 && a <= 4 && b >= 2 && b <= 4); if (a >= -1 && a <= 7 && b >= -1 && b <= 7) return false; }
+    return ((x * 73 + y * 151 + x * y * 7) % 11) < 5;
+  };
+  let h = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (on(x, y)) h += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`;
+  return `<svg viewBox="-1 -1 23 23" width="96" height="96" aria-hidden="true"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><g fill="#111">${h}</g></svg>`;
+}
+function setupPage(err) {
+  const mobile = matchMedia('(max-width: 700px)').matches || /iP(hone|od)|Android/.test(navigator.userAgent);
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  suPath = suPath || 'pc';
+  const step = (n, title, body, extra = '') => `<li class="su-step"><span class="su-n" aria-hidden="true">${n}</span><div class="su-b"><h3>${title}</h3>${body}${extra}</div></li>`;
+  const qr = `<div class="su-mock" aria-hidden="true"><div class="su-mrow">${ico('sync')}<b>Sync</b><span class="su-on">On</span></div><div class="su-qr">${suQR()}</div><small>Scan with your phone's camera</small></div>`;
+  const homeStep = n => home ? '' : step(n, 'Put it on your home screen', ios
+    ? `<p>In Safari, tap <span class="su-key">${ico('share')} Share</span> at the bottom, then <b>Add to Home Screen</b>. Open CheckList from your home screen from now on. That's how it can send you notifications.</p>`
+    : mobile ? `<p>Open your browser menu <span class="su-key">⋮</span> and tap <b>Install app</b> or <b>Add to Home screen</b>.</p>`
+    : `<p>On your phone, open the link from step ${n - 1} and add it to your home screen so it works like an app.</p>`);
+  const codeBox = `<details class="su-more"${err ? ' open' : ''}><summary>Can't scan? Paste the setup code instead</summary><p>In CheckList on your PC, Settings → Sync → <b>Copy setup code</b>, then send it to your phone.</p>
+    <div class="su-row"><input class="tb" id="wCode" placeholder="Setup code" spellcheck="false" autocomplete="off" aria-label="Setup code"><button class="btn acc" id="wGo">Connect</button></div></details>`;
+  const pcSteps = step(1, 'Install CheckList on a Windows PC', `<p>Open it and paste a Canvas access token when it asks. It shows you how to make one.</p>`,
+      mobile ? `<div class="su-row"><button class="btn" id="suCopyExe">${ico('copy')}Copy download link</button></div><small class="su-hint">Send the link to your PC, or go to github.com/FikerBiruk/CheckList.</small>` : `<div class="su-row"><a class="btn acc" href="${EXE_URL}" id="suDl">${ico('download')}Download for Windows</a></div><small class="su-hint">Windows may ask if you trust it. Click <b>More info → Run anyway</b>.</small>`)
+    + step(2, 'Turn on sync', `<p>In CheckList on your PC, open <b>Settings → Sync</b> and click <b>Turn on sync</b>. A code shows up.</p>`, qr)
+    + step(3, mobile ? 'Scan it with this phone' : 'Scan it with your phone', `<p>Point your camera at the code and tap the link. CheckList opens already connected.</p>`, codeBox)
+    + (mobile ? homeStep(4) : '');
+  const phSteps = step(1, 'Make a Canvas access token', `<p>Open Canvas in your browser (not the Canvas app). Go to <b>Account → Settings</b>, scroll to <b>Approved Integrations</b>, tap <b>+ New Access Token</b>, name it CheckList and copy the token.</p>`,
+      `<div class="su-row"><a class="btn" id="suCv" target="_blank" rel="noopener" href="https://mcpsmd.instructure.com/profile/settings">Open Canvas settings</a></div>`)
+    + step(2, 'Paste it here', `<label class="fl" for="suBase">Your school's Canvas address</label><input class="tb" id="suBase" value="https://mcpsmd.instructure.com" spellcheck="false" autocomplete="off">
+      <label class="fl" for="suTok">Access token</label><input class="tb" id="suTok" type="password" placeholder="Paste your token" spellcheck="false" autocomplete="off">
+      <div class="su-row"><button class="btn acc" id="suGo">Connect</button></div><small class="su-hint">Your token is stored encrypted on the CheckList server, so it can check Canvas for you. Delete it any time in Settings → Sync.</small>`)
+    + homeStep(3);
+  $('#list').innerHTML = `<div class="setup fadein">
+    <header class="su-hero"><span class="su-logo"><svg class="lg"><use href="#i-logo"/></svg></span><h1>Set up CheckList</h1><p>Your Canvas homework and tests as one to-do list, on your phone and your computer.</p></header>
+    <div class="seg su-seg" role="tablist" aria-label="How do you want to set it up?"><button role="tab" data-supath="pc" aria-selected="${suPath === 'pc'}" aria-pressed="${suPath === 'pc'}">With my Windows PC</button><button role="tab" data-supath="phone" aria-selected="${suPath === 'phone'}" aria-pressed="${suPath === 'phone'}">${mobile ? 'Phone only' : 'Just this browser'}</button></div>
+    <p class="su-why">${suPath === 'pc' ? 'Best if you have a Windows PC: you get the desktop app, teacher docs and everything on your phone too.' : `No Windows PC? Connect Canvas right here. Teacher docs need the PC app, but everything else works.`}</p>
+    <div class="msg ${err ? 'err' : ''}" id="wMsg" role="status">${esc(err || '')}</div>
+    <ol class="su-steps">${suPath === 'pc' ? pcSteps : phSteps}</ol>
+  </div>`;
+  const msg = (t, bad) => { const m = $('#wMsg'); m.className = 'msg' + (bad ? ' err' : ''); m.textContent = t; if (t) m.scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
+  $('#list').querySelectorAll('[data-supath]').forEach(b => b.onclick = () => { suPath = b.dataset.supath; setupPage(''); });
+  $('#suCopyExe')?.addEventListener('click', () => navigator.clipboard.writeText(EXE_URL).then(() => snack('Download link copied'), () => snack(EXE_URL, null, 9000)));
+  $('#suBase')?.addEventListener('input', () => { const b = $('#suBase').value.trim().replace(/\/+$/, ''); if (/^https:\/\/[\w.-]+$/.test(b)) $('#suCv').href = b + '/profile/settings'; });
+  if ($('#wGo')) $('#wGo').onclick = async () => {
+    const c = codeDec($('#wCode').value); if (!c) return msg('That doesn\'t look like a setup code. Copy it again from your PC.', true);
+    $('#wGo').disabled = true; const r = await api('syncSet', c.i, c.k); $('#wGo').disabled = false;
+    if (!r.ok) return msg(r.error, true); location.reload();
+  };
+  if ($('#suGo')) $('#suGo').onclick = async () => {
+    const base = $('#suBase').value.trim().replace(/\/+$/, ''), tok = $('#suTok').value.trim();
+    if (!/^https:\/\/[\w.-]+$/.test(base)) return msg('The address should look like https://mcpsmd.instructure.com', true);
+    if (tok.length < 20) { msg('Paste your whole access token. It\'s a long line of letters and numbers.', true); return $('#suTok').focus(); }
+    $('#suGo').disabled = true; msg('Connecting to Canvas…');
+    const r = await api('webJoin', base, tok).catch(e => ({ok: false, error: e.message}));
+    $('#suGo').disabled = false;
+    if (!r.ok) return msg(r.error, true);
+    location.reload();
+  };
+}
+
 /* ---------- welcome ---------- */
 function showWelcome(err) {
   $('#app').classList.add('first'); $('#head').hidden = true; $('#cmd').hidden = true; $('#bars').innerHTML = '';
-  if (WEB) {
-    $('#list').innerHTML = `<div class="welcome fadein"><svg class="lg"><use href="#i-logo"/></svg><h1>CheckList on your phone</h1><p>Your phone syncs with CheckList on your computer. On your computer, open <b>Settings → Sync → Set up your phone</b> and scan the code with your camera.</p>
-      <label class="fl" for="wCode">Or paste a setup code</label><input class="tb" id="wCode" placeholder="Setup code" spellcheck="false" autocomplete="off">
-      <div class="msg ${err ? 'err' : ''}" id="wMsg" style="margin-top:12px">${esc(err || '')}</div>
-      <button class="btn acc" id="wGo" style="width:100%;margin-top:16px">Connect</button></div>`;
-    $('#wGo').onclick = async () => { const c = codeDec($('#wCode').value); if (!c) { $('#wMsg').className = 'msg err'; $('#wMsg').textContent = 'That doesn\'t look like a setup code.'; return; } const r = await api('syncSet', c.i, c.k); if (!r.ok) { $('#wMsg').className = 'msg err'; $('#wMsg').textContent = r.error; return; } location.reload(); };
-    return;
-  }
+  if (WEB) return setupPage(err);
   $('#list').innerHTML = `<div class="welcome fadein"><svg class="lg"><use href="#i-logo"/></svg><h1>Welcome to CheckList</h1><p>Connect Canvas and your assignments show up here, sorted by class with clean, short names.</p>
     <label class="fl" for="wBase">Canvas address</label><input class="tb" id="wBase" value="${esc(S.base)}" spellcheck="false">
     <label class="fl" for="wTok">Access token</label><input class="tb" id="wTok" type="password" autocomplete="off" placeholder="Paste your token" spellcheck="false">
@@ -5580,6 +5828,7 @@ function openAsk() { $('#ask').hidden = false; renderAsk(); if (!html_mob()) set
 function closeAsk() { $('#ask').hidden = true; $('#askH').focus?.(); }
 const html_mob = () => document.documentElement.classList.contains('mob');
 $('#askH').addEventListener('click', () => $('#ask').hidden ? openAsk() : closeAsk());
+document.addEventListener('click', e => { if (e.target.closest('#tourGo')) tourStart(); });
 $('#askX').addEventListener('click', closeAsk);
 $('#askNew').addEventListener('click', () => { if (askBusy) return; askLog = []; renderAsk(); $('#askQ').focus(); });
 $('#askF').addEventListener('submit', e => { e.preventDefault(); askSend($('#askQ').value); });
@@ -5597,6 +5846,7 @@ $('#askB').addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   const typing = e.target.closest('input,textarea,select,[contenteditable]');
+  if ($('#tour') && !$('#tour').hidden) return;  // the tour handles its own keys
   if (!$('#focus').hidden || timerRinging) return;  // focus mode and the time's-up popup handle their own keys
   if (e.key === 'Escape') {
     if (!$('#fly').hidden) { const f = flyFor; closeFly(); f?.focus(); return; }
@@ -5638,15 +5888,16 @@ async function boot() {
   if (S.ui.quickKey !== 'ctrl+shift+space') api('setHotkey', S.ui.quickKey).catch(() => {});
   if (!(await api('hasToken').catch(() => false))) return showWelcome('');
   if (WEB) {
+    webHelper();
     const want = new URLSearchParams(location.search).get('v'); if (want && VIEWS[want]) S.view = want;
     if (S.cache) render(true); else { $('#list').innerHTML = '<div class="empty"><b>Loading your list…</b></div>'; }
     await syncStart(!S.syncBase);
-    await refresh().catch(console.error); checkReminders(); initPush();
+    await refresh().catch(console.error); checkReminders(); initPush(); setTimeout(tourOffer, 1500);
     return;
   }
   render(true);
   syncStart(false);
-  refresh().then(checkReminders);
+  refresh().then(checkReminders).then(() => setTimeout(tourOffer, 1500));
   setTimeout(() => docSync(true), 4000);
   setInterval(() => docSync(), 30 * 6e4);
   setTimeout(autoUpdate, 8000);

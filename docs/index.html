@@ -46,7 +46,7 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CheckList">
 <meta name="theme-color" content="#202020">
-<script>window.CL_VERSION = "2.7.3";</script>
+<script>window.CL_VERSION = "2.8.0";</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -206,8 +206,10 @@ h1{font:600 28px/36px var(--disp);margin:0;display:flex;align-items:center;gap:8
      <button class="ibtn hamb" id="hamb" aria-label="Open navigation"><svg class="i"><use href="#i-menu"/></svg></button>
      <div class="hb"><h1 id="h1">CheckList</h1><div class="subt" id="subt"></div></div>
      <span class="stamp" id="stamp"></span>
-     <button class="ibtn" id="askH" title="Ask about your work (A)" aria-label="Ask about your work"><svg class="i"><use href="#i-ask"/></svg></button>
-     <button class="ibtn" id="timerH" title="Focus timer (T)" aria-label="Focus timer"><svg class="i"><use href="#i-timer"/></svg></button>
+     <div class="dock" id="dock">
+       <button class="dk dkC" id="askH" title="Ask Checky (A)" aria-label="Ask Checky" aria-expanded="false"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><rect class="ckb" x="1.5" y="1.5" width="21" height="21" rx="7.5"/><g class="cke"><circle cx="8.6" cy="9.6" r="1.55"/><circle cx="15.4" cy="9.6" r="1.55"/></g><path class="ckm" d="M7.6 14.2l3 2.7 5.8-5.4"/></svg><span class="dkl">Checky</span></button>
+       <button class="dk dkT" id="timerH" title="Focus timer (T)" aria-label="Focus timer"><svg class="i"><use href="#i-timer"/></svg><span class="dkl" id="timerHL">Focus</span></button>
+     </div>
      <button class="btn acc" id="addH" title="New assignment (N)"><svg class="i"><use href="#i-add"/></svg>New</button>
      <button class="ibtn" id="miniB" title="Mini mode: a small window that stays on top" aria-label="Mini mode"><svg class="i"><use href="#i-pip"/></svg></button>
      <button class="ibtn" id="refresh" title="Refresh from Canvas (R)" aria-label="Refresh"><svg class="i"><use href="#i-sync"/></svg></button>
@@ -777,7 +779,7 @@ body:has(#tpill:not([hidden])) #snack{transform:translate(-50%,-64px)}
 .tpc{display:flex;gap:8px;margin-top:12px}.tpc .tb{flex:1}
 .mob #tpill{left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));max-width:none}
 .mob #tpill .tl{flex:1}
-.mob .head #timerH{order:8;width:36px;height:36px;border-radius:50%;background:var(--sub);color:var(--t1);margin:4px 0 0!important;flex:none}
+
 .mini #tpill{right:8px;left:8px;bottom:8px}
 .bgrow{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding-left:36px}
 .bga,.bgc{display:flex;align-items:center;gap:10px;color:var(--t2);font-size:13px}.bga input{width:180px}
@@ -909,6 +911,47 @@ body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none}
   .row{padding-left:14px}
 }
 
+
+/* Checky + timer dock */
+.dock{display:inline-flex;align-items:center;gap:2px;height:36px;padding:3px;border-radius:999px;background:var(--sub);box-shadow:inset 0 0 0 1px var(--div);flex:none;margin-top:-1px}
+.dk{display:inline-flex;align-items:center;gap:7px;height:30px;border:0;border-radius:999px;background:none;color:var(--t1);font:600 13px/1 var(--font);cursor:pointer;white-space:nowrap;transition:background .15s,box-shadow .15s,color .15s}
+.dkC{padding:0 12px 0 4px}.dkT{padding:0 12px 0 9px;color:var(--t2)}
+.dk:hover,.dk[aria-expanded=true]{background:var(--base);box-shadow:0 1px 3px rgb(0 0 0/.12);color:var(--t1)}
+.dk:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.dkT svg.i{width:16px;height:16px}
+.dkT.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}.dkT.on .dkl{font-variant-numeric:tabular-nums;min-width:38px}
+svg.ck{width:24px;height:24px;flex:none;overflow:visible}
+svg.ck .ckb{fill:var(--acc);stroke:none}svg.ck .cke{stroke:none}svg.ck .cke{fill:var(--onacc);transform-origin:12px 9.6px;animation:ckBlink 6s infinite}svg.ck .ckm{fill:none;stroke:var(--onacc);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.dkC:hover svg.ck{animation:ckHop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ckBlink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes ckHop{40%{transform:translateY(-3px) rotate(-6deg)}}
+.ckav svg.ck{width:34px;height:34px;display:block}
+#ask.thinking .ckav svg.ck{animation:ckThink 1.1s ease-in-out infinite}
+@keyframes ckThink{50%{transform:translateY(-3px) rotate(4deg)}}
+.askh{gap:10px!important}
+.mob .dock{order:7;background:none;box-shadow:none;padding:0;gap:6px;margin:4px 0 0;height:36px}
+.mob .dk{width:36px;height:36px;padding:0;justify-content:center;background:var(--sub)}.mob .dkl{display:none}
+.mob .dkC{background:none}.mob .dkC svg.ck{width:32px;height:32px}
+.mob .dkT.on{width:auto;padding:0 10px}.mob .dkT.on .dkl{display:inline}
+/* things you can check off right in Checky's answer */
+.askit{display:inline-flex;align-items:center;gap:0;vertical-align:middle;margin:1px 2px;border-radius:8px;background:color-mix(in srgb,var(--cc,var(--acc)) 13%,transparent);max-width:100%}
+.askit .askck{flex:none;display:grid;place-items:center;width:30px;height:28px;border:0;background:none;cursor:pointer;padding:0 0 0 4px}
+.askit .askck i{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;box-shadow:inset 0 0 0 1.6px var(--cc,var(--acc));transition:background .15s,transform .15s}
+.askit .askck svg{width:11px;height:11px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:.18s cubic-bezier(.3,1.6,.5,1)}
+.askit .askck:hover i{background:color-mix(in srgb,var(--cc,var(--acc)) 25%,transparent)}
+.askit .askop{border:0;background:none;padding:4px 9px 4px 3px;color:var(--t1);font:600 14px/20px var(--font);cursor:pointer;text-align:left;border-radius:0 8px 8px 0}
+.askit .askop:hover{text-decoration:underline;text-decoration-color:var(--cc,var(--acc));text-underline-offset:3px}
+.askit.dn .askck i{background:var(--cc,var(--acc));transform:scale(1.05)}.askit.dn .askck svg{opacity:1;transform:none}
+.askit.dn .askop{color:var(--t3);text-decoration:line-through;text-decoration-thickness:1.5px}
+.askit.pop .askck i{animation:ckPop .35s}
+@keyframes ckPop{50%{transform:scale(1.3)}}
+.askm.ai li{margin:4px 0}
+.askacts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.askact{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 10px;border-radius:10px;background:var(--sub);font-size:13px;line-height:18px;color:var(--t1)}
+.askact>svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.askact.bad>svg{stroke:light-dark(#b42318,#ff9b8f)}.askact.undone{opacity:.55}.askact.undone span{text-decoration:line-through}
+.askact span{flex:1;min-width:0}.askact button{flex:none;border:0;background:none;color:var(--acc);font:600 13px/1 var(--font);padding:6px 8px;border-radius:6px;cursor:pointer}.askact button:hover{background:var(--base)}
+@media (prefers-reduced-motion:reduce){svg.ck .cke,.dkC:hover svg.ck,#ask.thinking .ckav svg.ck{animation:none}}
 /* Ask */
 #ask{position:fixed;z-index:60;right:12px;bottom:12px;top:84px;width:min(420px,calc(100vw - 24px));display:flex;flex-direction:column;background:var(--sheet,var(--base));border:1px solid var(--sheetStroke,var(--div));border-radius:14px;box-shadow:0 18px 48px rgb(0 0 0/.22),0 2px 8px rgb(0 0 0/.08);overflow:hidden;animation:askIn .22s cubic-bezier(.2,.8,.2,1)}
 #ask[hidden]{display:none}
@@ -921,8 +964,6 @@ body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none}
 .askm.ai{align-self:flex-start;max-width:100%;color:var(--t1)}
 .askm.ai p{margin:0 0 6px}.askm.ai p:last-child{margin:0}.askm.ai ul{margin:2px 0 6px;padding-left:18px}.askm.ai li{margin:3px 0}
 .askm.err{color:light-dark(#b42318,#ff9b8f)}
-.askit{display:inline;border:0;padding:1px 6px 1px 8px;margin:0 1px;border-radius:6px;background:color-mix(in srgb,var(--cc,var(--acc)) 14%,transparent);box-shadow:inset 3px 0 0 var(--cc,var(--acc));color:var(--t1);font:600 14px/20px var(--font);cursor:pointer;text-align:left}
-.askit:hover{background:color-mix(in srgb,var(--cc,var(--acc)) 24%,transparent)}
 .askdots{display:inline-flex;gap:4px;padding:6px 0}.askdots i{width:6px;height:6px;border-radius:50%;background:var(--t3);animation:askDot 1s infinite}.askdots i:nth-child(2){animation-delay:.15s}.askdots i:nth-child(3){animation-delay:.3s}
 @keyframes askDot{50%{opacity:.25;transform:translateY(-2px)}}
 .askhi{color:var(--t2);font-size:14px;line-height:20px;margin:4px 0 2px}
@@ -937,8 +978,7 @@ body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none}
 .mob #ask{inset:0;width:auto;top:0;right:0;bottom:0;border-radius:0;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);animation:askUp .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes askUp{from{transform:translateY(100%)}}
 .mob .askf textarea{font-size:16px}
-.mob .head #askH{order:7;width:36px;height:36px;border-radius:50%;background:var(--sub);color:var(--t1);margin:4px 0 0!important;flex:none}
-html.mini #askH{display:none}
+html.mini .dkC{display:none}html.mini .dkl{display:none}
 @media (prefers-reduced-motion:reduce){#ask,.askdots i{animation:none}}
 </style>
 
@@ -946,10 +986,10 @@ html.mini #askH{display:none}
 <div id="drawer" hidden></div>
 <div id="alarmWrap" hidden></div>
 <div id="tpill" hidden></div>
-<div id="ask" hidden role="dialog" aria-label="Ask about your work">
- <div class="askh"><div class="askt"><b>Ask</b><small id="askSub">From your own assignments, tests and grades</small></div><button class="ibtn" id="askNew" title="Start over" aria-label="Start over"><svg class="i"><use href="#i-reset"/></svg></button><button class="ibtn" id="askX" title="Close (Esc)" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button></div>
+<div id="ask" hidden role="dialog" aria-label="Checky">
+ <div class="askh"><span class="ckav"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><rect class="ckb" x="1.5" y="1.5" width="21" height="21" rx="7.5"/><g class="cke"><circle cx="8.6" cy="9.6" r="1.55"/><circle cx="15.4" cy="9.6" r="1.55"/></g><path class="ckm" d="M7.6 14.2l3 2.7 5.8-5.4"/></svg></span><div class="askt"><b>Checky</b><small id="askSub">Knows your work. Can add, check off and remind.</small></div><button class="ibtn" id="askNew" title="Start over" aria-label="Start over"><svg class="i"><use href="#i-reset"/></svg></button><button class="ibtn" id="askX" title="Close (Esc)" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button></div>
  <div class="askb" id="askB" aria-live="polite"></div>
- <form class="askf" id="askF"><textarea id="askQ" rows="1" maxlength="600" placeholder="Ask about your work" aria-label="Your question"></textarea><button class="askgo" id="askGo" aria-label="Send"><svg class="i"><use href="#i-send"/></svg></button></form>
+ <form class="askf" id="askF"><textarea id="askQ" rows="1" maxlength="600" placeholder="Ask Checky or tell it what to do" aria-label="Your question"></textarea><button class="askgo" id="askGo" aria-label="Send"><svg class="i"><use href="#i-send"/></svg></button></form>
 </div>
 <div id="focus" hidden role="dialog" aria-modal="true" aria-label="Focus timer"></div>
 <div id="quickWrap" hidden></div>
@@ -4192,6 +4232,7 @@ function startTimer(min, id) {
 function stopTimer() { S.timer = null; saveState(true); tickTimer(); }
 function tickTimer() {
   const p = $('#tpill'), t = S.timer;
+  { const hl = $('#timerHL'); if (hl) { const v = t ? mmss(timerLeft()) : 'Focus'; if (hl.textContent !== v) hl.textContent = v; $('#timerH').classList.toggle('on', !!t); } }
   if (!t) { p.hidden = true; p.innerHTML = ''; document.title = baseTitle; if (!$('#focus').hidden) focusTick(); return; }
   const left = timerLeft(), paused = t.left != null;
   if (!paused && left <= 0 && !timerRinging) return timerDone();
@@ -5359,7 +5400,52 @@ let qT = null;
 $('#q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { query = $('#q').value.trim().toLowerCase(); render(); }, 80); });
 
 /* ---------- Ask: questions about your own work ---------- */
-let askLog = [], askBusy = false, askBack = false;
+let askLog = [], askBusy = false, askBack = false, askKeepScroll = false;
+const askIsDone = it => !!(S.done[it.id] || it.submitted);
+// Checky's actions. It writes lines like {{done | p. 338 (25-43 odd)}}; the app does them and shows a card you can undo.
+const ASK_ACT = /\{\{\s*(add|done|undone|timer|alarm|hide)\s*\|([^{}]*)\}\}/gi;
+const askStrip = t => String(t).replace(ASK_ACT, '').replace(/\n{3,}/g, '\n\n').trim();
+function askWhen(x) {
+  const m = String(x || '').match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3], m[4] != null ? +m[4] : 23, m[5] != null ? +m[5] : 59);
+  const q = parseQuick('x ' + x); return q.gotDate ? q.due : null;
+}
+function askRun(text) {
+  const acts = [];
+  for (const m of String(text).matchAll(ASK_ACT)) {
+    if (acts.length >= 20) break;
+    const k = m[1].toLowerCase(), a = m[2].split('|').map(x => x.trim());
+    try {
+      if (k === 'add') {
+        const title = a[0]; if (!title) continue;
+        const cls = a[1] && !/^(none|personal|-)?$/i.test(a[1]) ? parseQuick('x ' + a[1]) : null, due = askWhen(a[2]) || atTime(addDays(new Date(), 1), 23, 59);
+        const id = 'manual:' + Date.now() + acts.length, course = cls?.course !== 'personal' && cls?.course ? cls.course : 'personal';
+        S.manual.push({id, type: 'manual', raw: title, title, course, courseName: course === 'personal' ? 'Personal' : cls.courseName, due: due.toISOString(), url: '', submitted: false, submittable: true});
+        S.kind[id] = /test|quiz|exam/i.test(a[3] || '') ? 'test' : 'hw';
+        acts.push({k, id, ok: true, text: `Added <b>${esc(title)}</b>, ${esc(courseName(course))}, due ${esc(dueLabel(due))}`});
+        continue;
+      }
+      const it = k === 'timer' ? (a[1] ? askFind(a[1]) : null) : askFind(a[0]);
+      if (k === 'timer') { const min = Math.max(1, Math.min(240, Math.round(parseFloat(a[0]) || 25))); startTimer(min, it?.id); acts.push({k, ok: true, text: `Timer started: ${min} min${it ? ' for <b>' + esc(it.title) + '</b>' : ''}`}); continue; }
+      if (!it) { acts.push({k, ok: false, text: `Couldn't find "${esc(a[0] || '')}" in your list`}); continue; }
+      if (k === 'done' || k === 'undone') { const was = !!S.done[it.id]; setDone(it.id, k === 'done'); acts.push({k, id: it.id, was, ok: true, text: `${k === 'done' ? 'Checked off' : 'Unchecked'} <b>${esc(it.title)}</b>`}); }
+      else if (k === 'alarm') { const at = askWhen(a[1]); if (!at || at < Date.now()) { acts.push({k, ok: false, text: `That reminder time for <b>${esc(it.title)}</b> has already passed`}); continue; } const was = S.alarms[it.id]?.at || null; setAlarm(it.id, at); acts.push({k, id: it.id, was, ok: true, text: `Reminder set for <b>${esc(it.title)}</b>: ${esc(at.toLocaleString('en-US', {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))}`}); }
+      else if (k === 'hide') { S.hidden[it.id] = 1; acts.push({k, id: it.id, ok: true, text: `Hid <b>${esc(it.title)}</b>`}); }
+    } catch (e) { acts.push({k, ok: false, text: 'Something went wrong doing that'}); }
+  }
+  if (acts.some(x => x.ok)) { saveState(); render(); }
+  return acts;
+}
+function askUndo(x) {
+  if (x.k === 'add') S.manual = S.manual.filter(i => i.id !== x.id);
+  else if (x.k === 'done' || x.k === 'undone') setDone(x.id, x.was);
+  else if (x.k === 'alarm') setAlarm(x.id, x.was ? new Date(x.was) : null);
+  else if (x.k === 'hide') delete S.hidden[x.id];
+  else if (x.k === 'timer') stopTimer();
+  x.undone = true; saveState(); render();
+}
+const ICK = '<svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 2.8 6-6"/></svg>', IBAD = '<svg viewBox="0 0 16 16"><path d="M8 4.5v4.5M8 11.6v.1"/><circle cx="8" cy="8" r="6.2"/></svg>';
+const askActsHTML = (m, mi) => m.acts?.length ? `<div class="askacts">${m.acts.map((x, ai) => `<div class="askact${x.ok ? '' : ' bad'}${x.undone ? ' undone' : ''}">${x.ok ? ICK : IBAD}<span>${x.text}</span>${x.ok && !x.undone ? `<button data-askundo="${mi}:${ai}">Undo</button>` : ''}</div>`).join('')}</div>` : '';
 // After you open an assignment from Ask and close it, Ask comes back where you left it.
 new MutationObserver(() => { if (askBack && !$('#drawer .drawer')) { askBack = false; if ($('#ask').hidden) { $('#ask').hidden = false; renderAsk(); } } }).observe($('#drawer'), {childList: true});
 const ASK_SUGG = ['What homework do I have for chapter 6?', 'What\'s due tomorrow?', 'Do I have any tests this week?', 'What did I get on my last quiz?'];
@@ -5401,7 +5487,7 @@ function askHwCheck(q, cls) {
 }
 function askContext(q = '') {
   const now = Date.now(), cls = askClasses(q), inCls = id => !cls.length || cls.includes(String(id));
-  const head = ['Today is ' + new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}) + '.'];
+  const head = ['Now: ' + new Date().toLocaleString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'}) + '.', 'CLASSES: ' + knownClasses().filter(id => !S.hiddenClasses[id]).map(courseName).concat('Personal').join(', ')];
   if (cls.length) head.push(`The question seems to be about: ${cls.map(courseName).join(', ')}. Only that class is included below.`);
   const hint = askHwCheck(q, cls);
   const docs = [];
@@ -5436,7 +5522,8 @@ function askFind(name) {
     || (n.length > 5 && its.find(i => i.title.toLowerCase().includes(n) || (i.title.length > 6 && n.includes(i.title.toLowerCase())))) || null;
 }
 function askFmt(t) {
-  const link = name => { const it = askFind(name); return it ? `<button class="askit" data-askit="${esc(it.id)}" style="--cc:${colorFor(it.course)}" title="Open ${esc(it.title)}">${esc(name.trim())}</button>` : `<b>${esc(name)}</b>`; };
+  const link = name => { const it = askFind(name); if (!it) return `<b>${esc(name)}</b>`; const dn = askIsDone(it);
+    return `<span class="askit${dn ? ' dn' : ''}" style="--cc:${colorFor(it.course)}"><button class="askck" data-askdone="${esc(it.id)}" aria-pressed="${dn}" aria-label="${dn ? 'Mark not done' : 'Mark done'}: ${esc(it.title)}" title="${dn ? 'Mark not done' : 'Check off'}"><i><svg viewBox="0 0 16 16"><path d="M4 8.4l2.7 2.6L12 5.6"/></svg></i></button><button class="askop" data-askit="${esc(it.id)}" title="Open">${esc(name.trim().replace(/^HW\s*:\s*/i, ''))}</button></span>`; };
   const inline = x => x.split(/(\[\[[^\]]+\]\])/).map(p => /^\[\[/.test(p) ? link(p.slice(2, -2)) : esc(p).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')).join('');
   let h = '', ul = false;
   for (const ln of String(t).split('\n')) {
@@ -5451,10 +5538,11 @@ function renderAsk() {
   const b = $('#askB');
   if (!syncCfgOn) b.innerHTML = `<p class="askhi">Ask uses the CheckList server, so it needs sync turned on. Sync is free and keeps your list on your phone and other computers too.</p><div class="asks"><button id="askSync">Turn on sync</button></div>`;
   else if (!askLog.length) b.innerHTML = `<p class="askhi">Ask anything about your schoolwork, like what's in a chapter's homework check or what's due this week.</p><div class="asks">${ASK_SUGG.map(q => `<button data-askq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
-  else b.innerHTML = askLog.map(m => `<div class="askm ${m.role === 'user' ? 'me' : m.err ? 'ai err' : 'ai'}">${m.role === 'user' ? esc(m.content) : m.err ? esc(m.content) : askFmt(m.content)}${m.left != null && m.left <= 5 ? `<div class="askmeta">${m.left} question${m.left === 1 ? '' : 's'} left today</div>` : ''}</div>`).join('') + (askBusy ? '<div class="askm ai"><span class="askdots" aria-label="Thinking"><i></i><i></i><i></i></span></div>' : '');
+  else b.innerHTML = askLog.map((m, mi) => `<div class="askm ${m.role === 'user' ? 'me' : m.err ? 'ai err' : 'ai'}">${m.role === 'user' ? esc(m.content) : m.err ? esc(m.content) : askFmt(askStrip(m.content)) + askActsHTML(m, mi)}${m.left != null && m.left <= 5 ? `<div class="askmeta">${m.left} question${m.left === 1 ? '' : 's'} left today</div>` : ''}</div>`).join('') + (askBusy ? '<div class="askm ai"><span class="askdots" aria-label="Thinking"><i></i><i></i><i></i></span></div>' : '');
   $('#askNew').hidden = !askLog.length;
   $('#askGo').disabled = askBusy || !syncCfgOn; $('#askQ').disabled = !syncCfgOn;
-  b.scrollTop = b.scrollHeight;
+  $('#ask').classList.toggle('thinking', askBusy); $('#askH').setAttribute('aria-expanded', String(!$('#ask').hidden));
+  if (!askKeepScroll) b.scrollTop = b.scrollHeight; askKeepScroll = false;
 }
 async function askSend(q) {
   q = String(q || '').trim(); if (!q || askBusy || !syncCfgOn) return;
@@ -5464,7 +5552,7 @@ async function askSend(q) {
   try {
     const r = await api('srv', 'POST', 'ask', JSON.stringify({question: q, context: askContext(q + ' ' + history.filter(m => m.role === 'user').map(m => m.content).join(' ')), history}));
     const j = (() => { try { return JSON.parse(r.body || '{}'); } catch (e) { return {}; } })();
-    msg = r.status === 200 ? {role: 'assistant', content: j.answer, left: j.left} : {role: 'assistant', err: true, content: j.error || (r.status === 0 ? 'You\'re offline. Try again when you\'re connected.' : r.status === 404 ? 'Ask isn\'t on the server yet. Try again in a few minutes.' : 'Ask had a problem (' + r.status + '). Try again.')};
+    msg = r.status === 200 ? {role: 'assistant', content: j.answer, left: j.left, acts: askRun(j.answer || '')} : {role: 'assistant', err: true, content: j.error || (r.status === 0 ? 'You\'re offline. Try again when you\'re connected.' : r.status === 404 ? 'Ask isn\'t on the server yet. Try again in a few minutes.' : 'Ask had a problem (' + r.status + '). Try again.')};
   } catch (e) { msg = {role: 'assistant', err: true, content: 'Ask had a problem. Try again.'}; }
   askLog.push(msg); askBusy = false; renderAsk();
   if (!$('#ask').hidden && !WEB) $('#askQ').focus();
@@ -5482,6 +5570,10 @@ $('#askQ').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftK
 $('#ask').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeAsk(); } });
 $('#askB').addEventListener('click', e => {
   const q = e.target.closest('[data-askq]'); if (q) return askSend(q.dataset.askq);
+  const ck = e.target.closest('[data-askdone]');
+  if (ck) { const it = allItems().find(i => i.id === ck.dataset.askdone); if (!it) return; const on = !S.done[it.id]; if (!on && it.submitted) return snack('Canvas shows this as turned in'); setDone(it.id, on); render(); if (on) maybeCelebrate?.(); askKeepScroll = true; renderAsk(); if (on) document.querySelectorAll('#askB [data-askdone="' + CSS.escape(it.id) + '"]').forEach(b => b.closest('.askit').classList.add('pop')); return; }
+  const un = e.target.closest('[data-askundo]');
+  if (un) { const [mi, ai] = un.dataset.askundo.split(':').map(Number); const x = askLog[mi]?.acts?.[ai]; if (x && !x.undone) { askUndo(x); askKeepScroll = true; renderAsk(); } return; }
   const it = e.target.closest('[data-askit]'); if (it) { $('#ask').hidden = true; askBack = true; openDetails(it.dataset.askit); return; }
   if (e.target.closest('#askSync')) { closeAsk(); go('settings'); setTimeout(() => $('#syNew')?.scrollIntoView({block: 'center'}), 80); }
 });

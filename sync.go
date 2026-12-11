@@ -19,7 +19,7 @@ import (
 
 var (
 	syncPath  = filepath.Join(dataDir, "sync.json")
-	srvPathRe = regexp.MustCompile(`^(file/(state|pc-canvas|canvas)|canvas-key|refresh|account)$`)
+	srvPathRe = regexp.MustCompile(`^(file/(state|pc-canvas|canvas|grades)|canvas-key|refresh|account|ask)$`)
 	idRe      = regexp.MustCompile(`^[a-z0-9]{10,20}$`)
 	keyRe     = regexp.MustCompile(`^[A-Za-z0-9_-]{20,80}$`)
 )

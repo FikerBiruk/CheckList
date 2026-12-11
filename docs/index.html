@@ -46,7 +46,7 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CheckList">
 <meta name="theme-color" content="#202020">
-<script>window.CL_VERSION = "2.6.0";</script>
+<script>window.CL_VERSION = "2.7.0";</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -79,6 +79,8 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
   <symbol id="i-phone" viewBox="0 0 16 16"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5"/><path d="M7 12.5h2"/></symbol>
   <symbol id="i-pc" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="9" rx="1"/><path d="M5.5 14.5h5M8 11.5v3"/></symbol>
   <symbol id="i-grade" viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.8 4.2.6-3 3 .7 4.2L8 11.4l-3.8 2 .7-4.2-3-3 4.2-.6z"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 16 16"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/><path d="M5.5 6.5h5M5.5 8.5h3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3.5M4 7.5l4-4 4 4"/></symbol>
   <symbol id="i-timer" viewBox="0 0 16 16"><circle cx="8" cy="9" r="5.5"/><path d="M8 9V6.2M6.5 1.5h3M12.3 4.2l1-1"/></symbol>
   <symbol id="i-pause" viewBox="0 0 16 16"><path d="M5.5 3.5v9M10.5 3.5v9"/></symbol>
   <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.2v9.6L12.5 8z"/></symbol>
@@ -204,6 +206,7 @@ h1{font:600 28px/36px var(--disp);margin:0;display:flex;align-items:center;gap:8
      <button class="ibtn hamb" id="hamb" aria-label="Open navigation"><svg class="i"><use href="#i-menu"/></svg></button>
      <div class="hb"><h1 id="h1">CheckList</h1><div class="subt" id="subt"></div></div>
      <span class="stamp" id="stamp"></span>
+     <button class="ibtn" id="askH" title="Ask about your work (A)" aria-label="Ask about your work"><svg class="i"><use href="#i-ask"/></svg></button>
      <button class="ibtn" id="timerH" title="Focus timer (T)" aria-label="Focus timer"><svg class="i"><use href="#i-timer"/></svg></button>
      <button class="btn acc" id="addH" title="New assignment (N)"><svg class="i"><use href="#i-add"/></svg>New</button>
      <button class="ibtn" id="miniB" title="Mini mode: a small window that stays on top" aria-label="Mini mode"><svg class="i"><use href="#i-pip"/></svg></button>
@@ -905,12 +908,49 @@ body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none}
   .dtop b{font-size:17px}
   .row{padding-left:14px}
 }
+
+/* Ask */
+#ask{position:fixed;z-index:60;right:12px;bottom:12px;top:84px;width:min(420px,calc(100vw - 24px));display:flex;flex-direction:column;background:var(--sheet,var(--base));border:1px solid var(--sheetStroke,var(--div));border-radius:14px;box-shadow:0 18px 48px rgb(0 0 0/.22),0 2px 8px rgb(0 0 0/.08);overflow:hidden;animation:askIn .22s cubic-bezier(.2,.8,.2,1)}
+#ask[hidden]{display:none}
+@keyframes askIn{from{opacity:0;transform:translateY(10px) scale(.985)}}
+.askh{display:flex;align-items:center;gap:4px;padding:12px 8px 10px 16px;border-bottom:1px solid var(--div)}
+.askt{flex:1;min-width:0;display:flex;flex-direction:column}.askt b{font:600 16px/22px var(--disp)}.askt small{color:var(--t3);font-size:12px;line-height:16px}
+.askb{flex:1;overflow:auto;padding:14px 16px 6px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.askm{max-width:88%;font-size:14px;line-height:20px;overflow-wrap:anywhere}
+.askm.me{align-self:flex-end;background:var(--acc);color:var(--onacc);padding:8px 12px;border-radius:16px 16px 4px 16px;white-space:pre-wrap}
+.askm.ai{align-self:flex-start;max-width:100%;color:var(--t1)}
+.askm.ai p{margin:0 0 6px}.askm.ai p:last-child{margin:0}.askm.ai ul{margin:2px 0 6px;padding-left:18px}.askm.ai li{margin:3px 0}
+.askm.err{color:light-dark(#b42318,#ff9b8f)}
+.askit{display:inline;border:0;padding:1px 6px 1px 8px;margin:0 1px;border-radius:6px;background:color-mix(in srgb,var(--cc,var(--acc)) 14%,transparent);box-shadow:inset 3px 0 0 var(--cc,var(--acc));color:var(--t1);font:600 14px/20px var(--font);cursor:pointer;text-align:left}
+.askit:hover{background:color-mix(in srgb,var(--cc,var(--acc)) 24%,transparent)}
+.askdots{display:inline-flex;gap:4px;padding:6px 0}.askdots i{width:6px;height:6px;border-radius:50%;background:var(--t3);animation:askDot 1s infinite}.askdots i:nth-child(2){animation-delay:.15s}.askdots i:nth-child(3){animation-delay:.3s}
+@keyframes askDot{50%{opacity:.25;transform:translateY(-2px)}}
+.askhi{color:var(--t2);font-size:14px;line-height:20px;margin:4px 0 2px}
+.asks{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.asks button{border:1px solid var(--div);background:none;color:var(--t1);border-radius:16px;padding:6px 12px;font:14px/18px var(--font);text-align:left;cursor:pointer}.asks button:hover{background:var(--sub)}
+.askmeta{color:var(--t3);font-size:11px;margin-top:4px}
+.askf{display:flex;align-items:flex-end;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--div)}
+.askf textarea{flex:1;resize:none;max-height:120px;min-height:38px;border:1px solid var(--div);border-radius:19px;padding:8px 14px;background:var(--base);color:var(--t1);font:14px/20px var(--font);outline:none}
+.askf textarea:focus{border-color:var(--acc)}
+.askgo{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;cursor:pointer}.askgo[disabled]{opacity:.4;cursor:default}
+.askgo svg.i{stroke-width:2}
+.mob #ask{inset:0;width:auto;top:0;right:0;bottom:0;border-radius:0;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);animation:askUp .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes askUp{from{transform:translateY(100%)}}
+.mob .askf textarea{font-size:16px}
+.mob .head #askH{order:7;width:36px;height:36px;border-radius:50%;background:var(--sub);color:var(--t1);margin:4px 0 0!important;flex:none}
+html.mini #askH{display:none}
+@media (prefers-reduced-motion:reduce){#ask,.askdots i{animation:none}}
 </style>
 
 <div id="fly" class="fly" role="menu" hidden></div>
 <div id="drawer" hidden></div>
 <div id="alarmWrap" hidden></div>
 <div id="tpill" hidden></div>
+<div id="ask" hidden role="dialog" aria-label="Ask about your work">
+ <div class="askh"><div class="askt"><b>Ask</b><small id="askSub">From your own assignments, tests and grades</small></div><button class="ibtn" id="askNew" title="Start over" aria-label="Start over"><svg class="i"><use href="#i-reset"/></svg></button><button class="ibtn" id="askX" title="Close (Esc)" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button></div>
+ <div class="askb" id="askB" aria-live="polite"></div>
+ <form class="askf" id="askF"><textarea id="askQ" rows="1" maxlength="600" placeholder="Ask about your work" aria-label="Your question"></textarea><button class="askgo" id="askGo" aria-label="Send"><svg class="i"><use href="#i-send"/></svg></button></form>
+</div>
 <div id="focus" hidden role="dialog" aria-modal="true" aria-label="Focus timer"></div>
 <div id="quickWrap" hidden></div>
 <div id="mbar" aria-hidden="true"><span id="mbarT"></span></div>
@@ -5315,6 +5355,83 @@ $('#viewB').onclick = () => {
 $('#refresh').onclick = () => { refreshErr = ''; refresh(); };
 let qT = null;
 $('#q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { query = $('#q').value.trim().toLowerCase(); render(); }, 80); });
+
+/* ---------- Ask: questions about your own work ---------- */
+let askLog = [], askBusy = false, askBack = false;
+// After you open an assignment from Ask and close it, Ask comes back where you left it.
+new MutationObserver(() => { if (askBack && !$('#drawer .drawer')) { askBack = false; if ($('#ask').hidden) { $('#ask').hidden = false; renderAsk(); } } }).observe($('#drawer'), {childList: true});
+const ASK_SUGG = ['What homework do I have for chapter 6?', 'What\'s due tomorrow?', 'Do I have any tests this week?', 'What did I get on my last quiz?'];
+const askDay = d => d ? new Date(d).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}) : 'no date';
+function askContext() {
+  const now = Date.now(), L = ['Today is ' + new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}) + '.', '', 'ASSIGNMENTS AND TESTS (title | class | due | type | status | extra):'];
+  const its = allItems().filter(i => !S.hidden[i.id] && !S.hiddenClasses[String(i.course)] && (!i.due || (Date.parse(i.due) > now - 30 * 864e5 && Date.parse(i.due) < now + 75 * 864e5)))
+    .sort((a, b) => (Date.parse(a.due) || 9e15) - (Date.parse(b.due) || 9e15)).slice(0, 260);
+  for (const i of its) {
+    const done = S.done[i.id] || i.submitted, late = i.due && Date.parse(i.due) < now;
+    L.push(`- ${i.title} | ${courseName(i.course)} | due ${askDay(i.due)} | ${kindOf(i) === 'test' ? 'test/quiz' : 'homework'} | ${done ? 'done' : late ? 'overdue' : 'to do'}${i.module ? ' | module: ' + i.module : ''}${i.note ? ' | note: ' + String(i.note).slice(0, 160) : ''}${i.raw && cleanTitle(i.raw) !== i.title && i.raw !== i.title ? ' | full name: ' + i.raw : ''}`);
+  }
+  if (!its.length) L.push('(nothing)');
+  const gs = (S.cache?.grades || []).filter(g => !S.hiddenClasses[g.course]).slice(0, 40);
+  if (gs.length) { L.push('', 'RECENT GRADES:'); for (const g of gs) L.push(`- ${g.title} | ${courseName(g.course)} | ${scoreText(g)} | graded ${askDay(g.at)}`); }
+  const an = anns().slice(0, 12);
+  if (an.length) { L.push('', 'ANNOUNCEMENTS (last 7 days):'); for (const a of an) L.push(`- ${courseName(a.course)}: ${a.title}: ${String(a.text || '').replace(/\s+/g, ' ').slice(0, 220)}`); }
+  return L.join('\n').slice(0, 22000);
+}
+function askFind(name) {
+  const n = name.trim().toLowerCase(), its = allItems().filter(i => !S.hidden[i.id]);
+  return its.find(i => i.title.toLowerCase() === n) || its.find(i => (i.raw || '').toLowerCase() === n)
+    || (n.length > 5 && its.find(i => i.title.toLowerCase().includes(n) || (i.title.length > 6 && n.includes(i.title.toLowerCase())))) || null;
+}
+function askFmt(t) {
+  const link = name => { const it = askFind(name); return it ? `<button class="askit" data-askit="${esc(it.id)}" style="--cc:${colorFor(it.course)}" title="Open">${esc(it.title)}</button>` : `<b>${esc(name)}</b>`; };
+  const inline = x => x.split(/(\[\[[^\]]+\]\])/).map(p => /^\[\[/.test(p) ? link(p.slice(2, -2)) : esc(p).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')).join('');
+  let h = '', ul = false;
+  for (const ln of String(t).split('\n')) {
+    const m = ln.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+    if (m) { if (!ul) { h += '<ul>'; ul = true; } h += `<li>${inline(m[1])}</li>`; continue; }
+    if (ul) { h += '</ul>'; ul = false; }
+    if (ln.trim()) h += `<p>${inline(ln.replace(/^#+\s*/, ''))}</p>`;
+  }
+  return h + (ul ? '</ul>' : '');
+}
+function renderAsk() {
+  const b = $('#askB');
+  if (!syncCfgOn) b.innerHTML = `<p class="askhi">Ask uses the CheckList server, so it needs sync turned on. Sync is free and keeps your list on your phone and other computers too.</p><div class="asks"><button id="askSync">Turn on sync</button></div>`;
+  else if (!askLog.length) b.innerHTML = `<p class="askhi">Ask anything about your schoolwork, like what's in a chapter's homework check or what's due this week.</p><div class="asks">${ASK_SUGG.map(q => `<button data-askq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
+  else b.innerHTML = askLog.map(m => `<div class="askm ${m.role === 'user' ? 'me' : m.err ? 'ai err' : 'ai'}">${m.role === 'user' ? esc(m.content) : m.err ? esc(m.content) : askFmt(m.content)}${m.left != null && m.left <= 5 ? `<div class="askmeta">${m.left} question${m.left === 1 ? '' : 's'} left today</div>` : ''}</div>`).join('') + (askBusy ? '<div class="askm ai"><span class="askdots" aria-label="Thinking"><i></i><i></i><i></i></span></div>' : '');
+  $('#askNew').hidden = !askLog.length;
+  $('#askGo').disabled = askBusy || !syncCfgOn; $('#askQ').disabled = !syncCfgOn;
+  b.scrollTop = b.scrollHeight;
+}
+async function askSend(q) {
+  q = String(q || '').trim(); if (!q || askBusy || !syncCfgOn) return;
+  const history = askLog.filter(m => !m.err).slice(-6).map(({role, content}) => ({role, content}));
+  askLog.push({role: 'user', content: q}); askBusy = true; $('#askQ').value = ''; askGrow(); renderAsk();
+  let msg;
+  try {
+    const r = await api('srv', 'POST', 'ask', JSON.stringify({question: q, context: askContext(), history}));
+    const j = (() => { try { return JSON.parse(r.body || '{}'); } catch (e) { return {}; } })();
+    msg = r.status === 200 ? {role: 'assistant', content: j.answer, left: j.left} : {role: 'assistant', err: true, content: j.error || (r.status === 0 ? 'You\'re offline. Try again when you\'re connected.' : r.status === 404 ? 'Ask isn\'t on the server yet. Try again in a few minutes.' : 'Ask had a problem (' + r.status + '). Try again.')};
+  } catch (e) { msg = {role: 'assistant', err: true, content: 'Ask had a problem. Try again.'}; }
+  askLog.push(msg); askBusy = false; renderAsk();
+  if (!$('#ask').hidden && !WEB) $('#askQ').focus();
+}
+function askGrow() { const t = $('#askQ'); t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight + 2) + 'px'; }
+function openAsk() { $('#ask').hidden = false; renderAsk(); if (!html_mob()) setTimeout(() => $('#askQ').focus(), 30); }
+function closeAsk() { $('#ask').hidden = true; $('#askH').focus?.(); }
+const html_mob = () => document.documentElement.classList.contains('mob');
+$('#askH').addEventListener('click', () => $('#ask').hidden ? openAsk() : closeAsk());
+$('#askX').addEventListener('click', closeAsk);
+$('#askNew').addEventListener('click', () => { if (askBusy) return; askLog = []; renderAsk(); $('#askQ').focus(); });
+$('#askF').addEventListener('submit', e => { e.preventDefault(); askSend($('#askQ').value); });
+$('#askQ').addEventListener('input', askGrow);
+$('#askQ').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askSend($('#askQ').value); } if (e.key === 'Escape') { e.stopPropagation(); closeAsk(); } });
+$('#ask').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeAsk(); } });
+$('#askB').addEventListener('click', e => {
+  const q = e.target.closest('[data-askq]'); if (q) return askSend(q.dataset.askq);
+  const it = e.target.closest('[data-askit]'); if (it) { $('#ask').hidden = true; askBack = true; openDetails(it.dataset.askit); return; }
+  if (e.target.closest('#askSync')) { closeAsk(); go('settings'); setTimeout(() => $('#syNew')?.scrollIntoView({block: 'center'}), 80); }
+});
 document.addEventListener('keydown', e => {
   const typing = e.target.closest('input,textarea,select,[contenteditable]');
   if (!$('#focus').hidden || timerRinging) return;  // focus mode and the time's-up popup handle their own keys
@@ -5334,7 +5451,8 @@ document.addEventListener('keydown', e => {
   if (typing || e.ctrlKey || e.altKey || e.metaKey) return;
   const k = e.key.toLowerCase();
   if (k === 'n') { e.preventDefault(); openQuick(); }
-  if (k === 't') { e.preventDefault(); S.timer ? openFocus() : openTimerPick(); }
+  if (k === 'a') { e.preventDefault(); openAsk(); }
+  else if (k === 't') { e.preventDefault(); S.timer ? openFocus() : openTimerPick(); }
   else if (k === 'm') { e.preventDefault(); setMini(!document.documentElement.classList.contains('mini')); }
   else if (k === 'r' || e.key === 'F5') { e.preventDefault(); refreshErr = ''; refresh(); }
   else if (['1','2','3','4','5','6','7','8'].includes(e.key)) go(['today','plan','upcoming','tests','all','ann','grades','docs'][+e.key - 1]);

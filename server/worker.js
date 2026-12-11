@@ -157,6 +157,49 @@ async function refreshCanvas(env, id) {
   return json({error: 'busy'}, 503);
 }
 
+/* ---------- Ask: questions about your own list, answered by Cloudflare's free AI ---------- */
+const AI_SMART = '@cf/meta/llama-3.3-70b-instruct-fp8-fast', AI_LIGHT = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
+// Neurons per million tokens [input, output], from Cloudflare's price list. The free plan gives 10,000 a day.
+const AI_RATE = {[AI_SMART]: [26668, 204805], [AI_LIGHT]: [4119, 34868]};
+const AI_DAY = 9500, AI_SMART_UNTIL = 7000, AI_PER_PERSON = 40;
+const ASK_RULES = `You are the helper inside CheckList, a to-do app for a high school student. You answer questions about the student's own schoolwork using ONLY the list provided.
+Rules:
+- Use only the list. Never make up assignments, dates, grades or teachers. If nothing matches, say so plainly and suggest checking Canvas or the teacher.
+- Match loosely: "chapter 6" or "ch 6" matches 6.1, 6.2, 6.3-6.5, "Chapter 6", "Ch. 6", "Unit 6"; also look at the module and note of each item.
+- When you mention an assignment, copy its title exactly and wrap it in double square brackets, like [[Lesson 6.2 Homework WS]].
+- Be short and direct. Prefer a bullet list: title, class, due date. Say which are already done.
+- Today's date is given; use it for words like tomorrow, tonight, this week.
+- You can't change anything in the app; tell the student how to do it themselves if they ask (for example, tap an assignment to set an alarm).`;
+async function aiBudget(env, id) {
+  const day = new Date(now()).toISOString().slice(0, 10);
+  const all = await env.DB.prepare('SELECT COALESCE(SUM(neurons), 0) AS n FROM ai_use WHERE day = ?').bind(day).first();
+  const me = await env.DB.prepare('SELECT asks FROM ai_use WHERE day = ? AND acct = ?').bind(day, id).first();
+  return {day, used: all.n, mine: me?.asks || 0};
+}
+async function ask(req, env, id) {
+  if (!env.AI) return json({error: 'Ask isn\'t set up on this server yet.'}, 503);
+  const b = await req.json().catch(() => ({}));
+  const q = String(b.question || '').trim().slice(0, 600), list = String(b.context || '').slice(0, 24000);
+  if (!q) return json({error: 'Ask something first.'}, 400);
+  const {day, used, mine} = await aiBudget(env, id);
+  if (mine >= AI_PER_PERSON) return json({error: `You've asked ${AI_PER_PERSON} questions today. Ask resets at 7 PM Eastern.`}, 429);
+  if (used >= AI_DAY) return json({error: 'Ask has hit today\'s free limit for everyone. It resets at 7 PM Eastern.'}, 429);
+  const history = (Array.isArray(b.history) ? b.history : []).slice(-6).filter(m => m && (m.role === 'user' || m.role === 'assistant')).map(m => ({role: m.role, content: String(m.content || '').slice(0, 1500)}));
+  const messages = [{role: 'system', content: ASK_RULES + '\n\n' + list}, ...history, {role: 'user', content: q}];
+  let model = used < AI_SMART_UNTIL ? AI_SMART : AI_LIGHT, r;
+  try { r = await env.AI.run(model, {messages, max_tokens: 600, temperature: .2}); }
+  catch (e) {
+    if (model === AI_LIGHT) return json({error: 'The AI is busy. Try again in a minute.'}, 503);
+    model = AI_LIGHT;
+    try { r = await env.AI.run(model, {messages, max_tokens: 600, temperature: .2}); } catch (e2) { return json({error: 'The AI is busy. Try again in a minute.'}, 503); }
+  }
+  const text = String(r?.response ?? r?.result?.response ?? '').trim();
+  const u = r?.usage || {}, inTok = u.prompt_tokens || Math.ceil((ASK_RULES.length + list.length + q.length) / 4), outTok = u.completion_tokens || Math.ceil(text.length / 4);
+  const neurons = Math.ceil((inTok * AI_RATE[model][0] + outTok * AI_RATE[model][1]) / 1e6);
+  await env.DB.prepare('INSERT INTO ai_use (day, acct, asks, neurons) VALUES (?, ?, 1, ?) ON CONFLICT (day, acct) DO UPDATE SET asks = asks + 1, neurons = neurons + excluded.neurons').bind(day, id, neurons).run();
+  return json({answer: text || 'I couldn\'t come up with an answer. Try asking a different way.', model: model === AI_SMART ? 'smart' : 'light', left: Math.max(0, AI_PER_PERSON - mine - 1)});
+}
+
 /* ---------- phone notifications (Web Push, RFC 8291 + VAPID RFC 8292) ---------- */
 const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
 const vapidJwk = env => { const j = JSON.parse(env.VAPID_KEY); return {kty: 'EC', crv: 'P-256', x: j.x, y: j.y, d: j.d}; };
@@ -260,6 +303,7 @@ async function api(req, env, path) {
     return json({set: !!r.has});
   }
   if (path === 'refresh' && req.method === 'POST') return refreshCanvas(env, id);
+  if (path === 'ask' && req.method === 'POST') return ask(req, env, id);
   if (path === 'push' && req.method === 'PUT') {
     const b = await req.json();
     if (!PUSH_HOSTS.test(String(b.endpoint || '')) || !b.keys?.p256dh || !b.keys?.auth) return json({error: 'bad subscription'}, 400);
@@ -269,7 +313,7 @@ async function api(req, env, path) {
   if (path === 'push' && req.method === 'DELETE') { const b = await req.json(); await env.DB.prepare('DELETE FROM subs WHERE acct = ? AND endpoint = ?').bind(id, String(b.endpoint || '')).run(); return json(null, 204); }
   if (path === 'push-test' && req.method === 'POST') return json({sent: await pushTo(env, id, {title: 'Notifications are on', body: 'You\'ll hear about new grades and alarms here.', tag: 'test', view: 'today'})});
   if (path === 'account' && req.method === 'DELETE') {
-    await env.DB.batch(['files', 'subs', 'alarms', 'checks'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE acct = ?`).bind(id)).concat(env.DB.prepare('DELETE FROM accounts WHERE id = ?').bind(id)));
+    await env.DB.batch(['files', 'subs', 'alarms', 'checks', 'ai_use'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE acct = ?`).bind(id)).concat(env.DB.prepare('DELETE FROM accounts WHERE id = ?').bind(id)));
     return json(null, 204);
   }
   return json({error: 'not found'}, 404);

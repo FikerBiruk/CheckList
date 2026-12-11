@@ -8,5 +8,8 @@ binding = "DB"
 database_name = "checklist"
 database_id = "__DB_ID__"
 
+[ai]
+binding = "AI"
+
 [triggers]
 crons = ["* * * * *", "*/5 * * * *"]

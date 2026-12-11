@@ -16,7 +16,15 @@ const stmt = (sql, args = []) => ({
   run: async () => { const r = db.prepare(sql).run(...args); return {meta: {changes: r.changes}}; },
 });
 const vk = await crypto.subtle.exportKey('jwk', (await crypto.subtle.generateKey({name: 'ECDSA', namedCurve: 'P-256'}, true, ['sign', 'verify'])).privateKey);
-const env = {DB: {prepare: sql => stmt(sql), batch: async list => { for (const s of list) await s.run(); }}, ENC_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64'), VAPID_KEY: JSON.stringify({kty: vk.kty, crv: vk.crv, x: vk.x, y: vk.y, d: vk.d})};
+const fakeAI = {run: async (model, inp) => {
+  fs.appendFileSync((process.env.FAKE_CANVAS || '/tmp/fc') + '.ai', JSON.stringify({model, inp}) + '\n');
+  if (process.env.FAKE_AI_FAIL === model) throw new Error('capacity');
+  const ctx = inp.messages[0].content, q = inp.messages.at(-1).content.toLowerCase();
+  const m = q.match(/chapter (\d+)/), hits = m ? ctx.split('\n').filter(l => l.startsWith('- ') && l.split(' | ').length >= 4 && new RegExp('\\b' + m[1] + '\\.\\d').test(l.split(' | ')[0])).map(l => l.slice(2).split(' | ')) : [];
+  const response = hits.length ? `For chapter ${m[1]} you have:\n` + hits.map(h => `- [[${h[0]}]] (${h[1]}), ${h[2]}${h[4] === 'done' ? ' **done**' : ''}`).join('\n') : 'I don\'t see anything matching that in your list.';
+  return {response, usage: {prompt_tokens: Math.ceil(ctx.length / 4), completion_tokens: 60}};
+}};
+const env = {AI: fakeAI, DB: {prepare: sql => stmt(sql), batch: async list => { for (const s of list) await s.run(); }}, ENC_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64'), VAPID_KEY: JSON.stringify({kty: vk.kty, crv: vk.crv, x: vk.x, y: vk.y, d: vk.d})};
 globalThis.caches = {default: {match: async () => undefined, put: async () => {}}};
 
 export const canvasLog = [];

@@ -1,6 +1,6 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "f68c9a8bb603c8bd10a2e58cf6680407b3833a7236d31ed60752c0720288f999",
-  "notes": "Full-screen focus mode with your list beside the timer, and new alarm sounds"
+  "sha256": "b1b220c8ade4baf55182cf4a808fb7079f9f823586f2d804a363fb874c6d8fbf",
+  "notes": "New: Ask. Tap the speech bubble at the top (or press A) and ask about your work, like \"what homework is in the chapter 6 HW check?\" Answers come from your own assignments, tests and grades, and you can tap any assignment it names to open it."
 }

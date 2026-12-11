@@ -10,7 +10,7 @@
    PICTURE: the list itself, as stacked Fluent cards.
    COLOUR and TYPE: Fluent neutrals, the user's Windows accent, red only for overdue; Segoe UI Variable.
    LAYOUT: nav pane | content layer; pane collapses to a rail, then to a flyout. */
-:root{color-scheme:light dark;
+:root{--sat:env(safe-area-inset-top,0px);color-scheme:light dark;
 --font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--disp:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
 --base:light-dark(#f3f3f3,#202020);--layer:light-dark(rgb(255 255 255/.5),rgb(58 58 58/.3));--layerStroke:light-dark(rgb(0 0 0/.06),rgb(0 0 0/.12));
 --card:light-dark(rgb(255 255 255/.7),rgb(255 255 255/.05));--cardHover:light-dark(rgb(250 250 250/.85),rgb(255 255 255/.08));--cardStroke:light-dark(rgb(0 0 0/.06),rgb(255 255 255/.06));
@@ -46,7 +46,7 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CheckList">
 <meta name="theme-color" content="#202020">
-<script>window.CL_VERSION = "2.8.2";</script>
+<script>window.CL_VERSION = "2.8.3";</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -726,7 +726,7 @@ nav{padding:6px 8px 10px}
 #focus{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:radial-gradient(1200px 700px at 35% 40%,color-mix(in srgb,var(--acc) 10%,var(--base)),var(--base));color:var(--t1);animation:fadeIn .25s}
 #focus[hidden]{display:none}
 html.focusing #tpill{display:none}
-.ftop{display:flex;align-items:center;gap:10px;padding:14px 18px calc(10px) ;padding-top:max(14px,env(safe-area-inset-top))}
+.ftop{display:flex;align-items:center;gap:10px;padding:14px 18px calc(10px) ;padding-top:max(14px,var(--sat))}
 .fbrand{display:flex;align-items:center;gap:8px;font:600 15px/20px var(--disp);color:var(--t2)}.fbrand svg{color:var(--acc)}
 .fbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px)}
 .fmain{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:20px}
@@ -808,7 +808,7 @@ html.mob body{overscroll-behavior-y:none}
 .mob .app>nav,.mob .scrim,.mob #hamb,.mob #refresh,.mob #miniB,.mob #miniOut,.mob #navT{display:none!important}
 .mob .app>.content{grid-column:1!important;border-radius:0;border:0;transition:transform .34s cubic-bezier(.32,.72,0,1),filter .34s}
 .mob .scroller{-webkit-overflow-scrolling:touch}
-.mob .page{padding:calc(8px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+.mob .page{padding:calc(8px + var(--sat)) 16px calc(96px + env(safe-area-inset-bottom))}
 .mob .head{align-items:flex-end;margin-bottom:14px}
 .mob h1{font:700 32px/38px var(--disp);letter-spacing:-.025em}
 .mob .subt{font-size:14px}
@@ -828,7 +828,7 @@ html.mob body{overscroll-behavior-y:none}
 #mseg button[aria-selected=true]{font-weight:600}
 #mseg .tbb{position:static;box-shadow:none;min-width:16px;height:16px;font-size:10px;line-height:16px}
 /* slim title bar that appears once the big title scrolls away */
-.mob #mbar{display:flex;position:fixed;top:0;left:0;right:0;z-index:30;height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);align-items:center;justify-content:center;
+.mob #mbar{display:flex;position:fixed;top:0;left:0;right:0;z-index:30;height:calc(44px + var(--sat));padding-top:var(--sat);align-items:center;justify-content:center;
   background:var(--layer);border-bottom:1px solid var(--line);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .18s,visibility 0s .18s}
 /* no blur while hidden: Safari keeps blurring under a see-through element */
 .mob #mbar.on{visibility:visible;opacity:1;transition:opacity .18s}
@@ -844,7 +844,7 @@ html.mob body{overscroll-behavior-y:none}
 #tabs button:active svg.i{transform:scale(.86)}
 .tbb{position:absolute;top:0;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:600 11px/17px var(--font);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--layer)}
 /* detail pages push in from the right */
-.mob #drawer .drawer{position:fixed;inset:0;width:100%;max-width:none;height:100%;border:0;border-radius:0;box-shadow:-10px 0 40px rgb(0 0 0/.18);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);animation:pushIn .38s cubic-bezier(.32,.72,0,1)}
+.mob #drawer .drawer{position:fixed;inset:0;width:100%;max-width:none;height:100%;border:0;border-radius:0;box-shadow:-10px 0 40px rgb(0 0 0/.18);padding-top:var(--sat);padding-bottom:env(safe-area-inset-bottom);animation:pushIn .38s cubic-bezier(.32,.72,0,1)}
 @keyframes pushIn{from{transform:translateX(100%)}to{transform:none}}
 .mob #app.pushed .content{transform:translateX(-22%);filter:brightness(.82)}
 .mob #drawer .dh{min-height:48px}
@@ -866,7 +866,7 @@ html.mob body{overscroll-behavior-y:none}
 .mob #quickWrap .quick{width:100%;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:sheetUp .34s cubic-bezier(.32,.72,0,1)}
 .mob .dlg{animation:sheetUp .34s cubic-bezier(.32,.72,0,1)}
 /* pull to refresh */
-.mob #ptr{display:grid;place-items:center;position:fixed;top:calc(4px + env(safe-area-inset-top));left:50%;z-index:35;width:36px;height:36px;border-radius:50%;background:var(--sheet);box-shadow:0 2px 10px rgb(0 0 0/.18);color:var(--t2);opacity:0;transform:translate(-50%,0);transition:opacity .15s}
+.mob #ptr{display:grid;place-items:center;position:fixed;top:calc(4px + var(--sat));left:50%;z-index:35;width:36px;height:36px;border-radius:50%;background:var(--sheet);box-shadow:0 2px 10px rgb(0 0 0/.18);color:var(--t2);opacity:0;transform:translate(-50%,0);transition:opacity .15s}
 .mob #ptr.ready{color:var(--acc)}
 .mob #ptr.spin{opacity:1;color:var(--acc);transition:transform .2s}
 .mob #ptr.spin svg{animation:spin .8s linear infinite}
@@ -984,7 +984,7 @@ body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none}
 .askf textarea:focus{border-color:var(--acc)}
 .askgo{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;cursor:pointer}.askgo[disabled]{opacity:.4;cursor:default}
 .askgo svg.i{stroke-width:2}
-.mob #ask{inset:0;width:auto;top:0;right:0;bottom:0;border-radius:0;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);animation:askUp .28s cubic-bezier(.2,.8,.2,1)}
+.mob #ask{inset:0;width:auto;top:0;right:0;bottom:0;border-radius:0;border:0;padding-top:var(--sat);padding-bottom:env(safe-area-inset-bottom);animation:askUp .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes askUp{from{transform:translateY(100%)}}
 .mob .askf textarea{font-size:16px}
 html.mini .dkC{display:none}html.mini .dkl{display:none}
@@ -3159,6 +3159,22 @@ module.exports = QRCode;
 <script>
 {
 const $ = s => document.querySelector(s);
+
+/* iPhone home-screen apps sometimes report a status bar height of 0, which puts the page under the clock.
+   Measure it, and if it comes back 0 on an iPhone that has a notch or Dynamic Island, use that phone's real height. */
+function fixSafeTop() {
+  const ios = /iP(hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!ios) return;
+  const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';
+  document.body.appendChild(probe); const got = parseFloat(getComputedStyle(probe).paddingTop) || 0; probe.remove();
+  const root = document.documentElement.style;
+  if (got > 0 || !(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) { root.removeProperty('--sat'); return; }
+  const tall = Math.max(screen.width, screen.height), portrait = matchMedia('(orientation: portrait)').matches;
+  if (!portrait) { root.removeProperty('--sat'); return; }
+  const h = tall >= 874 && tall !== 926 && tall !== 932 ? 62 : tall >= 852 ? 54 : tall >= 812 ? 47 : 20;
+  root.setProperty('--sat', h + 'px');
+}
+fixSafeTop(); addEventListener('resize', fixSafeTop); addEventListener('orientationchange', () => setTimeout(fixSafeTop, 300)); setTimeout(fixSafeTop, 600);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const PALETTE = ['#4f6bed','#e3008c','#00a36c','#ca5010','#0099bc','#8764b8','#d13438','#498205','#c19c00','#038387'];

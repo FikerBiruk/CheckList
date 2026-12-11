@@ -1,6 +1,6 @@
 {
-  "version": "2.8.2",
+  "version": "2.8.3",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "4d787fdda21fa6d4e0639e14d3af62712366b483b35e82d5aeafcbb1298fc771",
-  "notes": "Fixed the header getting squished in narrow windows."
+  "sha256": "e46c0e213f22dc50c89a9357422b94551b1c7b933b075e5cabb9da427b5e7093",
+  "notes": "Phone app: fixed the top of the page sitting under the clock and battery when opened from the home screen."
 }

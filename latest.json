@@ -1,6 +1,6 @@
 {
-  "version": "2.8.1",
+  "version": "2.8.2",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "a7d110b40c8572488bf17abd27532e4ed7bb3519bd51451c9832f89a4713304d",
-  "notes": "Checky has a new look."
+  "sha256": "4d787fdda21fa6d4e0639e14d3af62712366b483b35e82d5aeafcbb1298fc771",
+  "notes": "Fixed the header getting squished in narrow windows."
 }

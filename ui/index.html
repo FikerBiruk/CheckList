@@ -200,7 +200,7 @@ h1{font:600 28px/36px var(--disp);margin:0;display:flex;align-items:center;gap:8
      <div class="hb"><h1 id="h1">CheckList</h1><div class="subt" id="subt"></div></div>
      <span class="stamp" id="stamp"></span>
      <div class="dock" id="dock">
-       <button class="dk dkC" id="askH" title="Ask Checky (A)" aria-label="Ask Checky" aria-expanded="false"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><rect class="ckb" x="1.5" y="1.5" width="21" height="21" rx="7.5"/><g class="cke"><circle cx="8.6" cy="9.6" r="1.55"/><circle cx="15.4" cy="9.6" r="1.55"/></g><path class="ckm" d="M7.6 14.2l3 2.7 5.8-5.4"/></svg><span class="dkl">Checky</span></button>
+       <button class="dk dkC" id="askH" title="Ask Checky (A)" aria-label="Ask Checky" aria-expanded="false"><span class="ckm" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="ckc" d="M7 12.9l3.1 3 5.8-6.1"/><path class="cks" d="M17.9 3.6l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/></svg></span><span class="dkl">Checky</span></button>
        <button class="dk dkT" id="timerH" title="Focus timer (T)" aria-label="Focus timer"><svg class="i"><use href="#i-timer"/></svg><span class="dkl" id="timerHL">Focus</span></button>
      </div>
      <button class="btn acc" id="addH" title="New assignment (N)"><svg class="i"><use href="#i-add"/></svg>New</button>
@@ -913,18 +913,23 @@ body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none}
 .dk:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .dkT svg.i{width:16px;height:16px}
 .dkT.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}.dkT.on .dkl{font-variant-numeric:tabular-nums;min-width:38px}
-svg.ck{width:24px;height:24px;flex:none;overflow:visible}
-svg.ck .ckb{fill:var(--acc);stroke:none}svg.ck .cke{stroke:none}svg.ck .cke{fill:var(--onacc);transform-origin:12px 9.6px;animation:ckBlink 6s infinite}svg.ck .ckm{fill:none;stroke:var(--onacc);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-.dkC:hover svg.ck{animation:ckHop .45s cubic-bezier(.3,1.6,.5,1)}
-@keyframes ckBlink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
-@keyframes ckHop{40%{transform:translateY(-3px) rotate(-6deg)}}
-.ckav svg.ck{width:34px;height:34px;display:block}
-#ask.thinking .ckav svg.ck{animation:ckThink 1.1s ease-in-out infinite}
-@keyframes ckThink{50%{transform:translateY(-3px) rotate(4deg)}}
+.ckm{position:relative;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;flex:none;isolation:isolate;
+  background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--acc) 45%,#fff) 0,var(--acc) 58%,color-mix(in srgb,var(--acc) 72%,#000) 100%);
+  box-shadow:inset 0 -1.5px 2px color-mix(in srgb,var(--acc) 60%,#000),inset 0 1px 1px rgb(255 255 255/.35),0 1px 3px color-mix(in srgb,var(--acc) 40%,transparent)}
+.ckm svg{width:100%;height:100%;overflow:visible}
+.ckm .ckc{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 .6px .4px rgb(0 0 0/.25))}
+.ckm .cks{fill:#fff;stroke:none;transform-origin:18.3px 5.9px;animation:ckTw 5s ease-in-out infinite}
+@keyframes ckTw{0%,80%,100%{transform:scale(1) rotate(0);opacity:.95}88%{transform:scale(1.55) rotate(45deg);opacity:1}}
+.ckm::before{content:'';position:absolute;inset:-3px;border-radius:50%;z-index:-1;background:conic-gradient(from 0deg,transparent 0 55%,color-mix(in srgb,var(--acc) 70%,#fff) 80%,transparent 100%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);opacity:0;transition:opacity .2s}
+#ask.thinking .ckav .ckm::before{opacity:1;animation:ckSpin 1s linear infinite}
+@keyframes ckSpin{to{transform:rotate(360deg)}}
+.dkC:hover .ckm .cks{animation:ckTw .7s ease-in-out}
+.dkC:hover .ckm{transform:rotate(-8deg) scale(1.06);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.ckav .ckm{width:34px;height:34px}
 .askh{gap:10px!important}
 .mob .dock{order:7;background:none;box-shadow:none;padding:0;gap:6px;margin:4px 0 0;height:36px}
 .mob .dk{width:36px;height:36px;padding:0;justify-content:center;background:var(--sub)}.mob .dkl{display:none}
-.mob .dkC{background:none}.mob .dkC svg.ck{width:32px;height:32px}
+.mob .dkC{background:none}.mob .dkC .ckm{width:30px;height:30px}
 .mob .dkT.on{width:auto;padding:0 10px}.mob .dkT.on .dkl{display:inline}
 /* things you can check off right in Checky's answer */
 .askit{display:inline-flex;align-items:center;gap:0;vertical-align:middle;margin:1px 2px;border-radius:8px;background:color-mix(in srgb,var(--cc,var(--acc)) 13%,transparent);max-width:100%}
@@ -944,7 +949,7 @@ svg.ck .ckb{fill:var(--acc);stroke:none}svg.ck .cke{stroke:none}svg.ck .cke{fill
 .askact>svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .askact.bad>svg{stroke:light-dark(#b42318,#ff9b8f)}.askact.undone{opacity:.55}.askact.undone span{text-decoration:line-through}
 .askact span{flex:1;min-width:0}.askact button{flex:none;border:0;background:none;color:var(--acc);font:600 13px/1 var(--font);padding:6px 8px;border-radius:6px;cursor:pointer}.askact button:hover{background:var(--base)}
-@media (prefers-reduced-motion:reduce){svg.ck .cke,.dkC:hover svg.ck,#ask.thinking .ckav svg.ck{animation:none}}
+@media (prefers-reduced-motion:reduce){.ckm .cks,.dkC:hover .ckm .cks,#ask.thinking .ckav .ckm::before{animation:none}.dkC:hover .ckm{transform:none}}
 /* Ask */
 #ask{position:fixed;z-index:60;right:12px;bottom:12px;top:84px;width:min(420px,calc(100vw - 24px));display:flex;flex-direction:column;background:var(--sheet,var(--base));border:1px solid var(--sheetStroke,var(--div));border-radius:14px;box-shadow:0 18px 48px rgb(0 0 0/.22),0 2px 8px rgb(0 0 0/.08);overflow:hidden;animation:askIn .22s cubic-bezier(.2,.8,.2,1)}
 #ask[hidden]{display:none}
@@ -980,7 +985,7 @@ html.mini .dkC{display:none}html.mini .dkl{display:none}
 <div id="alarmWrap" hidden></div>
 <div id="tpill" hidden></div>
 <div id="ask" hidden role="dialog" aria-label="Checky">
- <div class="askh"><span class="ckav"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><rect class="ckb" x="1.5" y="1.5" width="21" height="21" rx="7.5"/><g class="cke"><circle cx="8.6" cy="9.6" r="1.55"/><circle cx="15.4" cy="9.6" r="1.55"/></g><path class="ckm" d="M7.6 14.2l3 2.7 5.8-5.4"/></svg></span><div class="askt"><b>Checky</b><small id="askSub">Knows your work. Can add, check off and remind.</small></div><button class="ibtn" id="askNew" title="Start over" aria-label="Start over"><svg class="i"><use href="#i-reset"/></svg></button><button class="ibtn" id="askX" title="Close (Esc)" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button></div>
+ <div class="askh"><span class="ckav"><span class="ckm" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="ckc" d="M7 12.9l3.1 3 5.8-6.1"/><path class="cks" d="M17.9 3.6l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/></svg></span></span><div class="askt"><b>Checky</b><small id="askSub">Knows your work. Can add, check off and remind.</small></div><button class="ibtn" id="askNew" title="Start over" aria-label="Start over"><svg class="i"><use href="#i-reset"/></svg></button><button class="ibtn" id="askX" title="Close (Esc)" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button></div>
  <div class="askb" id="askB" aria-live="polite"></div>
  <form class="askf" id="askF"><textarea id="askQ" rows="1" maxlength="600" placeholder="Ask Checky or tell it what to do" aria-label="Your question"></textarea><button class="askgo" id="askGo" aria-label="Send"><svg class="i"><use href="#i-send"/></svg></button></form>
 </div>

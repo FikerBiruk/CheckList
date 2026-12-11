@@ -1,6 +1,6 @@
 {
-  "version": "2.8.0",
+  "version": "2.8.1",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "5c41d7f7bf7b521307d56b96b20426ac75453911b7d07cd9dce07807194d188a",
-  "notes": "Meet Checky (the new name for Ask). Tap the circle next to anything Checky lists to check it off right there. Checky can also do things for you: add assignments, check things off, start a timer and set reminders. Each one shows a card with Undo. Checky and the focus timer now sit together at the top, and the timer shows the time left while it runs."
+  "sha256": "a7d110b40c8572488bf17abd27532e4ed7bb3519bd51451c9832f89a4713304d",
+  "notes": "Checky has a new look."
 }

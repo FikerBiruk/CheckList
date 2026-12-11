@@ -3493,7 +3493,7 @@ function schedItems() {
       const due = new Date(o.date), key = normKey(o.title);
       if (key && cv.some(c => String(c.course) === course && normKey(c.raw) === key && Math.abs(new Date(c.due) - due) < 8 * 864e5)) continue;
       const id = 'doc:' + course + ':' + ymd(due) + ':' + o.title.toLowerCase().replace(/[^a-z0-9.]+/g, '');
-      out.push({id, type: 'doc', raw: o.title, title: cleanTitle(o.title).replace(/^AP\s+[A-Za-z]+\.?\s+(?=lesson|unit|chapter|ch\b)/i, ''), course, courseName: sc.name, due: o.date, url: '', submitted: false, submittable: true, k0: o.k, note: o.note || '', ctx: o.ctx || ''});
+      out.push({id, type: 'doc', raw: o.title, title: (o.k === 'hw' ? o.title.replace(/\s+/g, ' ').trim() : cleanTitle(o.title)).replace(/^AP\s+[A-Za-z]+\.?\s+(?=lesson|unit|chapter|ch\b)/i, ''), course, courseName: sc.name, due: o.date, url: '', submitted: false, submittable: true, k0: o.k, note: o.note || '', ctx: o.ctx || ''});
     }
   }
   return out;
@@ -5433,7 +5433,7 @@ function askFmt(t) {
   const inline = x => x.split(/(\[\[[^\]]+\]\])/).map(p => /^\[\[/.test(p) ? link(p.slice(2, -2)) : esc(p).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')).join('');
   let h = '', ul = false;
   for (const ln of String(t).split('\n')) {
-    const m = ln.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+    const m = ln.match(/^\s*(?:(?:[-*•]|\d+[.)])\s+)+(.*)/);
     if (m) { if (!ul) { h += '<ul>'; ul = true; } h += `<li>${inline(m[1])}</li>`; continue; }
     if (ul) { h += '</ul>'; ul = false; }
     if (ln.trim()) h += `<p>${inline(ln.replace(/^#+\s*/, ''))}</p>`;

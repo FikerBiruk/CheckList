@@ -1,6 +1,6 @@
 {
-  "version": "2.7.2",
+  "version": "2.7.3",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "b801441b9b732fa373c5ffc1d161d6e0d2e1dcff9849dbee9ec70bc25dbd48a9",
-  "notes": "Ask now reads your teacher's schedule doc day by day. For \"chapter 6 HW check\" questions, CheckList finds every chapter 6 homework in the doc itself, so none get skipped, and shows each with its page numbers and problems. If you pasted your doc instead of linking it, paste it again once."
+  "sha256": "080c6df5063b0e9a3dc299af34dea10066f969d69ebdfdfe2534a4b6f9c57d6c",
+  "notes": "Homework from your teacher's schedule doc now shows its problem numbers in your list, like \"p. 338 (25-43 odd, 53, 55)\" instead of just \"p. 338\". Also fixed doubled bullets in Ask's answers."
 }

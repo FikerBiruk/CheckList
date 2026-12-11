@@ -3465,6 +3465,8 @@ function parseSchedule(rows, now) {
   const school = days.filter(d => !d.off);
   school.forEach((d, i) => {
     const L = d.lines, txt = L.join('\n'), next = school[i + 1]?.date;
+    // What was taught that day, like "6.1 Notes", so homework keeps its chapter.
+    const lesson = L.filter(l => !/^(HW|DUE|DEADLINE)\s*:/i.test(l) && !/early release/i.test(l)).join('; ').slice(0, 160);
     for (const l of L) {
       const t = l.match(/^\(\s*N?R\s*\)\s*(.+)$/i);
       if (t && /\b(quiz|test|exam)\b/i.test(t[1])) out.push({k: 'test', title: t[1].replace(/\s*DEADLINE:.*$/i, '').trim(), date: atTime(d.date, 23, 59)});
@@ -3477,7 +3479,7 @@ function parseSchedule(rows, now) {
     }
     for (const l of L) {
       const h = l.match(/^HW\s*:\s*(.+)$/i);
-      if (h && next && !/^(none|study\b|n\/a)/i.test(h[1].trim())) out.push({k: 'hw', title: h[1].trim(), date: atTime(next, 7, 45)});
+      if (h && next && !/^(none|study\b|n\/a)/i.test(h[1].trim())) out.push({k: 'hw', title: h[1].trim(), date: atTime(next, 7, 45), ctx: (d.date.getMonth() + 1) + '/' + d.date.getDate() + ': ' + lesson});
     }
   });
   const seen = new Set();
@@ -3491,7 +3493,7 @@ function schedItems() {
       const due = new Date(o.date), key = normKey(o.title);
       if (key && cv.some(c => String(c.course) === course && normKey(c.raw) === key && Math.abs(new Date(c.due) - due) < 8 * 864e5)) continue;
       const id = 'doc:' + course + ':' + ymd(due) + ':' + o.title.toLowerCase().replace(/[^a-z0-9.]+/g, '');
-      out.push({id, type: 'doc', raw: o.title, title: cleanTitle(o.title).replace(/^AP\s+[A-Za-z]+\.?\s+(?=lesson|unit|chapter|ch\b)/i, ''), course, courseName: sc.name, due: o.date, url: '', submitted: false, submittable: true, k0: o.k, note: o.note || ''});
+      out.push({id, type: 'doc', raw: o.title, title: cleanTitle(o.title).replace(/^AP\s+[A-Za-z]+\.?\s+(?=lesson|unit|chapter|ch\b)/i, ''), course, courseName: sc.name, due: o.date, url: '', submitted: false, submittable: true, k0: o.k, note: o.note || '', ctx: o.ctx || ''});
     }
   }
   return out;
@@ -5357,11 +5359,11 @@ const ASK_SUGG = ['What homework do I have for chapter 6?', 'What\'s due tomorro
 const askDay = d => d ? new Date(d).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}) : 'no date';
 function askContext() {
   const now = Date.now(), L = ['Today is ' + new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}) + '.', '', 'ASSIGNMENTS AND TESTS (title | class | due | type | status | extra):'];
-  const its = allItems().filter(i => !S.hidden[i.id] && !S.hiddenClasses[String(i.course)] && (!i.due || (Date.parse(i.due) > now - 30 * 864e5 && Date.parse(i.due) < now + 75 * 864e5)))
-    .sort((a, b) => (Date.parse(a.due) || 9e15) - (Date.parse(b.due) || 9e15)).slice(0, 260);
+  const its = allItems().filter(i => !S.hidden[i.id] && !S.hiddenClasses[String(i.course)] && (!i.due || (Date.parse(i.due) > now - 50 * 864e5 && Date.parse(i.due) < now + 75 * 864e5)))
+    .sort((a, b) => (Date.parse(a.due) || 9e15) - (Date.parse(b.due) || 9e15)).slice(-300);
   for (const i of its) {
     const done = S.done[i.id] || i.submitted, late = i.due && Date.parse(i.due) < now;
-    L.push(`- ${i.title} | ${courseName(i.course)} | due ${askDay(i.due)} | ${kindOf(i) === 'test' ? 'test/quiz' : 'homework'} | ${done ? 'done' : late ? 'overdue' : 'to do'}${i.module ? ' | module: ' + i.module : ''}${i.note ? ' | note: ' + String(i.note).slice(0, 160) : ''}${i.raw && cleanTitle(i.raw) !== i.title && i.raw !== i.title ? ' | full name: ' + i.raw : ''}`);
+    L.push(`- ${i.title} | ${courseName(i.course)} | due ${askDay(i.due)} | ${kindOf(i) === 'test' ? 'test/quiz' : 'homework'} | ${done ? 'done' : late ? 'overdue' : 'to do'}${i.module ? ' | module: ' + i.module : ''}${i.ctx ? ' | assigned in class ' + i.ctx.replace(/^([\d/]+): /, 'on $1 with: ') : ''}${i.type === 'doc' ? ' | from the teacher\'s schedule doc' : ''}${i.note ? ' | note: ' + String(i.note).slice(0, 160) : ''}${i.raw && i.raw !== i.title ? ' | full name: ' + i.raw : ''}`);
   }
   if (!its.length) L.push('(nothing)');
   const gs = (S.cache?.grades || []).filter(g => !S.hiddenClasses[g.course]).slice(0, 40);

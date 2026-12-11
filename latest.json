@@ -1,6 +1,6 @@
 {
-  "version": "2.7.0",
+  "version": "2.7.1",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "b1b220c8ade4baf55182cf4a808fb7079f9f823586f2d804a363fb874c6d8fbf",
-  "notes": "New: Ask. Tap the speech bubble at the top (or press A) and ask about your work, like \"what homework is in the chapter 6 HW check?\" Answers come from your own assignments, tests and grades, and you can tap any assignment it names to open it."
+  "sha256": "c87964b68d2c945936339c0434d8fb2ce00083668d5fa8a6058468e84e219753",
+  "notes": "Ask is better at homework checks: homework from your teacher's schedule doc now keeps the lesson it was assigned with (like 6.1 Notes) and its problem numbers, so \"what's on the chapter 6 HW check?\" lists all of it. If you pasted the doc instead of linking it, paste it again once."
 }

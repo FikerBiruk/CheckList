@@ -3310,6 +3310,7 @@ function fixShape() {
   for (const k of ['done','renames','kind','hidden','schedules','annDone','hiddenClasses','shownClasses','plan','notes','log','lastNotified','ovIds','imported','dueOverride','alarms','classColors','gradeSeen','gradeNotified','gradeHist']) S[k] = S[k] && typeof S[k] === 'object' ? S[k] : {};
   for (const k of ['countdowns','manual','courses']) S[k] = Array.isArray(S[k]) ? S[k] : [];
   S.ui = {...UI_DEF, ...(S.ui || {})};
+  reparseSchedules();  // re-read saved teacher docs after a reading fix
 }
 async function loadState() {
   try { Object.assign(S, JSON.parse(await api('loadState'))); } catch (e) { console.error(e); }
@@ -3600,14 +3601,20 @@ function parseSchedule(rows, now) {
       days.push({date, lines, off: !lines.length || lines.every(l => /no school/i.test(l))});
     }
   }
-  const school = days.filter(d => !d.off);
+  return schedFromDays(days.filter(d => !d.off), now);
+}
+// Turns the doc's school days into tests and homework. Also used to re-read a saved doc after a fix.
+function schedFromDays(school, now) {
+  const out = [];
   school.forEach((d, i) => {
     const L = d.lines, txt = L.join('\n'), next = school[i + 1]?.date;
     // What was taught that day, like "6.1 Notes", so homework keeps its chapter.
     const lesson = L.filter(l => !/^(HW|DUE|DEADLINE)\s*:/i.test(l) && !/early release/i.test(l)).join('; ').slice(0, 160);
     for (const l of L) {
+      // "(NR)" and "(R)" mark graded quizzes and tests (FCQ 12, 7.1 Quiz, Chapter 6 Test...): they happen that day.
       const t = l.match(/^\(\s*N?R\s*\)\s*(.+)$/i);
-      if (t && /\b(quiz|test|exam)\b/i.test(t[1])) out.push({k: 'test', title: t[1].replace(/\s*DEADLINE:.*$/i, '').trim(), date: atTime(d.date, 23, 59)});
+      if (t && t[1].replace(/\s*DEADLINE:.*$/i, '').trim()) out.push({k: 'test', title: t[1].replace(/\s*DEADLINE:.*$/i, '').trim(), date: atTime(d.date, 23, 59)});
+      else if (/\bhw check\b/i.test(l) && !/eligib/i.test(l)) out.push({k: 'test', title: l.trim(), date: atTime(d.date, 23, 59)});
     }
     const due = txt.match(/DUE:\s*(?:end of class\s*)?(\d{1,2})\s*\/\s*(\d{1,2})/i);
     if (due) {
@@ -3624,6 +3631,17 @@ function parseSchedule(rows, now) {
   return Object.assign(out.filter(o => { const key = o.k + o.title + +o.date; if (seen.has(key)) return false; seen.add(key); return true; }), {days: school.map(d => ({d: ymd(d.date), l: d.lines.map(l => l.slice(0, 140)).slice(0, 12)}))});
 }
 const normKey = t => { const s = String(t).toLowerCase(), r = s.match(/(\d+\.\d+)(\s*-\s*\d+\.\d+)?/), w = s.match(/\b(quiz|test|review|homework|hw)\b/); return r && w ? (w[1] === 'hw' ? 'homework' : w[1]) + ':' + r[0].replace(/\s/g, '') : null; };
+const SCHED_V = 3;
+function reparseSchedules(force) {
+  if (!force && S.schedV === SCHED_V) return false;
+  let n = 0;
+  for (const sc of Object.values(S.schedules || {})) {
+    if (!sc.days?.length) continue;
+    const items = schedFromDays(sc.days.map(d => { const [y, m, dd] = d.d.split('-').map(Number); return {date: new Date(y, m - 1, dd), lines: d.l}; }), new Date());
+    sc.items = items.map(o => ({...o, date: o.date.toISOString()})); n++;
+  }
+  S.schedV = SCHED_V; return n > 0;
+}
 function schedItems() {
   const cv = S.cache?.items || [], out = [];
   for (const [course, sc] of Object.entries(S.schedules || {})) {

@@ -1,6 +1,6 @@
 {
-  "version": "2.9.0",
+  "version": "2.9.1",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "06640f16745ffe27778ad4fc6799c7ddaca3f29a4f9e6077a6c4a95063054309",
-  "notes": "New: a guided tour of where everything is (Settings \u2192 Help \u2192 Take the tour). The phone app now opens instantly and works offline, showing your last list and syncing check-offs when you're back. New setup page for friends, including a phone-only option for anyone without a Windows PC."
+  "sha256": "76277628ae6a8b432ebb63029f622086a04c9ccfd87c3a3a8b5605c4510bc4f7",
+  "notes": "Fixed: quizzes in teacher docs marked (NR) or (R) without the word quiz, like FCQ 12, were being skipped. They now show on the right day, and Random HW Check days show up too. Saved docs are re-read automatically."
 }

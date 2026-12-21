@@ -116,6 +116,7 @@ var (
 	taskbarMsg    uintptr
 	hotkeyOn      bool
 	miniOn        bool
+	miniKind      string
 	savedRect     rect
 	trayIcon      uintptr
 	startHidden   bool
@@ -277,18 +278,28 @@ func dpiScale() float64 {
 
 // setMini turns the main window into a small always-on-top window in the
 // top-right corner of the screen, or puts it back where it was.
-func setMini(on bool) {
+func setMini(on bool) { setMiniSize(on, "") }
+
+// setMiniSize does the same with a size: "note" is the taller pop-out notepad.
+// Switching between the two while already on top just resizes.
+func setMiniSize(on bool, kind string) {
 	const swpShow, swpNoActivate = 0x40, 0x10
 	hwndTop, hwndNoTop := ^uintptr(0), ^uintptr(1) // HWND_TOPMOST (-1), HWND_NOTOPMOST (-2)
-	if on == miniOn {
+	if on == miniOn && (!on || kind == miniKind) {
 		return
 	}
 	if on {
-		procGetWindowRect.Call(mainHwnd, uintptr(unsafe.Pointer(&savedRect)))
+		if !miniOn {
+			procGetWindowRect.Call(mainHwnd, uintptr(unsafe.Pointer(&savedRect)))
+		}
 		var wa rect
 		procSystemParametersInf.Call(0x30 /* SPI_GETWORKAREA */, 0, uintptr(unsafe.Pointer(&wa)), 0)
 		s := dpiScale()
 		wd, ht, m := int32(380*s), int32(540*s), int32(16*s)
+		if kind == "note" {
+			wd, ht = int32(440*s), int32(640*s)
+		}
+		miniKind = kind
 		procSetWindowPos.Call(mainHwnd, hwndTop, uintptr(wa.Right-wd-m), uintptr(wa.Top+m), uintptr(wd), uintptr(ht), swpShow)
 	} else {
 		procSetWindowPos.Call(mainHwnd, hwndNoTop, uintptr(savedRect.Left), uintptr(savedRect.Top), uintptr(savedRect.Right-savedRect.Left), uintptr(savedRect.Bottom-savedRect.Top), swpShow)

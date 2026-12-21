@@ -1,4 +1,4 @@
-// CheckList phone app helper, version 2.9.1
+// CheckList phone app helper, version 2.10.0
 // 1) Keeps a copy of the app so it opens instantly and works with no signal.
 // 2) Shows notifications the sync server sends.
 const SHELL = 'cl-shell-1', FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];

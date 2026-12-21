@@ -73,6 +73,18 @@ html.tint{--base:color-mix(in srgb,var(--acc) 8%,light-dark(#f3f3f3,#202020))}
   <symbol id="i-pc" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="9" rx="1"/><path d="M5.5 14.5h5M8 11.5v3"/></symbol>
   <symbol id="i-grade" viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.8 4.2.6-3 3 .7 4.2L8 11.4l-3.8 2 .7-4.2-3-3 4.2-.6z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5V3A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5"/></symbol>
+  <symbol id="i-ul" viewBox="0 0 16 16"><path d="M6 4h8M6 8h8M6 12h8"/><circle cx="2.8" cy="4" r=".9" fill="currentColor"/><circle cx="2.8" cy="8" r=".9" fill="currentColor"/><circle cx="2.8" cy="12" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-ol" viewBox="0 0 16 16"><path d="M6.5 4h7.5M6.5 8h7.5M6.5 12h7.5M2 2.8l1-.6v3.6M1.8 9.4c.2-.7 1.9-.8 1.9.2 0 .8-1.9 1.4-1.9 2.4h2"/></symbol>
+  <symbol id="i-cl" viewBox="0 0 16 16"><rect x="1.8" y="2.3" width="3.6" height="3.6" rx=".8"/><path d="M2.6 4.2l.8.8 1.4-1.5M7.5 4h6.5M7.5 11h6.5"/><rect x="1.8" y="9.2" width="3.6" height="3.6" rx=".8"/></symbol>
+  <symbol id="i-hl" viewBox="0 0 16 16"><path d="M9.8 2.2l4 4-6.3 6.3H3.5v-4z"/><path d="M2 14.5h12" stroke-width="2.4"/></symbol>
+  <symbol id="i-fc" viewBox="0 0 16 16"><path d="M4.5 11.2L8 2.5l3.5 8.7M5.8 8h4.4"/><path d="M2 14.5h12" stroke-width="2.4"/></symbol>
+  <symbol id="i-al" viewBox="0 0 16 16"><path d="M2 3.5h12M2 6.5h8M2 9.5h12M2 12.5h8"/></symbol>
+  <symbol id="i-ac" viewBox="0 0 16 16"><path d="M2 3.5h12M4 6.5h8M2 9.5h12M4 12.5h8"/></symbol>
+  <symbol id="i-ar" viewBox="0 0 16 16"><path d="M2 3.5h12M6 6.5h8M2 9.5h12M6 12.5h8"/></symbol>
+  <symbol id="i-hr" viewBox="0 0 16 16"><path d="M1.5 8h13M4 4.5h8M4 11.5h8" /></symbol>
+  <symbol id="i-clear" viewBox="0 0 16 16"><path d="M4 3h8M8 3l-2.4 10M2.5 13.5l11-11"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5 7.5H10a3.3 3.3 0 0 1 0 6.6H7M5 7.5l3-3M5 7.5l3 3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 16 16"><path d="M11 7.5H6a3.3 3.3 0 0 0 0 6.6h3M11 7.5l-3-3M11 7.5l-3 3"/></symbol>
   <symbol id="i-share" viewBox="0 0 16 16"><path d="M8 10V1.8M5.2 4.4L8 1.6l2.8 2.8"/><path d="M5.5 6.5H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-1.5"/></symbol>
   <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8.2M4.8 7.2L8 10.4l3.2-3.2M2.5 13.5h11"/></symbol>
   <symbol id="i-qr" viewBox="0 0 16 16"><rect x="2" y="2" width="4.5" height="4.5" rx=".6"/><rect x="9.5" y="2" width="4.5" height="4.5" rx=".6"/><rect x="2" y="9.5" width="4.5" height="4.5" rx=".6"/><path d="M9.5 9.5h1.8v1.8M14 9.5v.1M12.2 12.2H14V14M9.5 13v1"/></symbol>
@@ -834,7 +846,7 @@ html.mob body{overscroll-behavior-y:none}
 .mob #mbarT{font:600 17px/22px var(--disp);letter-spacing:-.01em;transform:translateY(4px);transition:transform .18s}
 .mob #mbar.on #mbarT{transform:none}
 /* bottom tabs */
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(4px + env(safe-area-inset-bottom));
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 4px calc(4px + env(safe-area-inset-bottom));
   background:var(--layer);border-top:1px solid var(--line)}
 #tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0 2px;border:0;background:none;color:var(--t2);font:500 10.5px/13px var(--font);letter-spacing:.01em}
 #tabs button svg.i{width:24px;height:24px;stroke-width:1.5;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
@@ -964,6 +976,58 @@ body:has(#app.first) #tabs{display:none}
 .tour-oi{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc);flex:none}.tour-oi svg{width:20px;height:20px}
 .mob .tour-offer{bottom:calc(84px + env(safe-area-inset-bottom));flex-wrap:wrap}.mob .tour-offer>div{flex-basis:calc(100% - 52px)}.mob .tour-offer .btn{flex:1}
 @media (prefers-reduced-motion:reduce){.tour-hole,.tour-card{transition:none;animation:none}}
+
+/* Notes */
+.notes{display:flex;gap:18px;align-items:stretch;min-height:calc(100vh - 210px)}
+.nside{width:240px;flex:none;display:flex;flex-direction:column;gap:10px}
+.nnew{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.nlist{display:flex;flex-direction:column;gap:2px;overflow:auto}
+.npi{display:flex;align-items:center;border-radius:8px}.npi:hover,.npi.on{background:var(--sub)}
+.npo{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 10px;border:0;background:none;color:var(--t1);text-align:left;cursor:pointer;font:inherit}
+.npo b{font-size:14px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.npo small{font-size:12px;color:var(--t3);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npx{opacity:0}.npi:hover .npx,.npi.on .npx,.npx:focus-visible{opacity:1}
+.npe{color:var(--t3);font-size:13px;padding:8px}
+.ned{flex:1;min-width:0;display:flex;flex-direction:column;border-radius:12px;border:1px solid var(--div);background:var(--layer,var(--base));position:relative;z-index:1}
+.ntb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:8px;border-bottom:1px solid var(--div);background:var(--base);position:sticky;top:0;z-index:3;border-radius:12px 12px 0 0}
+.ng{display:inline-flex;gap:1px;padding:0 4px;border-left:1px solid var(--div)}
+.ntb-b{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--t1);font:15px/1 var(--font);cursor:pointer;list-style:none}
+.ntb-b::-webkit-details-marker{display:none}.ntb-b:hover,.nmenu[open]>.ntb-b{background:var(--sub)}.ntb-b[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.ntb-b svg.i{width:17px;height:17px}.ntx{font-weight:700;font-size:16px}.ntx small{font-size:11px}
+.nstyle{height:32px;width:auto;min-width:130px;padding:0 8px;font-size:14px}
+.nmenu{position:relative}.nmp{position:absolute;top:38px;left:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;width:max-content;max-width:280px;padding:10px;border-radius:10px;background:var(--sheet,var(--base));border:1px solid var(--div);box-shadow:0 10px 30px rgb(0 0 0/.18)}
+#padLook .nmp{right:0;left:auto;flex-direction:column;align-items:stretch;width:260px}
+.nmh{font-size:12px;color:var(--t2);font-weight:600}.nmg{display:flex;flex-wrap:wrap;gap:6px}
+.nsw{width:26px;height:26px;border-radius:50%;border:1px solid rgb(0 0 0/.15);cursor:pointer;padding:0}.nsw.none{display:grid;place-items:center;background:var(--base);color:var(--t2)}.nsw.none svg{width:13px;height:13px}
+.nmi{border:1px solid var(--div);border-radius:8px;background:var(--base);color:var(--t1);padding:6px 10px;font-size:13px;cursor:pointer}.nmi.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.npap{display:flex;align-items:center;gap:6px;border:1px solid rgb(0 0 0/.15);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}.npap.on{box-shadow:0 0 0 2px var(--acc)}
+.npaper{flex:1;min-height:0;overflow:auto;background:var(--pbg);color:var(--pfg)}
+.paper-ruled{background-image:repeating-linear-gradient(to bottom,transparent 0 31px,#D3E0F0 31px 32px);background-attachment:local}
+.paper-legal{background-image:linear-gradient(90deg,transparent 40px,#E66A6A 40px 41px,transparent 41px 44px,#E66A6A 44px 45px,transparent 45px),repeating-linear-gradient(to bottom,transparent 0 31px,#A9C8E8 31px 32px);background-attachment:local}
+.paper-grid{background-image:radial-gradient(circle,#C9C7C0 1px,transparent 1.2px);background-size:20px 20px;background-attachment:local}
+.pad{min-height:100%;box-sizing:border-box;padding:18px 28px 60px 56px;outline:none;line-height:32px;font-size:16px;overflow-wrap:anywhere}
+.pad.sz-s{font-size:14px}.pad.sz-l{font-size:19px}
+.pad:empty::before{content:attr(data-ph);color:color-mix(in srgb,var(--pfg) 45%,transparent);pointer-events:none}
+.pad p,.pad div{margin:0}.pad h1{font-size:1.75em;line-height:1.3;margin:.3em 0 .15em}.pad h2{font-size:1.35em;line-height:1.3;margin:.3em 0 .1em}.pad h3{font-size:1.12em;margin:.2em 0 0}
+.pad blockquote{margin:.2em 0;padding-left:12px;border-left:3px solid color-mix(in srgb,var(--pfg) 35%,transparent);color:color-mix(in srgb,var(--pfg) 80%,transparent)}
+.pad ul,.pad ol{margin:0;padding-left:1.6em}.pad hr{border:0;border-top:2px solid color-mix(in srgb,var(--pfg) 25%,transparent);margin:15px 0}
+.pad ul.cl{list-style:none;padding-left:.3em}.pad ul.cl>li{position:relative;padding-left:1.7em}
+.pad ul.cl>li::before{content:'';position:absolute;left:0;top:calc(50% - .55em);top:.42em;width:1.05em;height:1.05em;box-sizing:border-box;border:2px solid color-mix(in srgb,var(--pfg) 55%,transparent);border-radius:4px;cursor:pointer}
+.pad ul.cl>li[data-c="1"]{text-decoration:line-through;color:color-mix(in srgb,var(--pfg) 50%,transparent)}
+.pad ul.cl>li[data-c="1"]::before{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l3 2.8 6-6' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat;border-color:var(--acc)}
+.nfoot{border-radius:0 0 12px 12px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--div);font-size:12px;color:var(--t3);background:var(--base)}.nfoot .btn{display:inline-flex;align-items:center;gap:6px}
+.popbar{display:none}
+/* popped out: just the note, in a small window that stays on top */
+html.popnote #nav,html.popnote .head,html.popnote #tabs,html.popnote .nside,html.popnote #nfoot,html.popnote #bars,html.popnote #tpill{display:none!important}
+html.popnote .page{padding:0!important;max-width:none!important}html.popnote #list{margin:0}
+html.popnote .notes{min-height:100vh;height:100vh}html.popnote .ned{border-radius:0;border:0}
+html.popnote .popbar{display:flex;align-items:center;gap:6px;width:100%;padding-bottom:4px;border-bottom:1px solid var(--div);margin-bottom:2px}html.popnote .popbar select{flex:1;min-width:0;height:32px}
+html.popnote .popbar .btn{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px}
+html.popnote .nstyle{min-width:0;width:116px}html.popnote .pad{padding:12px 16px 40px 40px}
+html.popnote .nfoot #padPop{display:none}
+/* phone */
+@media (max-width:860px){html:not(.popnote) .notes{flex-direction:column;min-height:0}.nside{width:auto!important;flex-direction:row;align-items:center}.nlist{flex-direction:row;overflow-x:auto;gap:6px;flex:1;min-width:0}.npi{flex:none;max-width:190px;border:1px solid var(--div)}.npx{display:none}.nnew{flex:none}.ned{min-height:62vh}.nstyle{min-width:0}.pad{padding:14px 14px 60px 40px}}
+.mob .nnew{width:44px;height:44px;padding:0;font-size:0;gap:0}.mob .nnew svg{width:20px;height:20px}.mob .pad{font-size:17px}.mob .nmp{position:fixed;left:12px!important;right:12px!important;top:auto;bottom:calc(96px + env(safe-area-inset-bottom));width:auto!important;max-width:none;max-height:55vh;overflow:auto}
+@media (prefers-reduced-motion:reduce){.notes.fadein{animation:none}}
 /* Checky + timer dock */
 .head{flex-wrap:wrap;row-gap:8px}.head .hb{flex:1 1 240px;min-width:0}
 .head h1{white-space:nowrap;min-width:0}.head h1>span,.head h1{overflow:hidden;text-overflow:ellipsis}
@@ -3308,7 +3372,7 @@ const saveState = quiet => { if (quiet !== true && syncCfgOn) { clearTimeout(syn
 function fixShape() {
   if (S.ui && S.ui.bg === undefined && S.ui.tint) S.ui.bg = 'tint';  // the old tinted-background switch carries over
   for (const k of ['done','renames','kind','hidden','schedules','annDone','hiddenClasses','shownClasses','plan','notes','log','lastNotified','ovIds','imported','dueOverride','alarms','classColors','gradeSeen','gradeNotified','gradeHist']) S[k] = S[k] && typeof S[k] === 'object' ? S[k] : {};
-  for (const k of ['countdowns','manual','courses']) S[k] = Array.isArray(S[k]) ? S[k] : [];
+  for (const k of ['countdowns','manual','courses','pads']) S[k] = Array.isArray(S[k]) ? S[k] : [];
   S.ui = {...UI_DEF, ...(S.ui || {})};
   reparseSchedules();  // re-read saved teacher docs after a reading fix
 }
@@ -3699,7 +3763,7 @@ function visible() {
     .sort((a, b) => a.d - b.d);
 }
 const anns = () => (S.cache?.anns || []).filter(a => !S.annDone[a.id] && isRealClass(a.course));
-const VIEWS = {today: 'Today', plan: 'Plan', grades: 'Grades', docs: 'From teachers', upcoming: 'Assignments', tests: 'Tests', all: 'Everything', ann: 'Announcements', settings: 'Settings'};
+const VIEWS = {today: 'Today', plan: 'Plan', notes: 'Notes', grades: 'Grades', docs: 'From teachers', upcoming: 'Assignments', tests: 'Tests', all: 'Everything', ann: 'Announcements', settings: 'Settings'};
 const isListView = v => v === 'upcoming' || v === 'tests' || v === 'all' || v.startsWith('class:');
 const inView = (it, v = S.view) => v === 'upcoming' ? it.k === 'hw' : v === 'tests' ? it.k === 'test' : v === 'all' ? true : v.startsWith('class:') ? String(it.course) === v.slice(6) : false;
 
@@ -3708,7 +3772,7 @@ function renderNav() {
   setTimeout(mobTabs, 0);
   const vis = visible(), na = anns().length;
   const item = (v, label, icon, badge) => `<button class="ni" data-view="${esc(v)}" aria-current="${S.view === v}" title="${esc(label)}">${icon}<span class="lb">${esc(label)}</span>${badge ? `<span class="bd">${badge}</span>` : ''}</button>`;
-  let h = item('today', 'Today', ico('sun')) + item('plan', 'Plan', ico('board')) + '<div class="sep"></div>' + item('upcoming', 'Assignments', ico('cal')) + item('tests', 'Tests', ico('test')) + item('all', 'Everything', ico('all')) + item('ann', 'Announcements', ico('ann'), na || '') + item('grades', 'Grades', ico('grade'), unseenGrades().length || '') + (Object.keys(S.schedules || {}).length || needDate().length ? item('docs', 'From teachers', ico('doc'), (docNew() + needDate().length) || '') : '');
+  let h = item('today', 'Today', ico('sun')) + item('plan', 'Plan', ico('board')) + item('notes', 'Notes', ico('note')) + '<div class="sep"></div>' + item('upcoming', 'Assignments', ico('cal')) + item('tests', 'Tests', ico('test')) + item('all', 'Everything', ico('all')) + item('ann', 'Announcements', ico('ann'), na || '') + item('grades', 'Grades', ico('grade'), unseenGrades().length || '') + (Object.keys(S.schedules || {}).length || needDate().length ? item('docs', 'From teachers', ico('doc'), (docNew() + needDate().length) || '') : '');
   const cls = knownClasses().filter(isRealClass);
   if (cls.length) {
     h += `<div class="sep"></div><button class="cap" id="capT" aria-expanded="${S.navClassesOpen}">${ico('chev')}<span>Classes</span></button>`;
@@ -3821,6 +3885,7 @@ function subtitle() {
   if (S.view === 'plan') return 'Drag work onto the day you\'ll actually do it';
   if (S.view === 'docs') return 'Tests found in class modules and teachers\' schedule docs.';
   if (S.view === 'grades') return 'Your graded work from the last two months.';
+  if (S.view === 'notes') return 'Lists, parts to buy, anything. Pop one out to keep it on top.';
   if (S.view === 'today') { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
   const v = visible().filter(i => inView(i)), over = v.filter(i => i.over).length, td = v.filter(i => !i.over && dayDiff(i.d) === 0).length, wk = v.filter(i => !i.over && dayDiff(i.d) <= 6).length;
   const parts = [today];
@@ -3843,8 +3908,9 @@ function render(anim) {
   $('#viewB').hidden = !list;
   $('#viewB').classList.toggle('on', S.hideExit || S.group === 'date');
   $('#q').placeholder = v === 'ann' ? 'Search announcements' : 'Search';
-  $('#bars').innerHTML = v === 'settings' ? '' : barsHTML();
-  if (v === 'settings') { if (anim || !$('#list .settings')) $('#list').innerHTML = settingsHTML(); }
+  $('#bars').innerHTML = v === 'settings' || v === 'notes' ? '' : barsHTML();
+  if (v === 'notes') { $('#cmd').hidden = true; $('#bars').innerHTML = ''; if (anim || !$('#list .notes')) { $('#list').innerHTML = notesHTML(); padMount(); } else padListRefresh(); }
+  else if (v === 'settings') { if (anim || !$('#list .settings')) $('#list').innerHTML = settingsHTML(); }
   else if (!S.cache && !S.manual.length && !Object.keys(S.schedules).length) loadingView();
   else $('#list').innerHTML = `<div class="${anim ? 'fadein' : ''}">${v === 'ann' ? annHTML() : v === 'today' ? todayHTML() : v === 'plan' ? planHTML() : v === 'docs' ? docsHTML() : v === 'grades' ? gradesHTML() : listHTML()}</div>`;
   stampIt();
@@ -4537,6 +4603,7 @@ async function setMini(on) {
   window.miniChanged(on);
 }
 window.miniChanged = on => {
+  if (!on && padPopped) { padPopped = false; document.documentElement.classList.remove('popnote'); if (S.view === 'notes') { $('#list').innerHTML = notesHTML(); padMount(); } }
   document.documentElement.classList.toggle('mini', on);
   if (on) { miniPrev = S.view; S.view = 'today'; closeDetails(); } else if (miniPrev) { S.view = miniPrev; miniPrev = null; }
   render(true);
@@ -4652,7 +4719,7 @@ window.__docClosed = () => { if (pendingConnect) snack('The Google window was cl
 window.__docFailed = () => { S.syncErr = 'Couldn\'t load the doc. Check your internet.'; saveState(); if (S.view === 'settings') refreshSettings(); };
 
 /* ---------- sync across devices (through a private GitHub repo) ---------- */
-const SYNC_SKIP = new Set(['tourSeen','timer','gradeNotified','modCache','pushTipDone','view','navCompact','cache','lastNotified','seenToday','importMigrated','googleOk','needsSignIn','syncAt','syncErr','navClassesOpen','syncBase','syncOkAt','syncFirst','canvasUp','lastParty']);
+const SYNC_SKIP = new Set(['padCur','tourSeen','timer','gradeNotified','modCache','pushTipDone','view','navCompact','cache','lastNotified','seenToday','importMigrated','googleOk','needsSignIn','syncAt','syncErr','navClassesOpen','syncBase','syncOkAt','syncFirst','canvasUp','lastParty']);
 const UI_LOCAL = ['zoom','closeToTray','quickKey','nav'];
 let syncing = false, syncAgain = false, syncErrMsg = '', waitingFresh = false;
 function syncView(st) {
@@ -4856,7 +4923,7 @@ function initPush() {
 /* ---------- phone app: tabs, collapsing title, slide-in pages, pull to refresh ---------- */
 const mobQ = matchMedia('(max-width: 700px)');
 const isMob = () => document.documentElement.classList.contains('mob');
-const TABS = [['today', 'Today', 'sun', ['today']], ['todo', 'To Do', 'cal', ['upcoming', 'tests', 'all']], ['plan', 'Plan', 'board', ['plan']], ['grades', 'Grades', 'grade', ['grades']], ['inbox', 'Inbox', 'ann', ['ann', 'docs']]];
+const TABS = [['today', 'Today', 'sun', ['today']], ['todo', 'To Do', 'cal', ['upcoming', 'tests', 'all']], ['plan', 'Plan', 'board', ['plan']], ['notes', 'Notes', 'note', ['notes']], ['grades', 'Grades', 'grade', ['grades']], ['inbox', 'Inbox', 'ann', ['ann', 'docs']]];
 const SEGS = {todo: [['upcoming', 'Assignments'], ['tests', 'Tests'], ['all', 'All']], inbox: [['ann', 'Announcements'], ['docs', 'From teachers']]};
 const tabOf = v => (TABS.find(t => t[3].includes(v)) || [])[0];
 let lastTabView = {todo: 'upcoming', inbox: 'ann'}, beforeSettings = 'today';
@@ -5465,6 +5532,162 @@ $('#bars').addEventListener('click', e => { if (e.target.closest('[data-gsign]')
 
 
 
+
+/* ---------- Notes: a notepad with formatting, and a pop-out window that stays on top ---------- */
+const PAPERS = {auto: ['Match app', 'var(--layer, var(--base))', 'var(--t1)'], white: ['Plain', '#FFFFFF', '#1E1E1E'], cream: ['Warm', '#FFF9EC', '#2A2418'], legal: ['Legal pad', '#FFF6B8', '#1E2A44'], ruled: ['Ruled', '#FAFCFF', '#1C2B44'], grid: ['Grid', '#FBFBF8', '#222'], dark: ['Dark', '#1F2125', '#ECECEC']};
+const PFONTS = {sans: ['Clean', "'Segoe UI', system-ui, sans-serif"], serif: ['Book', "Georgia, 'Times New Roman', serif"], mono: ['Code', "Consolas, 'SF Mono', Menlo, monospace"], hand: ['Handwritten', "'Ink Free', 'Segoe Print', 'Bradley Hand', 'Noteworthy', cursive"]};
+const PCOLORS = ['#1E1E1E', '#C92A2A', '#E8590C', '#2B8A3E', '#1864AB', '#6741D9', '#A61E4D', '#868E96'];
+const PHL = ['#FFF3A3', '#C3FAE8', '#FFD6E7', '#D0EBFF', '#FFE8CC', '#E5DBFF'];
+let padTimer = 0, padPopped = false;
+const padAgo = t => { const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return 'Just now'; if (m < 60) return m + ' min ago'; if (m < 60 * 20) return Math.round(m / 60) + ' hr ago'; return new Date(t).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); };
+const padNow = () => S.pads.find(p => p.id === S.padCur) || null;
+function padNew(html = '') {
+  const p = {id: 'pad:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), html, at: Date.now(), paper: 'auto', font: 'sans', size: 'm'};
+  S.pads.unshift(p); S.padCur = p.id; saveState(); return p;
+}
+// Notes sync between devices, so only formatting the editor makes is kept: no scripts, links or outside styles.
+function padClean(html) {
+  const t = document.createElement('template'); t.innerHTML = String(html || '');
+  const OK = new Set(['P', 'DIV', 'BR', 'H1', 'H2', 'H3', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'UL', 'OL', 'LI', 'HR', 'SPAN', 'FONT', 'BLOCKQUOTE']);
+  const STY = /^(color|background-color|text-align|font-size)$/;
+  const walk = n => {
+    for (const c of [...n.childNodes]) {
+      if (c.nodeType === 3) continue;
+      if (c.nodeType !== 1 || /^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META|svg|math)$/i.test(c.nodeName)) { c.remove(); continue; }
+      if (!OK.has(c.nodeName)) { walk(c); c.replaceWith(...c.childNodes); continue; }
+      for (const a of [...c.attributes]) {
+        const v = a.value;
+        if (a.name === 'style') { const keep = v.split(';').map(x => x.trim()).filter(x => { const [k, val = ''] = x.split(':'); return STY.test((k || '').trim()) && !/url\(|expression|javascript/i.test(val); }).join(';'); keep ? c.setAttribute('style', keep) : c.removeAttribute('style'); }
+        else if (a.name === 'class' && c.nodeName === 'UL' && v === 'cl') {}
+        else if (a.name === 'data-c' && c.nodeName === 'LI') {}
+        else if ((a.name === 'size' || a.name === 'color') && c.nodeName === 'FONT' && /^[#\w]{1,9}$/.test(v)) {}
+        else c.removeAttribute(a.name);
+      }
+      walk(c);
+    }
+  };
+  walk(t.content); return t.innerHTML;
+}
+const padLines = p => { const d = document.createElement('div'); d.innerHTML = p.html || ''; const out = []; const walk = n => { for (const c of n.children) { if (/^(UL|OL|DIV|BLOCKQUOTE)$/.test(c.nodeName) && c.children.length) walk(c); else { const t = (c.textContent || '').replace(/\s+/g, ' ').trim(); if (t) out.push(t); } } }; walk(d); if (!out.length && d.textContent.trim()) out.push(d.textContent.trim()); return out; };
+const padTitle = p => (padLines(p)[0] || 'New note').slice(0, 60);
+const padPreview = p => padLines(p).slice(1).join(' · ').slice(0, 70);
+function padListHTML() {
+  return S.pads.slice().sort((a, b) => b.at - a.at).map(p => `<div class="npi${p.id === S.padCur ? ' on' : ''}"><button class="npo" data-pad="${esc(p.id)}" aria-current="${p.id === S.padCur}"><b>${esc(padTitle(p))}</b><small>${esc(padAgo(p.at))}${padPreview(p) ? ' · ' + esc(padPreview(p)) : ''}</small></button><button class="ibtn npx" data-paddel="${esc(p.id)}" title="Delete note" aria-label="Delete ${esc(padTitle(p))}">${ico('trash')}</button></div>`).join('') || '<p class="npe">No notes yet.</p>';
+}
+const tb = (cmd, icon, label, extra = '') => `<button class="ntb-b" data-pc="${cmd}" title="${label}" aria-label="${label}"${extra}>${icon}</button>`;
+function notesHTML() {
+  if (!S.pads.length) padNew();
+  if (!padNow()) S.padCur = S.pads[0].id;
+  const p = padNow(), paper = PAPERS[p.paper] || PAPERS.auto;
+  const menu = (id, icon, label, body) => `<details class="nmenu" id="${id}"><summary class="ntb-b" title="${label}" aria-label="${label}">${icon}</summary><div class="nmp">${body}</div></details>`;
+  return `<div class="notes fadein${padPopped ? ' popped' : ''}">
+  <aside class="nside"><button class="btn acc nnew" id="padNew">${ico('add')}New note</button><div class="nlist" id="padList">${padListHTML()}</div></aside>
+  <section class="ned">
+    <div class="ntb" role="toolbar" aria-label="Formatting">
+      <div class="popbar"><button class="btn" id="padBack">${ico('left')}Back</button><select class="tb" id="padPick" aria-label="Which note">${S.pads.map(x => `<option value="${esc(x.id)}"${x.id === p.id ? ' selected' : ''}>${esc(padTitle(x))}</option>`).join('')}</select><button class="ntb-b" id="padNew2" title="New note" aria-label="New note">${ico('add')}</button></div>
+      <select class="tb nstyle" id="padStyle" aria-label="Text style"><option value="p">Normal text</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="blockquote">Quote</option></select>
+      <span class="ng">${tb('bold', '<b>B</b>', 'Bold (Ctrl+B)')}${tb('italic', '<i>I</i>', 'Italic (Ctrl+I)')}${tb('underline', '<u>U</u>', 'Underline (Ctrl+U)')}${tb('strikeThrough', '<s>S</s>', 'Strikethrough')}</span>
+      <span class="ng">${tb('insertUnorderedList', ico('ul'), 'Bullet list (type - then space)')}${tb('insertOrderedList', ico('ol'), 'Numbered list (type 1. then space)')}${tb('checklist', ico('cl'), 'Checklist (type [] then space)')}</span>
+      <span class="ng">${menu('padFc', ico('fc'), 'Text color', PCOLORS.map(c => `<button class="nsw" data-fc="${c}" style="background:${c}" aria-label="Text color ${c}"></button>`).join(''))}${menu('padHl', ico('hl'), 'Highlight', PHL.map(c => `<button class="nsw" data-hl="${c}" style="background:${c}" aria-label="Highlight ${c}"></button>`).join('') + `<button class="nsw none" data-hl="transparent" aria-label="No highlight">${ico('close')}</button>`)}
+      ${menu('padSz', '<span class="ntx">A<small>A</small></span>', 'Text size', [['1', 'Tiny'], ['2', 'Small'], ['3', 'Normal'], ['5', 'Big'], ['6', 'Huge']].map(([v, l]) => `<button class="nmi" data-fs="${v}">${l}</button>`).join(''))}</span>
+      <span class="ng">${tb('justifyLeft', ico('al'), 'Align left')}${tb('justifyCenter', ico('ac'), 'Center')}${tb('justifyRight', ico('ar'), 'Align right')}</span>
+      <span class="ng">${tb('insertHorizontalRule', ico('hr'), 'Divider line')}${tb('clear', ico('clear'), 'Clear formatting')}${tb('undo', ico('undo'), 'Undo (Ctrl+Z)')}${tb('redo', ico('redo'), 'Redo (Ctrl+Y)')}</span>
+      ${menu('padLook', ico('palette'), 'Paper and font', `<b class="nmh">Paper</b><div class="nmg">${Object.entries(PAPERS).map(([k, [l, bg, fg]]) => `<button class="npap${k === p.paper ? ' on' : ''}" data-paper="${k}" style="background:${bg};color:${fg}" aria-pressed="${k === p.paper}"><span class="pv ${k}"></span>${l}</button>`).join('')}</div><b class="nmh">Font</b><div class="nmg">${Object.entries(PFONTS).map(([k, [l, f]]) => `<button class="nmi${k === p.font ? ' on' : ''}" data-font="${k}" style="font-family:${f}" aria-pressed="${k === p.font}">${l}</button>`).join('')}</div><b class="nmh">Size</b><div class="nmg">${[['s', 'Small'], ['m', 'Medium'], ['l', 'Large']].map(([k, l]) => `<button class="nmi${k === (p.size || 'm') ? ' on' : ''}" data-psize="${k}" aria-pressed="${k === (p.size || 'm')}">${l}</button>`).join('')}</div>`)}
+    </div>
+    <div class="npaper paper-${esc(p.paper || 'auto')}" style="--pbg:${paper[1]};--pfg:${paper[2]}"><div id="pad" class="pad sz-${esc(p.size || 'm')}" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Note" data-ph="Start typing. Try # for a heading, - for a bullet, [] for a checkbox." style="font-family:${(PFONTS[p.font] || PFONTS.sans)[1]}">${padClean(p.html)}</div></div>
+    <div class="nfoot"><span id="padInfo"></span><span class="sp"></span>${WEB ? '' : `<button class="btn" id="padPop" title="Pop out: a small window that stays on top of other apps">${ico('pip')}Pop out</button>`}</div>
+  </section></div>`;
+}
+function padInfo() { const t = ($('#pad')?.innerText || '').trim(); const n = t ? t.split(/\s+/).length : 0; const box = $('#pad')?.querySelectorAll('ul.cl li') || []; const dn = [...box].filter(l => l.dataset.c === '1').length; $('#padInfo').textContent = `${n} word${n === 1 ? '' : 's'}${box.length ? ` · ${dn} of ${box.length} checked` : ''} · Saved`; }
+function padSave(now) {
+  clearTimeout(padTimer);
+  const go = () => { const p = padNow(), el = $('#pad'); if (!p || !el) return; const h = el.innerHTML; if (h !== p.html) { p.html = h; p.at = Date.now(); saveState(); padListRefresh(); } padInfo(); };
+  if (now) go(); else { $('#padInfo') && ($('#padInfo').textContent = 'Saving…'); padTimer = setTimeout(go, 450); }
+}
+function padListRefresh() {
+  const l = $('#padList'); if (l) l.innerHTML = padListHTML();
+  const pk = $('#padPick'); if (pk && document.activeElement !== pk) pk.innerHTML = S.pads.map(x => `<option value="${esc(x.id)}"${x.id === S.padCur ? ' selected' : ''}>${esc(padTitle(x))}</option>`).join('');
+  // A change from another device shows up, unless you're typing in this note right now.
+  const p = padNow(), el = $('#pad'); if (p && el && document.activeElement !== el && el.innerHTML !== p.html) el.innerHTML = padClean(p.html);
+}
+function padOpen(id) { padSave(true); S.padCur = id; saveState(true); $('#list').innerHTML = notesHTML(); padMount(); $('#pad').focus(); }
+function padBlock() { const pad = $('#pad'); let n = getSelection().anchorNode; if (n && n.nodeType === 3) n = n.parentNode; const b = n?.closest?.('p,h1,h2,h3,li,blockquote,div:not(#pad)'); return b && pad.contains(b) ? b : null; }
+// A list made inside a paragraph is lifted out of it, so the note stays tidy.
+function padTidy() { $('#pad')?.querySelectorAll('p > ul, p > ol').forEach(l => { const p = l.parentElement; p.replaceWith(...p.childNodes); }); }
+function padCmd(cmd, val) {
+  const el = $('#pad'); el.focus();
+  if (cmd === 'checklist') { const li = getSelection().anchorNode?.parentElement?.closest('li'); const ul0 = li?.closest('ul'); if (ul0 && el.contains(ul0)) { ul0.classList.toggle('cl'); } else { document.execCommand('insertUnorderedList'); const ul = getSelection().anchorNode?.parentElement?.closest('ul') || (getSelection().anchorNode?.nodeName === 'UL' ? getSelection().anchorNode : null) || getSelection().anchorNode?.closest?.('ul'); ul?.classList.add('cl'); } padTidy(); }
+  else if (cmd === 'clear') { document.execCommand('removeFormat'); document.execCommand('formatBlock', false, 'p'); }
+  else if (cmd === 'formatBlock') document.execCommand('formatBlock', false, val);
+  else document.execCommand(cmd, false, val ?? null);
+  padTidy(); padSave(); padSync();
+}
+function padSync() { const b = padBlock(), st = $('#padStyle'); if (!st) return; const tag = b?.nodeName?.toLowerCase(); st.value = ['h1', 'h2', 'h3', 'blockquote'].includes(tag) ? tag : 'p'; ['bold', 'italic', 'underline', 'strikeThrough'].forEach(c => $(`.ntb-b[data-pc="${c}"]`)?.setAttribute('aria-pressed', String(document.queryCommandState(c)))); }
+function padLook(k, v) { const p = padNow(); if (!p) return; p[k] = v; p.at = Date.now(); saveState(); const open = $('#padLook').open; $('#list').innerHTML = notesHTML(); padMount(); if (open) $('#padLook').open = true; }
+function padMount() {
+  const el = $('#pad'); if (!el) return;
+  try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
+  padInfo();
+  // An empty note gets one paragraph to type into, so headings and lists have something to work on.
+  const seed = () => { if (!el.textContent.trim() && !el.querySelector('hr,li')) { el.innerHTML = '<p><br></p>'; const r = document.createRange(); r.setStart(el.firstChild, 0); r.collapse(true); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } };
+  el.addEventListener('focus', seed);
+  el.addEventListener('blur', () => { if (!el.textContent.trim() && !el.querySelector('hr,li')) el.innerHTML = ''; });
+  el.addEventListener('input', () => { if (el.firstChild && el.firstChild.nodeType === 3) { document.execCommand('formatBlock', false, 'p'); } padSave(); });
+  el.addEventListener('blur', () => padSave(true));
+  el.addEventListener('keyup', padSync); el.addEventListener('mouseup', padSync);
+  el.addEventListener('paste', e => {
+    e.preventDefault(); const h = e.clipboardData.getData('text/html'), t = e.clipboardData.getData('text/plain');
+    if (h) document.execCommand('insertHTML', false, padClean(h)); else document.execCommand('insertText', false, t);
+  });
+  // Quick typing: "# " heading, "## " smaller heading, "- " bullets, "1. " numbers, "[] " checkboxes, "--- " a line.
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Tab') { e.preventDefault(); document.execCommand(e.shiftKey ? 'outdent' : 'indent'); return; }
+    if ((e.ctrlKey || e.metaKey) && e.altKey && /^[0-3]$/.test(e.key)) { e.preventDefault(); padCmd('formatBlock', e.key === '0' ? 'p' : 'h' + e.key); return; }
+    if (e.key !== ' ') return;
+    const sel = getSelection(), n = sel.anchorNode; if (!n || n.nodeType !== 3 || !sel.isCollapsed) return;
+    const before = n.textContent.slice(0, sel.anchorOffset), blk = padBlock();
+    if (blk && blk.textContent.trimStart().slice(0, before.length) !== before) return;
+    const act = {'#': ['formatBlock', 'h1'], '##': ['formatBlock', 'h2'], '###': ['formatBlock', 'h3'], '-': ['insertUnorderedList'], '*': ['insertUnorderedList'], '1.': ['insertOrderedList'], '[]': ['checklist'], '[ ]': ['checklist'], '>': ['formatBlock', 'blockquote'], '---': ['insertHorizontalRule']}[before.trim()];
+    if (!act || before.trim() !== before.replace(/^\u00a0+/, '').trim()) return;
+    e.preventDefault(); const r = document.createRange(); r.setStart(n, 0); r.setEnd(n, sel.anchorOffset); sel.removeAllRanges(); sel.addRange(r); document.execCommand('delete');
+    if (!$('#pad').textContent.trim() && act[0] === 'formatBlock') { $('#pad').innerHTML = `<${act[1]}><br></${act[1]}>`; const r2 = document.createRange(); r2.setStart($('#pad').firstChild, 0); r2.collapse(true); sel.removeAllRanges(); sel.addRange(r2); padSave(); padSync(); return; }
+    padCmd(act[0], act[1]);
+  });
+  // Tick a checkbox by clicking its box.
+  el.addEventListener('click', e => { const li = e.target.closest('ul.cl > li'); if (!li || !el.contains(li)) return; const r = li.getBoundingClientRect(); if (e.clientX > r.left + parseFloat(getComputedStyle(li).paddingLeft)) return; li.dataset.c = li.dataset.c === '1' ? '0' : '1'; padSave(); padInfo(); });
+}
+async function padPop(on) {
+  padSave(true); padPopped = on;
+  document.documentElement.classList.toggle('popnote', on);
+  if (!WEB) await api('setMini', on ? 'on' : 'off', on ? 'note' : '').catch(() => {});
+  if (S.view !== 'notes') go('notes'); else { $('#list').innerHTML = notesHTML(); padMount(); }
+  $('#pad')?.focus();
+}
+document.addEventListener('mousedown', e => { if (e.target.closest('.ntb .ntb-b,.ntb .nsw,.ntb .nmi') && !e.target.closest('select')) e.preventDefault(); });
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (!t.closest('.notes')) { document.querySelectorAll('.nmenu[open]').forEach(d => d.open = false); return; }
+  const b = t.closest('[data-pc]'); if (b) return padCmd(b.dataset.pc);
+  const fc = t.closest('[data-fc]'); if (fc) { padCmd('foreColor', fc.dataset.fc); fc.closest('details').open = false; return; }
+  const hl = t.closest('[data-hl]'); if (hl) { padCmd('hiliteColor', hl.dataset.hl); hl.closest('details').open = false; return; }
+  const fs = t.closest('[data-fs]'); if (fs) { padCmd('fontSize', fs.dataset.fs); fs.closest('details').open = false; return; }
+  const pp = t.closest('[data-paper]'); if (pp) return padLook('paper', pp.dataset.paper);
+  const pf = t.closest('[data-font]'); if (pf) return padLook('font', pf.dataset.font);
+  const ps = t.closest('[data-psize]'); if (ps) return padLook('size', ps.dataset.psize);
+  const op = t.closest('[data-pad]'); if (op) return padOpen(op.dataset.pad);
+  const del = t.closest('[data-paddel]');
+  if (del) { const i = S.pads.findIndex(x => x.id === del.dataset.paddel); if (i < 0) return; const [gone] = S.pads.splice(i, 1); if (S.padCur === gone.id) S.padCur = S.pads[0]?.id || null; saveState(); $('#list').innerHTML = notesHTML(); padMount(); snack(`Deleted "${padTitle(gone)}"`, () => { S.pads.splice(i, 0, gone); S.padCur = gone.id; saveState(); $('#list').innerHTML = notesHTML(); padMount(); }); return; }
+  if (t.closest('#padNew,#padNew2')) { padSave(true); padNew(); $('#list').innerHTML = notesHTML(); padMount(); $('#pad').focus(); return; }
+  if (t.closest('#padPop')) return padPop(true);
+  if (t.closest('#padBack')) return padPop(false);
+  if (!t.closest('details')) document.querySelectorAll('.nmenu[open]').forEach(d => d.open = false);
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'padStyle') padCmd('formatBlock', e.target.value);
+  if (e.target.id === 'padPick') padOpen(e.target.value);
+});
+document.addEventListener('toggle', e => { if (e.target.classList?.contains('nmenu') && e.target.open) document.querySelectorAll('.nmenu[open]').forEach(d => d !== e.target && (d.open = false)); }, true);
+
 /* ---------- guided tour ---------- */
 const TOUR_PC = [
   {title: 'Welcome to CheckList', text: 'A quick look at where everything is. It takes about a minute, and you can leave any time.'},
@@ -5473,6 +5696,7 @@ const TOUR_PC = [
   {sel: '#list .row', view: 'today', pad: 2, title: 'Open anything', text: 'Click an assignment for details, a reminder, notes, a new name, or to open it in Canvas.'},
   {sel: '#list .row .grip', view: 'today', title: 'Put Today in order', text: 'Drag by the handle to line things up the way you\'ll do them.'},
   {sel: '#addH', title: 'Add your own', text: 'Add homework, a test or anything else. Type it the way you\'d say it, like "bio lab friday 3pm". Shortcut: N.'},
+  {sel: '#navlist [data-view="notes"]', side: 'right', title: 'Notes', text: 'Your own notepad, with headings, checklists, colors and paper styles. Pop a note out and it stays on top of other apps, handy next to CAD.'},
   {sel: '#askH', title: 'Ask Checky', text: 'Ask about your work, like "what\'s on the chapter 6 HW check?", or tell it what to do: "cross off p. 338". Shortcut: A.'},
   {sel: '#timerH', title: 'Focus timer', text: 'Give an assignment a time limit. It can go full screen with your list on the side. Shortcut: T.'},
   {sel: '#refresh', title: 'Refresh', text: 'CheckList checks Canvas on its own. Click here to check right now. Shortcut: R.'},
@@ -5483,7 +5707,7 @@ const TOUR_PC = [
 ];
 const TOUR_PHONE = [
   {title: 'Welcome to CheckList', text: 'A quick look at where everything is. It takes about a minute, and you can leave any time.'},
-  {sel: '#tabs', title: 'Sections', text: 'Today, To Do, Plan, Grades and Inbox. Inbox has announcements and your teachers\' docs.'},
+  {sel: '#tabs', title: 'Sections', text: 'Today, To Do, Plan, Notes, Grades and Inbox. Notes is your own notepad; Inbox has announcements and your teachers\' docs.'},
   {sel: '#list .row .ck', view: 'today', title: 'Check things off', text: 'Tap the circle when you finish something.'},
   {sel: '#list .row', view: 'today', pad: 2, title: 'Open anything', text: 'Tap an assignment for details, reminders and notes. On Today, press and hold one to drag it into a new order.'},
   {sel: '#askH', title: 'Ask Checky', text: 'Ask about your work, or tell it what to do: "cross off p. 338", "remind me about the lab at 7".'},

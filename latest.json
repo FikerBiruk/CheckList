@@ -1,6 +1,6 @@
 {
-  "version": "2.9.1",
+  "version": "2.10.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "76277628ae6a8b432ebb63029f622086a04c9ccfd87c3a3a8b5605c4510bc4f7",
-  "notes": "Fixed: quizzes in teacher docs marked (NR) or (R) without the word quiz, like FCQ 12, were being skipped. They now show on the right day, and Random HW Check days show up too. Saved docs are re-read automatically."
+  "sha256": "c097bb4348a45ff5e42b2c7b8763fd8111dc87968f3958c0a5f6fd293b628131",
+  "notes": "New: Notes. A notepad tab with headings, checklists, bullet and numbered lists, colors, highlighters, text sizes, fonts and paper styles. Type # for a heading, - for bullets or [] for checkboxes. Click Pop out to turn a note into a small window that stays on top of other apps."
 }

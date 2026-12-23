@@ -733,9 +733,9 @@ impl<EguiApp: App, EguiAppFactory: FnMut(Context) -> EguiApp>
                 if self.egui_app.on_close_requested(&self.egui_context) {
                     self.egui_app.on_exit(&self.egui_context);
                     elwt.exit();
-                } else {
-                    self.window.set_visible(false);
                 }
+                // CheckList: otherwise the app hides the window itself (with the same Windows call
+                // it uses to show it again, so the two never disagree about whether it's showing).
             }
             _ => {
                 let response = self
@@ -809,7 +809,7 @@ impl SoftwareBackend {
 pub trait App {
     fn ui(&mut self, ui: &mut egui::Ui, software_backend: &mut SoftwareBackend);
 
-    /// CheckList: return false to hide the window instead of quitting (close to tray).
+    /// CheckList: return false to keep running (the app hides its window itself, for close to tray).
     fn on_close_requested(&mut self, _ctx: &Context) -> bool {
         true
     }

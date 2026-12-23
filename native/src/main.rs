@@ -285,7 +285,7 @@ impl egui_software_backend::App for App {
     /// Closing the window keeps CheckList in the tray (for reminders and sync), unless that's turned off.
     fn on_close_requested(&mut self, _ctx: &egui::Context) -> bool {
         let to_tray = self.st.obj("ui").and_then(|u| u.get("closeToTray")).and_then(|v| v.as_bool()).unwrap_or(true);
-        if to_tray && desktop::tray_ok() { false } else { desktop::remove_tray(); true }
+        if to_tray && desktop::tray_ok() { desktop::hide_main(); false } else { desktop::remove_tray(); true }
     }
     fn on_exit(&mut self, _ctx: &egui::Context) { desktop::remove_tray(); }
 }

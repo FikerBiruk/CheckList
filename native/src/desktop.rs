@@ -37,6 +37,8 @@ mod win {
         found as HWND
     }
 
+    pub fn hide_main() { let h = main_window(); if !h.is_null() { unsafe { ShowWindow(h, SW_HIDE) }; } }
+
     pub fn window_visible() -> bool { let h = main_window(); !h.is_null() && unsafe { IsWindowVisible(h) } != 0 }
 
     pub fn show_main() {
@@ -148,7 +150,7 @@ mod win {
 }
 
 #[cfg(windows)]
-pub use win::{already_running, message, notify, remove_tray, setup, show_main, tray_ok, window_visible};
+pub use win::{already_running, message, notify, remove_tray, setup, show_main, tray_ok, window_visible, hide_main};
 
 #[cfg(not(windows))]
 mod other {
@@ -159,12 +161,13 @@ mod other {
 
     pub fn show_main() {}
     pub fn window_visible() -> bool { true }
+    pub fn hide_main() {}
     pub fn remove_tray() {}
     pub fn message(text: &str, _q: bool) -> bool { eprintln!("{text}"); false }
 }
 #[cfg(not(windows))]
 #[allow(unused_imports)]
-pub use other::{already_running, message, notify, remove_tray, setup, show_main, tray_ok, window_visible};
+pub use other::{already_running, message, notify, remove_tray, setup, show_main, tray_ok, window_visible, hide_main};
 
 // ---------- install / uninstall (same places as the earlier app) ----------
 

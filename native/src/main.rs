@@ -5,7 +5,7 @@ mod model;
 mod state;
 
 use chrono::{Duration as CDur, Local};
-use eframe::egui::{self, Align2, Color32, CornerRadius, FontFamily, FontId, Pos2, Rect, RichText, Sense, Stroke, Vec2};
+use egui::{self, Align2, Color32, CornerRadius, FontFamily, FontId, Pos2, Rect, RichText, Sense, Stroke, Vec2};
 use model::{Item, Vis};
 use serde_json::{json, Value};
 use state::Store;
@@ -45,7 +45,6 @@ struct App {
 }
 
 impl App {
-    fn new(cc: &eframe::CreationContext) -> Self { Self::with_store(&cc.egui_ctx, Store::load(), true) }
     fn with_store(ctx: &egui::Context, st: Store, go_online: bool) -> Self {
         fonts(ctx);
         let (tx, rx) = channel();
@@ -158,8 +157,13 @@ fn pal(dark: bool, acc: Color32) -> Pal {
     else { Pal { bg: hex("#f6f7f9"), side: hex("#eef0f3"), card: Color32::WHITE, hover: hex("#f1f3f6"), t1: hex("#16181d"), t2: hex("#4b5160"), t3: hex("#6b7180"), line: hex("#e3e6eb"), acc, red: hex("#c92a2a") } }
 }
 
-impl eframe::App for App {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+impl egui_software_backend::App for App {
+    fn ui(&mut self, ui: &mut egui::Ui, _b: &mut egui_software_backend::SoftwareBackend) { self.draw(ui); }
+}
+
+impl App {
+    fn draw(&mut self, root: &mut egui::Ui) {
+        let ctx = &root.ctx().clone();
         while let Ok(m) = self.rx.try_recv() { self.got(m); }
         if canvas::token().is_some() && !self.busy && self.last_refresh.elapsed() > Duration::from_secs(15 * 60) { self.refresh(ctx); }
         ctx.request_repaint_after(Duration::from_secs(30));
@@ -173,10 +177,10 @@ impl eframe::App for App {
         ctx.set_visuals(vis);
         ctx.style_mut(|s| { s.spacing.item_spacing = Vec2::new(8.0, 6.0); s.spacing.button_padding = Vec2::new(12.0, 6.0); s.text_styles.insert(egui::TextStyle::Body, FontId::proportional(14.5)); s.text_styles.insert(egui::TextStyle::Button, FontId::proportional(14.5)); });
 
-        if canvas::token().is_none() { self.setup(ctx, &p); return; }
+        if canvas::token().is_none() { self.setup(root, &p); return; }
 
         let view = self.view();
-        egui::SidePanel::left("nav").exact_width(224.0).resizable(false).frame(egui::Frame::default().fill(p.side).inner_margin(egui::Margin::symmetric(12, 16))).show(ctx, |ui| {
+        egui::SidePanel::left("nav").exact_width(224.0).resizable(false).frame(egui::Frame::default().fill(p.side).inner_margin(egui::Margin::symmetric(12, 16))).show_inside(root, |ui| {
             ui.horizontal(|ui| {
                 let (r, _) = ui.allocate_exact_size(Vec2::splat(24.0), Sense::hover());
                 ui.painter().rect_filled(r, CornerRadius::same(6), acc);
@@ -198,7 +202,7 @@ impl eframe::App for App {
         });
 
         let mut toggle: Option<(String, String)> = None;
-        egui::CentralPanel::default().frame(egui::Frame::default().fill(p.bg).inner_margin(egui::Margin { left: 32, right: 32, top: 22, bottom: 0 })).show(ctx, |ui| {
+        egui::CentralPanel::default().frame(egui::Frame::default().fill(p.bg).inner_margin(egui::Margin { left: 32, right: 32, top: 22, bottom: 0 })).show_inside(root, |ui| {
             let (title, sub) = header_text(&self.st, &view, &self.vis);
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
@@ -289,8 +293,9 @@ impl eframe::App for App {
 }
 
 impl App {
-    fn setup(&mut self, ctx: &egui::Context, p: &Pal) {
-        egui::CentralPanel::default().frame(egui::Frame::default().fill(p.bg)).show(ctx, |ui| {
+    fn setup(&mut self, root: &mut egui::Ui, p: &Pal) {
+        let ctx = &root.ctx().clone();
+        egui::CentralPanel::default().frame(egui::Frame::default().fill(p.bg)).show_inside(root, |ui| {
             ui.vertical_centered(|ui| {
                 ui.add_space(70.0);
                 ui.label(RichText::new("Welcome to CheckList").font(bold(28.0)).color(p.t1));
@@ -408,12 +413,10 @@ fn row(ui: &mut egui::Ui, st: &Store, p: &Pal, v: &Vis, divider: bool) -> RowHit
     RowHit::None
 }
 
-fn main() -> eframe::Result {
-    let opts = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_title("CheckList").with_inner_size([1180.0, 780.0]).with_min_inner_size([560.0, 420.0]),
-        ..Default::default()
-    };
-    eframe::run_native("CheckList", opts, Box::new(|cc| Ok(Box::new(App::new(cc)))))
+fn main() {
+    let cfg = egui_software_backend::SoftwareBackendAppConfiguration::new()
+        .viewport_builder(egui::ViewportBuilder::default().with_title("CheckList").with_inner_size([1180.0, 780.0]).with_min_inner_size([560.0, 420.0]));
+    if let Err(e) = egui_software_backend::run_app_with_software_backend(cfg, |ctx| App::with_store(&ctx, Store::load(), true)) { eprintln!("CheckList couldn't open its window: {e:?}"); }
 }
 
 #[cfg(test)]
@@ -437,7 +440,9 @@ mod tests {
     fn check_off_undo_add_and_keep_other_settings() {
         let d = sample_dir();
         std::env::set_var("CHECKLIST_DIR", d.path());
-        let mut h = Harness::builder().with_size(Vec2::new(1180.0, 780.0)).build_eframe(|cc| App::with_store(&cc.egui_ctx, Store::load(), false));
+        let ctx = egui::Context::default();
+        let app = App::with_store(&ctx, Store::load(), false);
+        let mut h = Harness::builder().with_size(Vec2::new(1180.0, 780.0)).build_ui_state(|ui, app: &mut App| app.draw(ui), app);
         h.run_steps(4);
         h.get_by_label("Check off Gallery Walk").click();
         h.run_steps(4);

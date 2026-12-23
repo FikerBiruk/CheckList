@@ -4,7 +4,8 @@ version = "3.0.0"
 edition = "2021"
 
 [dependencies]
-eframe = { version = "0.33", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
+egui = { version = "0.34", default-features = false, features = ["default_fonts"] }
+egui_software_backend = "0.0.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 ureq = { version = "2", default-features = false, features = ["tls", "json"] }
@@ -19,5 +20,5 @@ strip = true
 panic = "abort"
 
 [dev-dependencies]
-egui_kittest = { version = "0.33", features = ["eframe"] }
+egui_kittest = "0.34"
 tempfile = "3"

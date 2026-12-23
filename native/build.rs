@@ -6,6 +6,6 @@ fn main() {
         r.set_icon("assets/icon.ico");
         r.set("ProductName", "CheckList");
         r.set("FileDescription", "CheckList");
-        let _ = r.compile();
+        r.compile().expect("couldn't add the CheckList icon to the program");
     }
 }

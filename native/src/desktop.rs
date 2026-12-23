@@ -96,7 +96,9 @@ mod win {
             let h = CreateWindowExW(WS_EX_TOOLWINDOW, cls.as_ptr(), cls.as_ptr(), 0, 0, 0, 0, 0, std::ptr::null_mut(), std::ptr::null_mut(), inst, std::ptr::null());
             TRAY.store(h as isize, Ordering::Relaxed);
             let sm = GetSystemMetrics(SM_CXSMICON);
-            let icon = LoadImageW(inst, 1 as *const u16, IMAGE_ICON, sm, sm, 0);
+            let mut icon = LoadImageW(inst, 1 as *const u16, IMAGE_ICON, sm, sm, 0);
+            // Never add an empty tray icon: fall back to the standard program icon.
+            if icon.is_null() { icon = LoadIconW(std::ptr::null_mut(), IDI_APPLICATION) as _; }
             ICON.store(icon as isize, Ordering::Relaxed);
             TASKBAR_MSG.store(RegisterWindowMessageW(w("TaskbarCreated").as_ptr()) as isize, Ordering::Relaxed);
             TRAY_OK.store(add_tray(), Ordering::Relaxed);

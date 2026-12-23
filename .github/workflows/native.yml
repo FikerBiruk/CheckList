@@ -22,6 +22,12 @@ jobs:
       - name: Size
         shell: pwsh
         run: (Get-Item target/release/checklist.exe).Length / 1MB
+      - name: Check the icon is inside
+        shell: pwsh
+        run: |
+          $h = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes("target/release/checklist.exe")[0..1023])
+          if ($h -notmatch '\.rsrc') { throw "no icon resource in the program" }
+          "icon resource found"
       - uses: actions/upload-artifact@v4
         with:
           name: CheckList-native-windows

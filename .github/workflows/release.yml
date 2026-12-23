@@ -1,0 +1,50 @@
+name: Release the native app
+# Builds the Rust app on Windows and publishes it as CheckList.exe with a new latest.json,
+# so everyone's app updates to it. Run it by hand from the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version number (higher than the last one)
+        required: true
+      notes:
+        description: What's new
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native
+      - name: Set the version
+        shell: pwsh
+        working-directory: native
+        run: |
+          (Get-Content Cargo.toml) -replace '^version = ".*"', ('version = "' + '${{ inputs.version }}' + '"') | Set-Content Cargo.toml
+      - name: Test
+        working-directory: native
+        run: cargo test --release
+      - name: Build
+        working-directory: native
+        run: cargo build --release
+      - name: Publish
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          Copy-Item native/target/release/checklist.exe CheckList.exe -Force
+          $sha = (Get-FileHash CheckList.exe -Algorithm SHA256).Hash.ToLower()
+          $j = [ordered]@{ version = $env:VERSION; url = "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe"; sha256 = $sha; notes = $env:NOTES }
+          ($j | ConvertTo-Json) | Set-Content latest.json -Encoding utf8NoBOM
+          # Commit as the repo's owner (the author of the last commit).
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git add CheckList.exe latest.json native/Cargo.toml
+          git commit -m "Release $env:VERSION"
+          git push

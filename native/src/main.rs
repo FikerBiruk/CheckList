@@ -1,8 +1,12 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 //! CheckList, native edition: Canvas homework as a to-do list, without a browser engine inside.
 mod canvas;
+mod desktop;
 mod model;
+mod remind;
 mod state;
+mod sync;
+mod update;
 
 use chrono::{Duration as CDur, Local};
 use egui::{self, Align2, Color32, CornerRadius, FontFamily, FontId, Pos2, Rect, RichText, Sense, Stroke, Vec2};
@@ -21,7 +25,14 @@ fn hex(s: &str) -> Color32 {
     Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
 }
 
-enum Msg { Refreshed(Result<(Vec<(Item, Option<Value>, bool)>, Vec<Value>), String>), OverrideId(String, Value) }
+enum Msg {
+    Refreshed(Result<(Vec<(Item, Option<Value>, bool)>, Vec<Value>), String>),
+    OverrideId(String, Value),
+    SyncGot(Result<(i64, Option<Value>), String>),
+    SyncPut(Result<Option<i64>, String>, Value),
+    CanvasPushed(String),
+    Updated(Result<String, String>),
+}
 
 struct Snack { text: String, undo: Option<String>, until: Instant }
 
@@ -43,16 +54,118 @@ struct App {
     setup_err: String,
     search: String,
     fonts_ready: bool,
+    style_key: String,
+    online: bool,
+    sync_cfg: Option<sync::Cfg>,
+    syncing: bool,
+    sync_tries: u8,
+    last_sync: Instant,
+    sync_soon: Option<Instant>,
+    last_remind: Instant,
+    last_update_check: Option<Instant>,
+    updated: Option<String>,
+    tray_ready: bool,
 }
 
 impl App {
     fn with_store(ctx: &egui::Context, st: Store, go_online: bool) -> Self {
         let (tx, rx) = channel();
         let base = st.str("base");
-        let mut a = App { st, vis: vec![], classes: vec![], tx, rx, busy: false, err: String::new(), last_refresh: Instant::now(), snack: None, add: None, setup_base: base, setup_tok: String::new(), setup_err: String::new(), search: String::new(), fonts_ready: false };
+        let mut a = App { st, vis: vec![], classes: vec![], tx, rx, busy: false, err: String::new(), last_refresh: Instant::now(), snack: None, add: None, setup_base: base, setup_tok: String::new(), setup_err: String::new(), search: String::new(), fonts_ready: false, style_key: String::new(),
+            online: go_online, sync_cfg: if go_online { sync::cfg() } else { None }, syncing: false, sync_tries: 0, last_sync: Instant::now() - Duration::from_secs(3600), sync_soon: None,
+            last_remind: Instant::now() - Duration::from_secs(60), last_update_check: None, updated: None, tray_ready: false };
         a.recompute();
         if go_online && canvas::token().is_some() { a.refresh(ctx); }
+        // The drawing backend redraws right away when asked to "redraw later", so a plain timer wakes it instead.
+        // Each wake-up also runs `tick` (sync, reminders, updates), even while the window is hidden in the tray.
+        if go_online { let c = ctx.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_secs(1)); loop { c.request_repaint(); std::thread::sleep(Duration::from_secs(30)); } }); }
         a
+    }
+
+    /// Background work: runs on every wake-up, window shown or not.
+    fn work(&mut self, ctx: &egui::Context) {
+        if !self.online { while let Ok(m) = self.rx.try_recv() { self.got(m, ctx); } return; }
+        if !self.tray_ready { self.tray_ready = true; desktop::setup(ctx); }
+        while let Ok(m) = self.rx.try_recv() { self.got(m, ctx); }
+        if canvas::token().is_some() && !self.busy && self.last_refresh.elapsed() > Duration::from_secs(self.st.obj("ui").and_then(|u| u.get("refreshMin")).and_then(|v| v.as_u64()).unwrap_or(15).clamp(5, 240) * 60) { self.refresh(ctx); }
+        let soon = self.sync_soon.map_or(false, |t| Instant::now() >= t);
+        if self.sync_cfg.is_some() && !self.syncing && (soon || self.last_sync.elapsed() > Duration::from_secs(90)) { self.sync_soon = None; self.sync_tries = 0; self.sync_start(ctx); }
+        if self.last_remind.elapsed() > Duration::from_secs(25) {
+            self.last_remind = Instant::now();
+            let vis = model::visible(&self.st);
+            let msgs = remind::due(&mut self.st, &vis, Local::now());
+            if !msgs.is_empty() { self.st.save(); self.recompute(); for (t, b) in msgs { desktop::notify(&t, &b); } }
+        }
+        // Updates: shortly after starting, then every 6 hours. Only the installed copy updates itself.
+        let due = self.last_update_check.map_or(true, |t| t.elapsed() > Duration::from_secs(6 * 3600));
+        if due && update::can_update() {
+            self.last_update_check = Some(Instant::now());
+            let (tx, c) = (self.tx.clone(), ctx.clone());
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_secs(8));
+                let r = update::fetch().and_then(|r| if update::newer(&r.version, VERSION) { update::apply(&r).map(|_| r.version) } else { Err(String::new()) });
+                if !matches!(&r, Err(e) if e.is_empty()) { let _ = tx.send(Msg::Updated(r)); c.request_repaint(); }
+            });
+        }
+    }
+
+    /// Something changed here: sync it in a few seconds (changes made close together go together).
+    fn changed(&mut self, ctx: &egui::Context) {
+        if self.sync_cfg.is_none() { return; }
+        self.sync_soon = Some(Instant::now() + Duration::from_secs(3));
+        let c = ctx.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(3200)); c.request_repaint(); });
+    }
+
+    fn sync_start(&mut self, ctx: &egui::Context) {
+        let Some(cfg) = self.sync_cfg.clone() else { return };
+        self.syncing = true; self.sync_tries += 1;
+        let (tx, c) = (self.tx.clone(), ctx.clone());
+        std::thread::spawn(move || { let _ = tx.send(Msg::SyncGot(sync::get_file(&cfg, "state"))); c.request_repaint(); });
+    }
+
+    fn sync_fail(&mut self, e: String) {
+        self.syncing = false; self.last_sync = Instant::now();
+        self.st.s.insert("syncErr".into(), e.into()); self.st.save();
+    }
+
+    /// Same steps as the earlier app's syncNow: read, merge both ways, write back if anything is new.
+    fn sync_got(&mut self, ver: i64, theirs: Option<Value>, ctx: &egui::Context) {
+        let snap = sync::view(&self.st.s);
+        let merged = match (&theirs, self.st.s.get("syncBase")) {
+            (None, _) => snap.clone(),
+            (Some(t), None) => sync::merge3(Some(&json!({})), t, &snap),
+            (Some(t), Some(b)) => sync::merge3(Some(b), &snap, t),
+        };
+        if merged != snap { sync::apply(&mut self.st.s, &snap, &merged); self.recompute(); }
+        if theirs.as_ref() == Some(&merged) { self.sync_done(merged); return; }
+        let Some(cfg) = self.sync_cfg.clone() else { return };
+        let (tx, c) = (self.tx.clone(), ctx.clone());
+        std::thread::spawn(move || { let r = sync::put_file(&cfg, "state", &merged, ver); let _ = tx.send(Msg::SyncPut(r, merged)); c.request_repaint(); });
+    }
+    fn sync_done(&mut self, merged: Value) {
+        self.syncing = false; self.last_sync = Instant::now();
+        self.st.s.insert("syncBase".into(), merged);
+        self.st.s.remove("syncErr");
+        self.st.s.insert("syncOkAt".into(), Store::now_ms().into());
+        self.st.save();
+    }
+
+    /// Shares the Canvas list with the phone, like before (skipped when nothing changed in the last 30 minutes).
+    fn push_canvas(&mut self, ctx: &egui::Context) {
+        let Some(cfg) = self.sync_cfg.clone() else { return };
+        let Some(cache) = self.st.s.get("cache").cloned() else { return };
+        let items = cache.get("items").cloned().unwrap_or(json!([]));
+        let sig = format!("{}:{}", json!([items, cache.get("anns").cloned().unwrap_or(Value::Null), cache.get("grades").cloned().unwrap_or(Value::Null)]).to_string().encode_utf16().count(),
+            items.as_array().into_iter().flatten().map(|i| format!("{}{}", i.get("id").and_then(|v| v.as_str()).unwrap_or(""), if i.get("submitted").and_then(|v| v.as_bool()).unwrap_or(false) { 1 } else { 0 })).collect::<Vec<_>>().join(","));
+        if let Some(up) = self.st.obj("canvasUp") { if up.get("sig").and_then(|v| v.as_str()) == Some(&sig) && Store::now_ms() - up.get("at").and_then(|v| v.as_i64()).unwrap_or(0) < 30 * 60_000 { return; } }
+        let body = json!({"at": cache.get("at").cloned().unwrap_or(Value::Null), "src": "pc", "items": items, "anns": cache.get("anns").cloned().unwrap_or(json!([])), "grades": cache.get("grades").cloned().unwrap_or(json!([])), "courses": self.st.s.get("courses").cloned().unwrap_or(json!([]))});
+        let (tx, c) = (self.tx.clone(), ctx.clone());
+        std::thread::spawn(move || {
+            for _ in 0..3 {
+                let Ok((ver, _)) = sync::get_file(&cfg, "pc-canvas") else { return };
+                match sync::put_file(&cfg, "pc-canvas", &body, ver) { Ok(Some(_)) => { let _ = tx.send(Msg::CanvasPushed(sig)); c.request_repaint(); return; } Ok(None) => continue, Err(_) => return }
+            }
+        });
     }
     fn recompute(&mut self) { self.vis = model::visible(&self.st); self.classes = model::real_classes(&self.st); }
     fn view(&self) -> String { let v = self.st.str("view"); if v.is_empty() { "today".into() } else { v } }
@@ -62,7 +175,7 @@ impl App {
         if self.busy { return; }
         self.busy = true; self.last_refresh = Instant::now();
         let (base, miss, ahead) = (self.st.str("base"), self.st.num("missingDays", 14), self.st.num("aheadDays", 14));
-        let sync = self.st.obj("ui").and_then(|u| u.get("syncCanvas")).and_then(|v| v.as_bool()).unwrap_or(false);
+        let sync = self.st.obj("ui").and_then(|u| u.get("syncCanvas")).and_then(|v| v.as_bool()).unwrap_or(true);
         let (tx, ctx) = (self.tx.clone(), ctx.clone());
         std::thread::spawn(move || {
             let r = canvas::fetch_items(&base, miss, ahead, sync).and_then(|items| Ok((items, canvas::fetch_courses(&base).unwrap_or_default())));
@@ -70,11 +183,11 @@ impl App {
         });
     }
 
-    fn got(&mut self, m: Msg) {
+    fn got(&mut self, m: Msg, ctx: &egui::Context) {
         match m {
             Msg::Refreshed(Ok((items, courses))) => {
                 self.busy = false; self.err.clear();
-                let sync = self.st.obj("ui").and_then(|u| u.get("syncCanvas")).and_then(|v| v.as_bool()).unwrap_or(false);
+                let sync = self.st.obj("ui").and_then(|u| u.get("syncCanvas")).and_then(|v| v.as_bool()).unwrap_or(true);
                 // Keep what this version doesn't download itself yet (class-module finds, announcements, grades).
                 let old = self.st.s.get("cache").cloned().unwrap_or(json!({}));
                 let mut list: Vec<Value> = vec![];
@@ -93,21 +206,30 @@ impl App {
                     self.st.s.insert("courses".into(), Value::Array(cs));
                 }
                 self.st.save(); self.recompute();
+                self.push_canvas(ctx);
             }
             Msg::Refreshed(Err(e)) => { self.busy = false; self.err = e; }
-            Msg::OverrideId(id, ov) => { self.st.obj_mut("ovIds").insert(id, ov); self.st.save(); }
+            Msg::OverrideId(id, ov) => { self.st.obj_mut("ovIds").insert(id, ov); self.st.save(); self.changed(ctx); }
+            Msg::SyncGot(Ok((ver, theirs))) => self.sync_got(ver, theirs, ctx),
+            Msg::SyncGot(Err(e)) => self.sync_fail(e),
+            Msg::SyncPut(Ok(Some(_)), merged) => self.sync_done(merged),
+            Msg::SyncPut(Ok(None), _) => { if self.sync_tries < 4 { self.sync_start(ctx); } else { self.sync_fail("Couldn't sync: too many changes at once. Will try again.".into()); } }
+            Msg::SyncPut(Err(e), _) => self.sync_fail(e),
+            Msg::CanvasPushed(sig) => { self.st.s.insert("canvasUp".into(), json!({"sig": sig, "at": Store::now_ms()})); self.st.save(); }
+            Msg::Updated(Ok(v)) => { if desktop::window_visible() { self.updated = Some(v); } else { update::restart(); } }
+            Msg::Updated(Err(_)) => {}
         }
     }
 
     fn toggle(&mut self, id: &str, title: &str, ctx: &egui::Context) {
         let on = !self.st.has("done", id);
-        self.st.set_done(id, on); self.st.save(); self.recompute();
-        if on { self.snack = Some(Snack { text: format!("Done: {title}"), undo: Some(id.into()), until: Instant::now() + Duration::from_secs(5) }); }
+        self.st.set_done(id, on); self.st.save(); self.recompute(); self.changed(ctx);
+        if on { self.snack = Some(Snack { text: format!("Done: {title}"), undo: Some(id.into()), until: Instant::now() + Duration::from_secs(5) }); let c = ctx.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(5100)); c.request_repaint(); }); }
         self.canvas_mark(id, on, ctx);
     }
     /// Also marks it done in Canvas's planner, when that setting is on (same as before).
     fn canvas_mark(&self, id: &str, on: bool, ctx: &egui::Context) {
-        if !self.st.obj("ui").and_then(|u| u.get("syncCanvas")).and_then(|v| v.as_bool()).unwrap_or(false) { return; }
+        if !self.st.obj("ui").and_then(|u| u.get("syncCanvas")).and_then(|v| v.as_bool()).unwrap_or(true) { return; }
         let Some((typ, pid)) = id.split_once(':') else { return };
         if !["assignment", "quiz", "discussion_topic", "sub_assignment", "calendar_event", "assessment_request", "wiki_page"].contains(&typ) || !pid.chars().all(|c| c.is_ascii_digit()) { return; }
         let (base, ov, typ, pid, id) = (self.st.str("base"), self.st.obj("ovIds").and_then(|m| m.get(id)).cloned(), typ.to_string(), pid.to_string(), id.to_string());
@@ -159,6 +281,13 @@ fn pal(dark: bool, acc: Color32) -> Pal {
 
 impl egui_software_backend::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _b: &mut egui_software_backend::SoftwareBackend) { self.draw(ui); }
+    fn tick(&mut self, ctx: &egui::Context) { self.work(ctx); }
+    /// Closing the window keeps CheckList in the tray (for reminders and sync), unless that's turned off.
+    fn on_close_requested(&mut self, _ctx: &egui::Context) -> bool {
+        let to_tray = self.st.obj("ui").and_then(|u| u.get("closeToTray")).and_then(|v| v.as_bool()).unwrap_or(true);
+        if to_tray && desktop::tray_ok() { false } else { desktop::remove_tray(); true }
+    }
+    fn on_exit(&mut self, _ctx: &egui::Context) { desktop::remove_tray(); }
 }
 
 impl App {
@@ -166,19 +295,22 @@ impl App {
         let ctx = &root.ctx().clone();
         // Fonts load on the first frame and take effect from the next one.
         if !self.fonts_ready { fonts(ctx); self.fonts_ready = true; ctx.request_repaint(); return; }
-        while let Ok(m) = self.rx.try_recv() { self.got(m); }
-        if canvas::token().is_some() && !self.busy && self.last_refresh.elapsed() > Duration::from_secs(15 * 60) { self.refresh(ctx); }
-        ctx.request_repaint_after(Duration::from_secs(30));
+        self.work(ctx);
         let theme = self.st.ui_str("theme");
         let dark = match theme.as_str() { "dark" => true, "light" => false, _ => ctx.style().visuals.dark_mode };
         let acc = { let a = self.st.ui_str("accent"); if a.starts_with('#') { hex(&a) } else { hex("#0f6cbd") } };
         let p = pal(dark, acc);
-        let mut vis = if dark { egui::Visuals::dark() } else { egui::Visuals::light() };
-        vis.panel_fill = p.bg; vis.window_fill = p.card; vis.selection.bg_fill = acc; vis.hyperlink_color = acc;
-        vis.widgets.inactive.corner_radius = CornerRadius::same(8); vis.widgets.hovered.corner_radius = CornerRadius::same(8); vis.widgets.active.corner_radius = CornerRadius::same(8);
-        ctx.set_visuals(vis);
-        ctx.style_mut(|s| { s.spacing.item_spacing = Vec2::new(8.0, 6.0); s.spacing.button_padding = Vec2::new(12.0, 6.0); s.text_styles.insert(egui::TextStyle::Body, FontId::proportional(14.5)); s.text_styles.insert(egui::TextStyle::Button, FontId::proportional(14.5)); });
-
+        // Colors and spacing are set only when they change: setting them every frame makes egui redraw nonstop.
+        let key = format!("{dark}{acc:?}");
+        if key != self.style_key {
+            self.style_key = key;
+            let mut vis = if dark { egui::Visuals::dark() } else { egui::Visuals::light() };
+            vis.panel_fill = p.bg; vis.window_fill = p.card; vis.selection.bg_fill = acc; vis.hyperlink_color = acc;
+            vis.widgets.inactive.corner_radius = CornerRadius::same(8); vis.widgets.hovered.corner_radius = CornerRadius::same(8); vis.widgets.active.corner_radius = CornerRadius::same(8);
+            ctx.set_visuals(vis);
+            ctx.style_mut(|s| { s.spacing.item_spacing = Vec2::new(8.0, 6.0); s.spacing.button_padding = Vec2::new(12.0, 6.0); s.text_styles.insert(egui::TextStyle::Body, FontId::proportional(14.5)); s.text_styles.insert(egui::TextStyle::Button, FontId::proportional(14.5)); });
+        }
+        if std::env::var_os("CHECKLIST_DEBUG_REPAINT").is_some() { eprintln!("frame {:?}", ctx.repaint_causes()); }
         if canvas::token().is_none() { self.setup(root, &p); return; }
 
         let view = self.view();
@@ -225,6 +357,16 @@ impl App {
             if !self.err.is_empty() {
                 ui.add_space(8.0);
                 egui::Frame::default().fill(if dark { hex("#3a1f22") } else { hex("#fdecec") }).corner_radius(CornerRadius::same(8)).inner_margin(egui::Margin::symmetric(12, 8)).show(ui, |ui| { ui.label(RichText::new(&self.err).color(p.red)); });
+            }
+            if let Some(v) = self.updated.clone() {
+                ui.add_space(8.0);
+                egui::Frame::default().fill(p.card).stroke(Stroke::new(1.0, p.line)).corner_radius(CornerRadius::same(8)).inner_margin(egui::Margin::symmetric(12, 6)).show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new(format!("CheckList {v} is ready.")).color(p.t1));
+                        if ui.button("Restart now").clicked() { update::restart(); }
+                        if ui.button("Later").clicked() { self.updated = None; }
+                    });
+                });
             }
             ui.add_space(12.0);
             let q = self.search.trim().to_lowercase();
@@ -276,13 +418,12 @@ impl App {
                 });
             });
         }
-        if close_add { match self.add_item() { Ok(()) => self.add = None, Err(e) => if let Some(f) = self.add.as_mut() { f.err = e } } }
+        if close_add { match self.add_item() { Ok(()) => { self.add = None; self.changed(ctx); } Err(e) => if let Some(f) = self.add.as_mut() { f.err = e } } }
 
         // Undo bar
         let mut undo = None;
         if let Some(s) = &self.snack {
             if Instant::now() > s.until { self.snack = None; } else {
-                ctx.request_repaint_after(Duration::from_millis(250));
                 egui::Area::new("snack".into()).anchor(Align2::CENTER_BOTTOM, Vec2::new(0.0, -22.0)).show(ctx, |ui| {
                     egui::Frame::default().fill(if dark { hex("#eceef2") } else { hex("#25272d") }).corner_radius(CornerRadius::same(10)).inner_margin(egui::Margin::symmetric(16, 10)).show(ui, |ui| {
                         ui.horizontal(|ui| { ui.label(RichText::new(&s.text).color(if dark { hex("#16181d") } else { Color32::WHITE })); if let Some(id) = &s.undo { if ui.add(egui::Button::new(RichText::new("Undo").color(acc).strong()).frame(false)).clicked() { undo = Some(id.clone()); } } });
@@ -416,8 +557,14 @@ fn row(ui: &mut egui::Ui, st: &Store, p: &Pal, v: &Vis, divider: bool) -> RowHit
 }
 
 fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--uninstall") { desktop::uninstall(); return; }
+    if desktop::already_running() { return; }
+    if desktop::install_if_needed() { return; }
+    // Started with Windows: stay in the tray until opened.
+    let background = args.iter().any(|a| a == "--background");
     let cfg = egui_software_backend::SoftwareBackendAppConfiguration::new()
-        .viewport_builder(egui::ViewportBuilder::default().with_title("CheckList").with_inner_size([1180.0, 780.0]).with_min_inner_size([560.0, 420.0]));
+        .viewport_builder(egui::ViewportBuilder::default().with_title("CheckList").with_inner_size([1180.0, 780.0]).with_min_inner_size([560.0, 420.0]).with_visible(!background));
     if let Err(e) = egui_software_backend::run_app_with_software_backend(cfg, |ctx| App::with_store(&ctx, Store::load(), true)) { eprintln!("CheckList couldn't open its window: {e:?}"); }
 }
 

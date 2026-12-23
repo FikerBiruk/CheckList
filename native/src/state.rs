@@ -16,8 +16,8 @@ pub struct Store {
 }
 
 impl Store {
-    pub fn load() -> Self {
-        let path = data_dir().join("state.json");
+    pub fn load() -> Self { Self::load_from(data_dir().join("state.json")) }
+    pub fn load_from(path: PathBuf) -> Self {
         let s = std::fs::read_to_string(&path).ok()
             .and_then(|t| serde_json::from_str::<Value>(&t).ok())
             .and_then(|v| if let Value::Object(m) = v { Some(m) } else { None })

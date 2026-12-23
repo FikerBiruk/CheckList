@@ -213,3 +213,25 @@ pub fn uninstall() {
 }
 #[cfg(not(windows))]
 pub fn uninstall() {}
+
+// ---------- open at sign-in (same Run entry as the earlier app) ----------
+#[cfg(windows)]
+pub fn autostart() -> bool {
+    hidden(std::process::Command::new("reg").args(["query", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "/v", "CheckList"])).output().map_or(false, |o| o.status.success())
+}
+#[cfg(windows)]
+pub fn set_autostart(on: bool) {
+    let key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+    if on { let exe = install_dir().join("CheckList.exe"); reg(&["add", key, "/v", "CheckList", "/t", "REG_SZ", "/d", &format!("\"{}\" --background", exe.display()), "/f"]); }
+    else { reg(&["delete", key, "/v", "CheckList", "/f"]); }
+}
+#[cfg(not(windows))]
+pub fn autostart() -> bool { false }
+#[cfg(not(windows))]
+pub fn set_autostart(_on: bool) {}
+
+/// A short sound for alarms and the timer.
+#[cfg(windows)]
+pub fn beep() { unsafe { windows_sys::Win32::System::Diagnostics::Debug::MessageBeep(windows_sys::Win32::UI::WindowsAndMessaging::MB_ICONASTERISK); } }
+#[cfg(not(windows))]
+pub fn beep() {}

@@ -60,7 +60,7 @@ pub fn fetch_items(base: &str, missing: i64, ahead: i64, sync_canvas: bool) -> R
             typ, title: clean_title(&raw), raw, course, course_name: p["context_name"].as_str().unwrap_or("Other").to_string(), due: Some(due),
             url: if html.starts_with("http") { html.into() } else if html.is_empty() { String::new() } else { format!("{base}{html}") },
             submitted: sub["submitted"].as_bool().unwrap_or(false) || sub["excused"].as_bool().unwrap_or(false) || sub["graded"].as_bool().unwrap_or(false) || (ov_done && !sync_canvas),
-            submittable: sub.is_object(), k0: String::new(), module: String::new(),
+            submittable: sub.is_object(), ..Default::default()
         };
         Some((it, ov.and_then(|o| o.get("id").cloned()), ov_done))
     }).collect())

@@ -132,3 +132,71 @@ mod tests {
         assert_eq!(st["view"], "tests"); assert!(st.contains_key("cache"));
     }
 }
+
+// ---------- turning sync on and off (same steps as the earlier app) ----------
+
+pub fn save_cfg(c: &Cfg) -> Result<(), String> {
+    let j = serde_json::json!({"server": c.server, "id": c.id, "key": c.key});
+    std::fs::create_dir_all(data_dir()).map_err(|e| e.to_string())?;
+    std::fs::write(data_dir().join("sync.json"), j.to_string()).map_err(|e| e.to_string())
+}
+pub fn off() { let _ = std::fs::remove_file(data_dir().join("sync.json")); }
+
+fn ok_id(s: &str) -> bool { (10..=20).contains(&s.len()) && s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit()) }
+fn ok_key(s: &str) -> bool { (20..=80).contains(&s.len()) && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') }
+
+/// The sync server's address, published in the CheckList repo.
+pub fn server_url() -> Result<String, String> {
+    if let Some(s) = std::env::var_os("CHECKLIST_SERVER").filter(|_| std::env::var_os("CHECKLIST_DIR").is_some()) { return Ok(s.to_string_lossy().into()); }
+    let j: Value = agent().get("https://raw.githubusercontent.com/FikerBiruk/CheckList/main/server.json").call().map_err(|_| "Couldn't reach the internet".to_string())?.into_json().map_err(|_| "Sync isn't available yet".to_string())?;
+    let u = j.get("url").and_then(|v| v.as_str()).unwrap_or("").trim_end_matches('/').to_string();
+    if u.strip_prefix("https://").map_or(false, |h| !h.contains('/') && h.ends_with(".workers.dev")) { Ok(u) } else { Err("Sync isn't available yet".into()) }
+}
+
+/// A new sync account for this person.
+pub fn new_account() -> Result<Cfg, String> {
+    let server = server_url()?;
+    let r = agent().post(&format!("{server}/api/account")).call();
+    let j: Value = match r {
+        Ok(r) => r.into_json().map_err(|_| "The sync server sent something odd. Try again.".to_string())?,
+        Err(ureq::Error::Status(_, r)) => { let e: Value = r.into_json().unwrap_or(Value::Null); return Err(e.get("error").and_then(|v| v.as_str()).unwrap_or("Couldn't reach the sync server. Try again in a minute.").to_string()); }
+        Err(_) => return Err("Couldn't reach the sync server. Try again in a minute.".into()),
+    };
+    let c = Cfg { server, id: j.get("id").and_then(|v| v.as_str()).unwrap_or("").into(), key: j.get("key").and_then(|v| v.as_str()).unwrap_or("").into() };
+    if !ok_id(&c.id) || !ok_key(&c.key) { return Err("The sync server sent something odd. Try again.".into()); }
+    save_cfg(&c)?;
+    Ok(c)
+}
+
+/// The setup code another device pastes to join (or the phone link holds).
+pub fn code(c: &Cfg) -> String {
+    use base64::Engine;
+    base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(serde_json::json!({"i": c.id, "k": c.key}).to_string())
+}
+pub fn decode(code: &str) -> Option<(String, String)> {
+    use base64::Engine;
+    let s = code.trim();
+    let s = s.rsplit("pair=").next().unwrap_or(s).trim();
+    let b = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(s.trim_end_matches('=').replace('+', "-").replace('/', "_")).ok()?;
+    let j: Value = serde_json::from_slice(&b).ok()?;
+    let (i, k) = (j.get("i")?.as_str()?.to_string(), j.get("k")?.as_str()?.to_string());
+    if ok_id(&i) && ok_key(&k) { Some((i, k)) } else { None }
+}
+
+/// Joins the sync account from another device's setup code.
+pub fn join(code: &str) -> Result<Cfg, String> {
+    let (id, key) = decode(code).ok_or("That doesn't look like a setup code.")?;
+    let c = Cfg { server: server_url()?, id, key };
+    let (st, _) = srv(&c, "GET", "canvas-key", None);
+    if st == 0 { return Err("Couldn't reach the sync server.".into()); }
+    if st != 200 { return Err("That setup code doesn't work. Copy a fresh one from your other device.".into()); }
+    save_cfg(&c)?;
+    Ok(c)
+}
+
+/// Gives the server this PC's Canvas key, so the phone can read Canvas on its own.
+pub fn give_canvas_key(c: &Cfg, base: &str) -> Result<(), String> {
+    let tok = crate::canvas::token().ok_or("Connect Canvas on this PC first")?;
+    let body = serde_json::json!({"base": base, "token": tok}).to_string();
+    match srv(c, "PUT", "canvas-key", Some(&body)).0 { 204 | 200 => Ok(()), 0 => Err("Couldn't reach the sync server.".into()), s => Err(format!("The sync server said {s}.")) }
+}

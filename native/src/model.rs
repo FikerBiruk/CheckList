@@ -39,7 +39,7 @@ pub fn short_course(st: &Store, id: &str, name: &str) -> String {
     if s.chars().count() > 28 { s.chars().take(26).collect::<String>() + "…" } else if s.is_empty() { n.into() } else { s }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct Item {
     pub id: String,
     pub typ: String,
@@ -53,6 +53,8 @@ pub struct Item {
     pub submittable: bool,
     pub k0: String,
     pub module: String,
+    /// For homework from a teacher's doc: what happened in class that day.
+    pub ctx: String,
 }
 
 pub fn parse_time(s: &str) -> Option<DateTime<Local>> { DateTime::parse_from_rfc3339(s).ok().map(|d| d.with_timezone(&Local)) }
@@ -65,7 +67,7 @@ fn from_value(v: &Value) -> Option<Item> {
         due: v.get("due").and_then(|x| x.as_str()).and_then(parse_time), url: g("url"),
         submitted: v.get("submitted").and_then(|x| x.as_bool()).unwrap_or(false),
         submittable: v.get("submittable").and_then(|x| x.as_bool()).unwrap_or(true),
-        k0: g("k0"), module: g("module"),
+        k0: g("k0"), module: g("module"), ctx: g("ctx"),
     }).filter(|i| !i.id.is_empty())
 }
 
@@ -99,7 +101,7 @@ fn sched_items(st: &Store, canvas: &[Item]) -> Vec<Item> {
             let id = format!("doc:{}:{}:{}", course, due.format("%Y-%m-%d"), slug);
             let shown = if k == "hw" { rx!(r"\s+").replace_all(title.trim(), " ").into_owned() } else { clean_title(&title) };
             let shown = rx!(r"(?i)^AP\s+[A-Za-z]+\.?\s+(lesson|unit|chapter|ch\b)").replace(&shown, "$1").into_owned();
-            out.push(Item { id, typ: "doc".into(), raw: title.clone(), title: shown, course: course.clone(), course_name: name.clone(), due: Some(due), url: String::new(), submitted: false, submittable: true, k0: if k == "test" { "test".into() } else { String::new() }, module: String::new() });
+            out.push(Item { id, typ: "doc".into(), raw: title.clone(), title: shown, course: course.clone(), course_name: name.clone(), due: Some(due), url: String::new(), submitted: false, submittable: true, k0: if k == "test" { "test".into() } else { String::new() }, module: String::new(), ctx: o.get("ctx").and_then(|v| v.as_str()).unwrap_or("").into() });
         }
     }
     out
@@ -190,3 +192,19 @@ pub fn due_label(d: DateTime<Local>) -> String { let t = time_of(d); if t.is_emp
 
 pub fn at_time(day: NaiveDate, h: u32, m: u32) -> DateTime<Local> { Local.from_local_datetime(&day.and_hms_opt(h, m, 0).unwrap()).earliest().unwrap_or_else(Local::now) }
 pub fn weekday_name(d: NaiveDate) -> String { d.weekday().to_string() }
+
+/// Reads a time the way people type it: "7", "7pm", "7:30 pm", "19:30", "noon".
+pub fn parse_clock(s: &str) -> Option<(u32, u32)> {
+    let t = s.trim().to_lowercase().replace('.', "");
+    if t.is_empty() { return None; }
+    if t == "noon" { return Some((12, 0)); }
+    if t == "midnight" { return Some((0, 0)); }
+    let pm = t.ends_with("pm") || t.ends_with('p');
+    let am = t.ends_with("am") || t.ends_with('a');
+    let core = t.trim_end_matches("pm").trim_end_matches("am").trim_end_matches(['p', 'a']).trim();
+    let (h, m) = match core.split_once(':') { Some((h, m)) => (h.trim().parse::<u32>().ok()?, m.trim().parse::<u32>().ok()?), None => (core.parse::<u32>().ok()?, 0) };
+    if m > 59 { return None; }
+    let h = if pm && h < 12 { h + 12 } else if am && h == 12 { 0 } else { h };
+    if h > 23 { None } else { Some((h, m)) }
+}
+pub fn clock_text(h: u32, m: u32) -> String { let h12 = if h % 12 == 0 { 12 } else { h % 12 }; format!("{h12}:{m:02} {}", if h < 12 { "AM" } else { "PM" }) }

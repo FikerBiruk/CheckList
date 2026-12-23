@@ -1,6 +1,6 @@
 {
-  "version": "2.10.0",
+  "version": "3.0.0",
   "url": "https://github.com/FikerBiruk/CheckList/raw/main/CheckList.exe",
-  "sha256": "c097bb4348a45ff5e42b2c7b8763fd8111dc87968f3958c0a5f6fd293b628131",
-  "notes": "New: Notes. A notepad tab with headings, checklists, bullet and numbered lists, colors, highlighters, text sizes, fonts and paper styles. Type # for a heading, - for bullets or [] for checkboxes. Click Pop out to turn a note into a small window that stays on top of other apps."
+  "sha256": "dc844aba3d2b44ecbf415a1f0f26cfc4f4de2a0bb49c293feb6e70b73ab536ba",
+  "notes": "CheckList 3.0: rebuilt from scratch so it's much faster and uses way less memory. New dark look (switch to Light or change the accent color in Settings). Everything you had is still there: your list, check-offs, notes, grades, teacher docs and Checky."
 }

@@ -20,7 +20,7 @@ pub struct DetailEdit { pub id: String, pub title: String, pub date: String, pub
 pub struct Drag { pub id: String, pub grab: f32, pub y: f32 }
 
 #[derive(Default)]
-pub struct SettingsEdit { pub base: String, pub token: String, pub code: String, pub msg: String, pub msg_err: bool, pub show_qr: bool, pub renaming: Option<(String, String)>, pub confirm_off: bool }
+pub struct SettingsEdit { pub doc_link: String, pub doc_class: String, pub base: String, pub token: String, pub code: String, pub msg: String, pub msg_err: bool, pub show_qr: bool, pub renaming: Option<(String, String)>, pub confirm_off: bool }
 
 pub enum Pill { Ink, Outline, Ghost }
 

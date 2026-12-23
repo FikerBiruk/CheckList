@@ -341,19 +341,7 @@ impl App {
         }
     }
 
-    pub fn docs_settings(&mut self, ui: &mut Ui, p: &Pal) {
-        let scheds = self.st.obj("schedules").cloned().unwrap_or_default();
-        if scheds.is_empty() { return; }
-        crate::settings::sec(ui, p, "Teacher schedules");
-        for (cid, sc) in scheds {
-            let at = sc.get("at").and_then(|v| v.as_i64()).map(|t| { let d = (Store::now_ms() - t) / 86_400_000; if d < 1 { "Updated today".to_string() } else { format!("Updated {d} days ago") } }).unwrap_or_else(|| "Saved".into());
-            let title = sc.get("docTitle").and_then(|v| v.as_str()).unwrap_or("").to_string();
-            let name = self.cname(&cid);
-            crate::settings::row(ui, p, &name, &format!("{}{at}", if title.is_empty() { String::new() } else { format!("\"{title}\" · ") }), |ui| {
-                if let Some(u) = sc.get("url").and_then(|v| v.as_str()).filter(|u| u.starts_with("https://")) { let u = u.to_string(); if chip(ui, p, "Open doc", false).clicked() { open_url(&u); } }
-            });
-        }
-    }
+    pub fn docs_settings(&mut self, ui: &mut Ui, p: &Pal) { self.docs_settings_ui(ui, p); }
 
     // ---------- Notes ----------
     pub fn notes_page(&mut self, ui: &mut Ui, p: &Pal) {
@@ -736,5 +724,118 @@ mod tests {
         assert_eq!(html_to_text(&h), t);
         assert_eq!(html_to_text("<h1>Keep me</h1>"), "# Keep me");
         assert_eq!(mmss(65_000), "1:05");
+    }
+}
+
+// ---------- keeping teacher docs up to date ----------
+impl App {
+    fn doc_ids(&self) -> Vec<String> {
+        let mut v: Vec<String> = self.st.obj("schedules").map(|m| m.values().filter_map(|s| s["url"].as_str().and_then(crate::sched::doc_id)).collect()).unwrap_or_default();
+        v.sort(); v.dedup(); v
+    }
+    /// Called from background work.
+    pub fn docs_tick(&mut self, ctx: &egui::Context) {
+        let due = self.doc_last.map_or(self.started.elapsed() > Duration::from_secs(25), |t| t.elapsed() > Duration::from_secs(3 * 3600));
+        if due && self.doc_win.is_none() && !self.doc_ids().is_empty() && !self.st.s.get("needsSignIn").and_then(|v| v.as_bool()).unwrap_or(false) {
+            self.doc_last = Some(Instant::now());
+            self.doc_queue = self.doc_ids();
+            self.doc_next(ctx);
+        }
+        let pages: Vec<crate::docs::Page> = match &self.doc_win { Some(w) => w.rx.try_iter().collect(), None => vec![] };
+        for pg in pages { self.doc_page(pg, ctx); }
+        if let Some(w) = &self.doc_win { if w.closed() { self.doc_visible = false; self.doc_win = None; self.doc_cur = None; } }
+        if let Some((_, t)) = &self.doc_cur { if !self.doc_visible && t.elapsed() > Duration::from_secs(60) { self.doc_next(ctx); } }
+        if self.doc_win.is_some() { let c = ctx.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_secs(2)); c.request_repaint(); }); }
+    }
+    fn doc_url(id: &str) -> String { format!("https://docs.google.com/document/d/{id}/mobilebasic") }
+    fn doc_next(&mut self, ctx: &egui::Context) {
+        if self.doc_queue.is_empty() { self.doc_cur = None; if !self.doc_visible { self.doc_win = None; } return; }
+        let id = self.doc_queue.remove(0);
+        if self.doc_win.is_none() { match crate::docs::DocWin::open(ctx.clone()) { Ok(w) => self.doc_win = Some(w), Err(e) => { self.st.s.insert("syncErr".into(), e.into()); self.doc_queue.clear(); return; } } }
+        if let Some(w) = &self.doc_win { w.go(&Self::doc_url(&id)); }
+        self.doc_cur = Some((id, Instant::now()));
+    }
+    /// Shows the Google window on a doc so you can sign in (only needed once).
+    pub fn doc_sign_in(&mut self, id: &str, ctx: &egui::Context) {
+        if self.doc_win.is_none() { match crate::docs::DocWin::open(ctx.clone()) { Ok(w) => self.doc_win = Some(w), Err(e) => { self.snack(e, None, ctx); return; } } }
+        self.doc_queue.clear();
+        self.doc_cur = Some((id.to_string(), Instant::now()));
+        self.doc_visible = true;
+        if let Some(w) = &self.doc_win { w.go(&Self::doc_url(id)); w.show(true); }
+    }
+    fn doc_page(&mut self, pg: crate::docs::Page, ctx: &egui::Context) {
+        let on_doc = pg.url.starts_with("https://docs.google.com/") && pg.url.split('?').next().unwrap_or("").ends_with("/mobilebasic");
+        if on_doc {
+            let Some(id) = crate::sched::doc_id(&pg.url) else { return };
+            let (title, items, days) = crate::sched::parse(&pg.html);
+            self.st.s.insert("googleOk".into(), true.into());
+            self.st.s.remove("needsSignIn");
+            let keys: Vec<String> = self.st.obj("schedules").map(|m| m.iter().filter(|(_, s)| s["url"].as_str().and_then(crate::sched::doc_id).as_deref() == Some(id.as_str())).map(|(k, _)| k.clone()).collect()).unwrap_or_default();
+            for k in &keys {
+                let name = self.cname(k);
+                if let Some(sc) = self.st.obj_mut("schedules").get_mut(k) {
+                    sc["docTitle"] = title.clone().into();
+                    if !items.is_empty() { sc["items"] = Value::Array(items.clone()); sc["days"] = Value::Array(days.clone()); sc["at"] = Store::now_ms().into(); sc["name"] = name.into(); }
+                }
+            }
+            if items.is_empty() { self.st.s.insert("syncErr".into(), format!("Signed in, but \"{}\" has no \"Week of…\" table CheckList can read.", if title.is_empty() { "that doc" } else { &title }).into()); }
+            else { self.st.s.insert("syncAt".into(), Store::now_ms().into()); if self.doc_visible { self.snack(format!("Connected \"{title}\". It stays up to date on its own now."), None, ctx); } }
+            self.commit(ctx);
+            if self.doc_visible { self.doc_visible = false; if let Some(w) = &self.doc_win { w.show(false); } }
+            if self.doc_cur.as_ref().map_or(false, |c| c.0 == id) { self.doc_next(ctx); }
+            return;
+        }
+        // A background read that lands anywhere else was sent to Google's sign-in page.
+        if !self.doc_visible && self.doc_cur.is_some() && !pg.url.starts_with("https://docs.google.com/") {
+            self.st.s.insert("needsSignIn".into(), true.into());
+            self.doc_queue.clear(); self.doc_cur = None; self.doc_win = None;
+            self.st.save();
+        }
+    }
+
+    /// Settings: connect a teacher's doc to a class, and see the ones you have.
+    pub fn docs_settings_ui(&mut self, ui: &mut Ui, p: &Pal) {
+        let ctx = ui.ctx().clone();
+        crate::settings::sec(ui, p, "Teacher schedules");
+        let scheds = self.st.obj("schedules").cloned().unwrap_or_default();
+        if self.st.s.get("needsSignIn").and_then(|v| v.as_bool()).unwrap_or(false) {
+            if let Some(id) = self.doc_ids().into_iter().next() {
+                crate::settings::row(ui, p, "Google signed you out", "Sign in again so your teacher docs keep updating", |ui| { if chip(ui, p, "Sign in", true).clicked() { self.st.s.remove("needsSignIn"); self.doc_sign_in(&id, &ctx); } });
+            }
+        }
+        for (cid, sc) in scheds {
+            let at = sc["at"].as_i64().filter(|t| *t > 0).map(|t| { let d = (Store::now_ms() - t) / 86_400_000; if d < 1 { "updated today".to_string() } else { format!("updated {d} days ago") } }).unwrap_or_else(|| "not read yet".into());
+            let title = sc["docTitle"].as_str().unwrap_or("").to_string();
+            let name = self.cname(&cid);
+            let url = sc["url"].as_str().unwrap_or("").to_string();
+            let id = crate::sched::doc_id(&url);
+            crate::settings::row(ui, p, &name, &format!("{}{at}", if title.is_empty() { String::new() } else { format!("\"{title}\", ") }), |ui| {
+                if url.starts_with("https://") && chip(ui, p, "Open", false).clicked() { open_url(&url); }
+                if let Some(id) = &id { if chip(ui, p, "Update now", false).clicked() { self.doc_queue = vec![id.clone()]; self.doc_next(&ctx); self.snack("Reading the doc…".into(), None, &ctx); } }
+                if chip(ui, p, "Remove", false).clicked() { self.st.obj_mut("schedules").remove(&cid); self.commit(&ctx); }
+            });
+        }
+        let classes = self.classes.clone();
+        crate::settings::row(ui, p, "Add a teacher's Google Doc", "Paste the doc's link and pick its class. It keeps itself up to date.", |ui| {
+            ui.add(egui::TextEdit::singleline(&mut self.set.doc_link).hint_text("https://docs.google.com/document/d/…").desired_width(200.0));
+            let cur = classes.iter().find(|c| c.0 == self.set.doc_class).map(|c| c.1.clone()).unwrap_or_else(|| "Class".into());
+            egui::ComboBox::from_id_salt("doccls").selected_text(cur).width(120.0).show_ui(ui, |ui| { for (id, n) in &classes { ui.selectable_value(&mut self.set.doc_class, id.clone(), n); } });
+            let ok = crate::sched::doc_id(&self.set.doc_link).is_some() && !self.set.doc_class.is_empty();
+            if ui.add_enabled(ok, egui::Button::new("Connect")).clicked() {
+                let id = crate::sched::doc_id(&self.set.doc_link).unwrap();
+                let c = self.set.doc_class.clone();
+                let name = self.cname(&c);
+                let old = self.st.obj("schedules").and_then(|m| m.get(&c)).cloned().unwrap_or(json!({"items": [], "at": 0}));
+                let mut sc = old.as_object().cloned().unwrap_or_default();
+                sc.insert("name".into(), name.into()); sc.insert("url".into(), format!("https://docs.google.com/document/d/{id}/edit").into());
+                self.st.obj_mut("schedules").insert(c, Value::Object(sc));
+                self.set.doc_link.clear(); self.commit(&ctx);
+                if self.st.s.get("googleOk").and_then(|v| v.as_bool()).unwrap_or(false) { self.doc_queue = vec![id]; self.doc_next(&ctx); self.snack("Reading the doc…".into(), None, &ctx); }
+                else { self.doc_sign_in(&id, &ctx); }
+            }
+        });
+        if !cfg!(windows) { line_text(ui, "Teacher docs are read on Windows.", note(14.0), p.t3); }
+        let err = self.st.str("syncErr");
+        if !err.is_empty() && err.contains("doc") { line_text(ui, &err, note(14.0), p.red); }
     }
 }

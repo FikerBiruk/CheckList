@@ -3,11 +3,13 @@
 mod canvas;
 mod checky;
 mod desktop;
+mod docs;
 mod fetch;
 mod pages;
 mod settings;
 mod model;
 mod remind;
+mod sched;
 mod state;
 mod sync;
 mod theme;
@@ -90,6 +92,12 @@ struct App {
     checky: checky::Chat,
     pad: pages::PadEdit,
     pad_prev: Option<Vec2>,
+    started: Instant,
+    doc_win: Option<docs::DocWin>,
+    doc_queue: Vec<String>,
+    doc_cur: Option<(String, Instant)>,
+    doc_visible: bool,
+    doc_last: Option<Instant>,
 }
 
 impl App {
@@ -100,7 +108,8 @@ impl App {
             online: go_online, sync_cfg: if go_online { sync::cfg() } else { None }, syncing: false, sync_tries: 0, last_sync: Instant::now() - Duration::from_secs(3600), sync_soon: None,
             last_remind: Instant::now() - Duration::from_secs(60), last_update_check: None, updated: None, tray_ready: false,
             names: HashMap::new(), details: None, det: Default::default(), leaving: vec![], drag: None, plan_week: 0, set: Default::default(),
-            ctx: Some(ctx.clone()), mod_cache: None, has_token: canvas::token().is_some(), timer_open: false, checky_open: false, checky: Default::default(), pad: Default::default(), pad_prev: None };
+            ctx: Some(ctx.clone()), mod_cache: None, has_token: canvas::token().is_some(), timer_open: false, checky_open: false, checky: Default::default(), pad: Default::default(), pad_prev: None,
+            started: Instant::now(), doc_win: None, doc_queue: vec![], doc_cur: None, doc_visible: false, doc_last: None };
         a.recompute();
         // For screenshots in tests: open a panel at start (only with a test data folder).
         if std::env::var_os("CHECKLIST_DIR").is_some() {
@@ -124,6 +133,8 @@ impl App {
         let soon = self.sync_soon.map_or(false, |t| Instant::now() >= t);
         if self.sync_cfg.is_some() && !self.syncing && (soon || self.last_sync.elapsed() > Duration::from_secs(90)) { self.sync_soon = None; self.sync_tries = 0; self.sync_start(ctx); }
         self.timer_check(ctx);
+        self.docs_tick(ctx);
+        if desktop::take_hotkey() { self.open_add(); ctx.request_repaint(); }
         if self.last_remind.elapsed() > Duration::from_secs(25) {
             self.last_remind = Instant::now();
             let vis = model::visible(&self.st);

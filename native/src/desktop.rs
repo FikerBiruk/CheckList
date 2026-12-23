@@ -17,6 +17,8 @@ mod win {
     static TASKBAR_MSG: AtomicIsize = AtomicIsize::new(0);
     static ICON: AtomicIsize = AtomicIsize::new(0);
     static CTX: OnceLock<egui::Context> = OnceLock::new();
+    static HOTKEY: AtomicBool = AtomicBool::new(false);
+    pub fn take_hotkey() -> bool { HOTKEY.swap(false, Ordering::Relaxed) }
 
     fn w(s: &str) -> Vec<u16> { s.encode_utf16().chain(std::iter::once(0)).collect() }
     fn copy_into(dst: &mut [u16], s: &str) { let v: Vec<u16> = s.encode_utf16().take(dst.len() - 1).collect(); dst[..v.len()].copy_from_slice(&v); dst[v.len()] = 0; }
@@ -80,6 +82,7 @@ mod win {
         let ev = (lp & 0xffff) as u32;
         if msg == WM_TRAY && (ev == WM_LBUTTONUP || ev == WM_LBUTTONDBLCLK || ev == NIN_BALLOONUSERCLICK) { show_main(); return 0; }
         if msg == WM_TRAY && ev == WM_RBUTTONUP { menu(); return 0; }
+        if msg == WM_HOTKEY { HOTKEY.store(true, Ordering::Relaxed); show_main(); return 0; }
         let tb = TASKBAR_MSG.load(Ordering::Relaxed);
         if tb != 0 && msg == tb as u32 { add_tray(); return 0; }
         unsafe { DefWindowProcW(h, msg, wp, lp) }
@@ -104,6 +107,9 @@ mod win {
             ICON.store(icon as isize, Ordering::Relaxed);
             TASKBAR_MSG.store(RegisterWindowMessageW(w("TaskbarCreated").as_ptr()) as isize, Ordering::Relaxed);
             TRAY_OK.store(add_tray(), Ordering::Relaxed);
+            // Quick add from anywhere: Ctrl+Shift+Space, same as before.
+            use windows_sys::Win32::UI::Input::KeyboardAndMouse::{RegisterHotKey, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, VK_SPACE};
+            RegisterHotKey(h, 1, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, VK_SPACE as u32);
             // The window's own icon, from the program's icon.
             let main = main_window();
             if !main.is_null() {
@@ -150,7 +156,7 @@ mod win {
 }
 
 #[cfg(windows)]
-pub use win::{already_running, message, notify, remove_tray, setup, show_main, tray_ok, window_visible, hide_main};
+pub use win::{already_running, message, notify, remove_tray, setup, show_main, tray_ok, window_visible, hide_main, take_hotkey};
 
 #[cfg(not(windows))]
 mod other {
@@ -162,12 +168,13 @@ mod other {
     pub fn show_main() {}
     pub fn window_visible() -> bool { true }
     pub fn hide_main() {}
+    pub fn take_hotkey() -> bool { false }
     pub fn remove_tray() {}
     pub fn message(text: &str, _q: bool) -> bool { eprintln!("{text}"); false }
 }
 #[cfg(not(windows))]
 #[allow(unused_imports)]
-pub use other::{already_running, message, notify, remove_tray, setup, show_main, tray_ok, window_visible, hide_main};
+pub use other::{already_running, message, notify, remove_tray, setup, show_main, tray_ok, window_visible, hide_main, take_hotkey};
 
 // ---------- install / uninstall (same places as the earlier app) ----------
 

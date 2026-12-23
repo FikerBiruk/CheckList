@@ -42,14 +42,14 @@ struct App {
     setup_tok: String,
     setup_err: String,
     search: String,
+    fonts_ready: bool,
 }
 
 impl App {
     fn with_store(ctx: &egui::Context, st: Store, go_online: bool) -> Self {
-        fonts(ctx);
         let (tx, rx) = channel();
         let base = st.str("base");
-        let mut a = App { st, vis: vec![], classes: vec![], tx, rx, busy: false, err: String::new(), last_refresh: Instant::now(), snack: None, add: None, setup_base: base, setup_tok: String::new(), setup_err: String::new(), search: String::new() };
+        let mut a = App { st, vis: vec![], classes: vec![], tx, rx, busy: false, err: String::new(), last_refresh: Instant::now(), snack: None, add: None, setup_base: base, setup_tok: String::new(), setup_err: String::new(), search: String::new(), fonts_ready: false };
         a.recompute();
         if go_online && canvas::token().is_some() { a.refresh(ctx); }
         a
@@ -164,6 +164,8 @@ impl egui_software_backend::App for App {
 impl App {
     fn draw(&mut self, root: &mut egui::Ui) {
         let ctx = &root.ctx().clone();
+        // Fonts load on the first frame and take effect from the next one.
+        if !self.fonts_ready { fonts(ctx); self.fonts_ready = true; ctx.request_repaint(); return; }
         while let Ok(m) = self.rx.try_recv() { self.got(m); }
         if canvas::token().is_some() && !self.busy && self.last_refresh.elapsed() > Duration::from_secs(15 * 60) { self.refresh(ctx); }
         ctx.request_repaint_after(Duration::from_secs(30));

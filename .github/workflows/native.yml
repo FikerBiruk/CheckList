@@ -1,0 +1,28 @@
+name: Native app (Rust)
+on:
+  push:
+    paths: ['native/**', '.github/workflows/native.yml']
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native
+      - name: Test
+        run: cargo test --release
+      - name: Build
+        run: cargo build --release
+      - name: Size
+        shell: pwsh
+        run: (Get-Item target/release/checklist.exe).Length / 1MB
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CheckList-native-windows
+          path: native/target/release/checklist.exe

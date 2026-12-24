@@ -397,7 +397,7 @@ impl App {
         let mut layouter = |ui: &Ui, buf: &dyn egui::TextBuffer, wrap: f32| { let mut job = pad_layout(buf.as_str(), p); job.wrap.max_width = wrap; ui.fonts_mut(|f| f.layout_job(job)) };
         let te = egui::TextEdit::multiline(&mut self.pad.text).id(te_id).frame(egui::Frame::NONE).desired_width(f32::INFINITY).desired_rows(18).layouter(&mut layouter).hint_text("Start typing…");
         let out = te.show(&mut eui);
-        if out.response.changed() { self.pad.dirty = Some(Instant::now()); let c = ctx.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(900)); c.request_repaint(); }); }
+        if out.response.changed() { self.pad.dirty = Some(Instant::now()); self.waker.wake_in(900); }
         // click a checkbox to tick it
         if out.response.clicked() {
             if let Some(cr) = out.cursor_range {
@@ -510,7 +510,7 @@ impl App {
         self.st.obj_mut("ui").insert("timerMin".into(), min.into());
         self.st.save(); self.timer_open = true; self.timer_tick(ctx);
     }
-    fn timer_tick(&self, ctx: &egui::Context) { let c = ctx.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(1000)); c.request_repaint(); }); }
+    fn timer_tick(&self, _ctx: &egui::Context) { let ms = self.timer_left_ms().map_or(1000, |l| (l % 1000).max(20) as u64 + 5); self.waker.wake_in(ms); }
     /// Called from background work: rings when time's up, even with the window hidden.
     pub fn timer_check(&mut self, ctx: &egui::Context) {
         let Some(t) = self.st.s.get("timer").cloned() else { return };
@@ -524,7 +524,7 @@ impl App {
             self.st.save();
             self.timer_open = true;
             desktop::show_main();
-        } else if e - Store::now_ms() < 31_000 { let c = ctx.clone(); let wait = (e - Store::now_ms()).max(0) as u64; std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(wait + 50)); c.request_repaint(); }); }
+        } else if e - Store::now_ms() < 31_000 { let _ = ctx; self.waker.wake_in((e - Store::now_ms()).max(0) as u64 + 50); }
     }
 
     /// The focus screen: a big countdown, and today's list on the side.
@@ -745,7 +745,7 @@ impl App {
         for pg in pages { self.doc_page(pg, ctx); }
         if let Some(w) = &self.doc_win { if w.closed() { self.doc_visible = false; self.doc_win = None; self.doc_cur = None; } }
         if let Some((_, t)) = &self.doc_cur { if !self.doc_visible && t.elapsed() > Duration::from_secs(60) { self.doc_next(ctx); } }
-        if self.doc_win.is_some() { let c = ctx.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_secs(2)); c.request_repaint(); }); }
+        if self.doc_win.is_some() { self.waker.wake_in(2000); }
     }
     fn doc_url(id: &str) -> String { format!("https://docs.google.com/document/d/{id}/mobilebasic") }
     fn doc_next(&mut self, ctx: &egui::Context) {

@@ -84,6 +84,7 @@ pub fn toggle(ui: &mut Ui, p: &Pal, on: &mut bool, label: &str) -> Response {
 
 // ---------- icons (drawn, so they match the pen look) ----------
 
+pub fn ic_blank(_pt: &egui::Painter, _c: Pos2, _s: f32, _col: Color32) {}
 pub fn ic_plus(pt: &egui::Painter, c: Pos2, s: f32, col: Color32) { let h = s / 2.0; pt.line_segment([c - Vec2::new(h, 0.0), c + Vec2::new(h, 0.0)], Stroke::new(2.2, col)); pt.line_segment([c - Vec2::new(0.0, h), c + Vec2::new(0.0, h)], Stroke::new(2.2, col)); }
 pub fn ic_close(pt: &egui::Painter, c: Pos2, s: f32, col: Color32) { let h = s * 0.36; pt.line_segment([c - Vec2::splat(h), c + Vec2::splat(h)], Stroke::new(2.0, col)); pt.line_segment([c + Vec2::new(-h, h), c + Vec2::new(h, -h)], Stroke::new(2.0, col)); }
 pub fn ic_refresh(pt: &egui::Painter, c: Pos2, s: f32, col: Color32) {
@@ -146,6 +147,8 @@ impl App {
         if !self.has_token { self.setup(root, &p); return; }
 
         if self.pad.popped { self.popped_note(root, &p); self.snack_bar(ctx, &p); return; }
+        if self.add.is_none() && ctx.input(|i| i.modifiers.command && i.key_pressed(egui::Key::N)) { self.open_add(); }
+        if ctx.input(|i| (i.modifiers.command && i.key_pressed(egui::Key::R)) || i.key_pressed(egui::Key::F5)) { self.refresh(ctx); }
         self.sidebar(root, &p);
         if self.checky_open { self.checky_panel(root, &p); }
         if self.details.is_some() { self.details_panel(root, &p); }
@@ -262,7 +265,15 @@ impl App {
                 if pill(&mut bui, p, "Ask Checky", Pill::Outline, Some(ic_spark)).clicked() { self.checky_open = !self.checky_open; }
             }
             let busy = self.busy;
-            let rb = icon_btn(&mut bui, p, if busy { "Refreshing" } else { "Refresh" }, ic_refresh);
+            let rb = icon_btn(&mut bui, p, if busy { "Refreshing" } else { "Refresh" }, if busy { ic_blank } else { ic_refresh });
+            if busy {
+                // spin while Canvas is being read
+                let t = bui.input(|i| i.time) as f32 * 6.0;
+                let c = rb.rect.center();
+                let pts: Vec<Pos2> = (0..=16).map(|i| { let a = t + i as f32 / 16.0 * 4.4; c + Vec2::new(a.cos() * 6.0, a.sin() * 6.0) }).collect();
+                bui.painter().add(egui::Shape::line(pts, Stroke::new(1.9, p.ink)));
+                self.waker.wake_in(40);
+            }
             if rb.clicked() && !busy { self.refresh(&ctx); }
         }
     }
@@ -293,6 +304,7 @@ impl App {
 
     // ---------- Today ----------
     fn today_page(&mut self, ui: &mut Ui, p: &Pal) {
+        let ctx = ui.ctx().clone();
         let today = Local::now().format("%Y-%m-%d").to_string();
         let planned_today = |s: &crate::state::Store, id: &str| s.obj("plan").and_then(|m| m.get(id)).and_then(|v| v.as_str()) == Some(today.as_str());
         let vis = self.with_leaving(&self.vis.clone());
@@ -313,7 +325,7 @@ impl App {
         self.banners(ui, p);
         let w = ui.available_width();
         let side = w >= 760.0;
-        let list_w = if side { w - 280.0 } else { w };
+        let list_w = if side { (w - 320.0).min(820.0) } else { w };
         let top = ui.cursor().top();
         let mut lui = ui.new_child(egui::UiBuilder::new().max_rect(Rect::from_min_size(Pos2::new(ui.cursor().left(), top), Vec2::new(list_w, 1e6))).layout(egui::Layout::top_down(egui::Align::Min)));
         lui.spacing_mut().item_spacing = Vec2::ZERO;
@@ -322,7 +334,23 @@ impl App {
         for (key, head, items, red) in groups {
             if items.is_empty() { continue; }
             any = true;
-            self.section(&mut lui, p, &head, items.len(), red);
+            let hr = self.section(&mut lui, p, &head, items.len(), red);
+            if key == "over" && items.len() > 1 {
+                let br = Rect::from_min_max(Pos2::new(hr.right() - 320.0, hr.bottom() - 26.0), Pos2::new(hr.right(), hr.bottom() + 2.0));
+                let mut b = lui.new_child(egui::UiBuilder::new().max_rect(br).layout(egui::Layout::right_to_left(egui::Align::Center)));
+                let cid = egui::Id::new("catchall");
+                let confirm: bool = b.data(|d| d.get_temp(cid)).unwrap_or(false);
+                if confirm {
+                    if chip(&mut b, p, "Cancel", false).clicked() { b.data_mut(|d| d.insert_temp(cid, false)); }
+                    if chip(&mut b, p, &format!("Check off all {}", items.len()), true).clicked() {
+                        let ids: Vec<String> = items.iter().map(|v| v.it.id.clone()).collect();
+                        for id in &ids { self.st.set_done(id, true); self.canvas_mark(id, true, &ctx); }
+                        self.commit(&ctx);
+                        self.snack(format!("Checked off {}", ids.len()), Some(Undo::DoneMany(ids)), &ctx);
+                        b.data_mut(|d| d.insert_temp(cid, false));
+                    }
+                } else if chip(&mut b, p, "Check off all", false).on_hover_text("Already did these? Clear them in one go").clicked() { b.data_mut(|d| d.insert_temp(cid, true)); }
+            }
             self.rows(&mut lui, p, items, true, Some(key));
         }
         if !any {
@@ -332,15 +360,68 @@ impl App {
         let list_h = lui.min_rect().height();
         let mut side_h = 0.0;
         if side {
-            let mut sui = ui.new_child(egui::UiBuilder::new().max_rect(Rect::from_min_size(Pos2::new(ui.cursor().left() + list_w + 30.0, top), Vec2::new(250.0, 1e6))).layout(egui::Layout::top_down(egui::Align::Min)));
+            let mut sui = ui.new_child(egui::UiBuilder::new().max_rect(Rect::from_min_size(Pos2::new(ui.cursor().left() + w - 280.0, top), Vec2::new(280.0, 1e6))).layout(egui::Layout::top_down(egui::Align::Min)));
             sui.spacing_mut().item_spacing = Vec2::ZERO;
-            self.coming_up(&mut sui, p);
+            self.today_side(&mut sui, p, done, left);
             side_h = sui.min_rect().height();
         }
         ui.allocate_space(Vec2::new(w, list_h.max(side_h)));
     }
 
-    /// Tests coming up, as sticky notes.
+    /// The side of Today: how the day is going, tests coming up, new grades and announcements.
+    fn today_side(&mut self, ui: &mut Ui, p: &Pal, done: i64, left: i64) {
+        let w = ui.available_width();
+        // progress
+        let (r, _) = ui.allocate_exact_size(Vec2::new(w, 46.0), Sense::hover());
+        ui.painter().text(Pos2::new(r.left(), r.bottom() - 12.0), Align2::LEFT_CENTER, "Today", bold(14.0), p.t1);
+        let (r, _) = ui.allocate_exact_size(Vec2::new(w, 70.0), Sense::hover());
+        let card = r.shrink2(Vec2::new(0.0, 3.0));
+        ui.painter().rect_filled(card, CornerRadius::same(12), p.sheet);
+        let total = (done + left).max(1);
+        let frac = done as f32 / total as f32;
+        let c = Pos2::new(card.left() + 34.0, card.center().y);
+        // a ring that fills as you finish things
+        let pts = |f: f32| -> Vec<Pos2> { let n = (60.0 * f).ceil().max(2.0) as usize; (0..=n).map(|i| { let a = -std::f32::consts::FRAC_PI_2 + i as f32 / n as f32 * f * std::f32::consts::TAU; c + Vec2::new(a.cos() * 18.0, a.sin() * 18.0) }).collect() };
+        ui.painter().add(egui::Shape::line(pts(1.0), Stroke::new(4.0, p.hover)));
+        if frac > 0.0 { ui.painter().add(egui::Shape::line(pts(frac), Stroke::new(4.0, p.ink))); }
+        if left == 0 && done > 0 { theme::glow_circle(ui.painter(), c, 20.0, p.ink, 0.5); }
+        let (big, small) = if done + left == 0 { ("Nothing due".to_string(), "Enjoy the free time".to_string()) } else if left == 0 { (format!("All {done} done"), "Nice work".to_string()) } else { (format!("{done} of {} done", done + left), format!("{left} left for today")) };
+        ui.painter().text(Pos2::new(card.left() + 66.0, card.center().y - 9.0), Align2::LEFT_CENTER, big, bold(15.0), p.t1);
+        ui.painter().text(Pos2::new(card.left() + 66.0, card.center().y + 11.0), Align2::LEFT_CENTER, small, plain(12.5), p.t2);
+        self.coming_up(ui, p);
+        // newly graded
+        let ng = self.unseen_grades();
+        if !ng.is_empty() {
+            let (r, _) = ui.allocate_exact_size(Vec2::new(w, 46.0), Sense::hover());
+            ui.painter().text(Pos2::new(r.left(), r.bottom() - 12.0), Align2::LEFT_CENTER, "Newly graded", bold(14.0), p.t1);
+            for g in ng.iter().take(3) {
+                let (r, resp) = ui.allocate_exact_size(Vec2::new(w, 50.0), Sense::click());
+                let card = r.shrink2(Vec2::new(0.0, 2.0));
+                ui.painter().rect_filled(card, CornerRadius::same(10), if resp.hovered() { p.hover } else { p.sheet });
+                let sc = crate::fetch::score_text(g);
+                let sw = ui.painter().layout_no_wrap(sc.clone(), bold(14.0), p.t1).size().x;
+                let tg = theme::one_line(ui.painter(), g["title"].as_str().unwrap_or(""), plain(13.5), p.t1, card.width() - sw - 36.0);
+                ui.painter().galley(Pos2::new(card.left() + 12.0, card.center().y - 17.0), tg, p.t1);
+                ui.painter().text(Pos2::new(card.left() + 12.0, card.center().y + 9.0), Align2::LEFT_CENTER, self.cname(g["course"].as_str().unwrap_or("")), plain(12.0), p.t2);
+                let pc = crate::fetch::percent(g);
+                let col = pc.map(|x| if x >= 90.0 { p.green } else if x < 70.0 { p.red } else { p.t1 }).unwrap_or(p.t1);
+                ui.painter().text(Pos2::new(card.right() - 12.0, card.center().y), Align2::RIGHT_CENTER, sc, bold(14.0), col);
+                let l = g["title"].as_str().unwrap_or("").to_string(); resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &l));
+                if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() { self.go("grades"); }
+            }
+        }
+        let na = self.unread_anns();
+        if na > 0 {
+            ui.add_space(10.0);
+            let (r, resp) = ui.allocate_exact_size(Vec2::new(w, 44.0), Sense::click());
+            ui.painter().rect_filled(r, CornerRadius::same(10), if resp.hovered() { p.hover } else { p.sheet });
+            ui.painter().text(Pos2::new(r.left() + 12.0, r.center().y), Align2::LEFT_CENTER, format!("{na} new announcement{}", if na == 1 { "" } else { "s" }), plain(13.5), p.t1);
+            ui.painter().text(Pos2::new(r.right() - 12.0, r.center().y), Align2::RIGHT_CENTER, "Read", plain(13.0), p.ink);
+            if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() { self.go("ann"); }
+        }
+    }
+
+    /// Tests coming up.
     fn coming_up(&mut self, ui: &mut Ui, p: &Pal) {
         let mut notes: Vec<(String, String, String, Color32, Option<String>, i64)> = vec![];
         for c in self.st.s.get("countdowns").and_then(|v| v.as_array()).cloned().unwrap_or_default() {
@@ -355,15 +436,15 @@ impl App {
             }
         }
         notes.sort_by_key(|n| n.5);
-        let (hr, _) = ui.allocate_exact_size(Vec2::new(250.0, 46.0), Sense::hover());
+        let (hr, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 46.0), Sense::hover());
         ui.painter().text(Pos2::new(hr.left(), hr.bottom() - 12.0), Align2::LEFT_CENTER, "Coming up", bold(14.0), p.t1);
         if notes.is_empty() {
-            let (r, _) = ui.allocate_exact_size(Vec2::new(250.0, 30.0), Sense::hover());
+            let (r, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), Sense::hover());
             ui.painter().text(Pos2::new(r.left(), r.center().y), Align2::LEFT_CENTER, "No tests in the next two weeks.", plain(13.0), p.t2);
             return;
         }
         for (title, sub, _x, color, id, n) in notes.into_iter().take(5) {
-            let (r, resp) = ui.allocate_exact_size(Vec2::new(250.0, 76.0), Sense::click());
+            let (r, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 72.0), Sense::click());
             let card = r.shrink2(Vec2::new(0.0, 4.0));
             let soon = n <= 3;
             if soon { theme::glow_rect(ui.painter(), card, 12, color, if p.dark { 0.55 } else { 0.35 }); }
@@ -394,12 +475,15 @@ impl App {
         };
         self.header(ui, p, &title, &format!("{sub}  ·  {}", self.updated_text()), true);
         self.banners(ui, p);
-        // search sits on the first line
-        let (sr, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), P), Sense::hover());
-        let mut sui = ui.new_child(egui::UiBuilder::new().max_rect(Rect::from_min_size(sr.min + Vec2::new(0.0, 0.0), Vec2::new(300.0, P - 2.0))).layout(egui::Layout::left_to_right(egui::Align::Center)));
-        ic_search(sui.painter(), Pos2::new(sr.left() + 8.0, sr.center().y), 13.0, p.t3);
-        sui.add_space(22.0);
-        sui.add(egui::TextEdit::singleline(&mut self.search).hint_text("Search").font(note(15.0)).frame(egui::Frame::NONE).desired_width(260.0));
+        // search
+        let (sr, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 40.0), Sense::hover());
+        let field = Rect::from_min_size(Pos2::new(sr.left() - 6.0, sr.top() + 2.0), Vec2::new(300.0, 32.0));
+        ui.painter().rect(field, CornerRadius::same(8), p.sheet, Stroke::new(1.0, p.sheet_line), egui::StrokeKind::Inside);
+        ic_search(ui.painter(), Pos2::new(field.left() + 16.0, field.center().y), 13.0, p.t3);
+        let mut sui = ui.new_child(egui::UiBuilder::new().max_rect(Rect::from_min_max(Pos2::new(field.left() + 30.0, field.top() + 6.0), Pos2::new(field.right() - 8.0, field.bottom() - 4.0))).layout(egui::Layout::left_to_right(egui::Align::Center)));
+        let sl = sui.label(egui::RichText::new("").size(1.0));
+        sui.add(egui::TextEdit::singleline(&mut self.search).hint_text("Search this list").font(plain(13.5)).frame(egui::Frame::NONE).desired_width(250.0)).labelled_by(sl.id);
+        ui.set_max_width(ui.available_width().min(880.0));
         let mut groups: Vec<(String, bool, Vec<Vis>)> = vec![];
         let over: Vec<Vis> = vis.iter().filter(|v| v.over).cloned().collect();
         if !over.is_empty() { groups.push(("Overdue".into(), true, over)); }
@@ -436,7 +520,7 @@ impl App {
     }
 
     /// A small heading above a group, with its count.
-    pub fn section(&self, ui: &mut Ui, p: &Pal, head: &str, n: usize, red: bool) {
+    pub fn section(&self, ui: &mut Ui, p: &Pal, head: &str, n: usize, red: bool) -> Rect {
         let (r, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 46.0), Sense::hover());
         let y = r.bottom() - 12.0;
         let tr = ui.painter().text(Pos2::new(r.left(), y), Align2::LEFT_CENTER, head, bold(14.0), if red { p.red } else { p.t1 });
@@ -447,6 +531,7 @@ impl App {
             ui.painter().rect_filled(pr, CornerRadius::same(9), if red { alpha(p.red, 34) } else { p.hover });
             ui.painter().text(pr.center(), Align2::CENTER_CENTER, s, plain(11.5), if red { p.red } else { p.t2 });
         }
+        r
     }
 
     /// Rows for a list; `drag_group` turns on drag-to-reorder (Today).
@@ -458,8 +543,13 @@ impl App {
         let start_y = ui.cursor().top();
         let mut slots: Vec<(String, f32)> = vec![];
         let dragging = self.drag.as_ref().map(|d| d.id.clone());
-        for v in items {
+        // the group sits on one card, with thin lines between rows
+        let bg = ui.painter().add(egui::Shape::Noop);
+        let left = ui.cursor().left();
+        let width = ui.available_width();
+        for (i, v) in items.iter().enumerate() {
             let (r, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), h), if drag_group.is_some() { Sense::click_and_drag() } else { Sense::click() });
+            if i > 0 { ui.painter().hline((r.left() + 44.0)..=(r.right() - 12.0), r.top(), Stroke::new(1.0, alpha(p.sheet_line, 160))); }
             slots.push((v.it.id.clone(), r.center().y));
             if dragging.as_deref() == Some(v.it.id.as_str()) {
                 // leave a gap where it was
@@ -469,7 +559,9 @@ impl App {
             let a = self.row(ui, p, v, r, &resp, show_class, compact);
             if !matches!(a, RowAct::None) { act = Some((v.it.id.clone(), v.it.title.clone(), a)); }
         }
-        let _ = start_y;
+        let card = Rect::from_min_size(Pos2::new(left - 6.0, start_y), Vec2::new(width + 12.0, h * items.len() as f32));
+        ui.painter().set(bg, egui::Shape::rect_filled(card, CornerRadius::same(12), p.sheet));
+        ui.add_space(4.0);
         // Dragging on Today: the row follows the pointer; dropping saves the new order.
         if let (Some(group), Some(dd)) = (drag_group, self.drag.as_ref().map(|d| (d.id.clone(), d.grab))) {
             if let Some(v) = items.iter().find(|v| v.it.id == dd.0) {
@@ -511,11 +603,9 @@ impl App {
         let pt = ui.painter_at(r.expand2(Vec2::new(24.0, 6.0)));
         let leaving = self.leaving.iter().find(|l| l.0.it.id == v.it.id).map(|l| (l.1.elapsed().as_millis() as f32 / 320.0).min(1.0));
         let cc = self.ccolor(&v.it.course);
-        let card = Rect::from_min_max(Pos2::new(r.left() - 12.0, r.top() + 2.0), Pos2::new(r.right() + 4.0, r.bottom() - 2.0));
-        if resp.hovered() && leaving.is_none() { pt.rect_filled(card, CornerRadius::same(10), p.hover); }
-        // class color, as a thin bar on the left
-        pt.rect_filled(Rect::from_min_size(Pos2::new(card.left() + 4.0, card.top() + 10.0), Vec2::new(3.0, card.height() - 20.0)), CornerRadius::same(2), alpha(cc, if leaving.is_some() { 80 } else { 230 }));
-        let bx = Pos2::new(r.left() + 16.0, r.center().y);
+        let card = Rect::from_min_max(Pos2::new(r.left() - 4.0, r.top() + 3.0), Pos2::new(r.right() + 4.0, r.bottom() - 3.0));
+        if resp.hovered() && leaving.is_none() { pt.rect_filled(card, CornerRadius::same(9), p.hover); }
+        let bx = Pos2::new(r.left() + 18.0, r.center().y);
         let ck = ui.interact(Rect::from_center_size(bx, Vec2::splat(34.0)), resp.id.with("ck"), Sense::click());
         let t1 = v.it.title.clone(); let done_label = leaving.is_some();
         ck.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Checkbox, true, if done_label { format!("Checked off {t1}") } else { format!("Check off {t1}") }));
@@ -524,8 +614,9 @@ impl App {
         let hov_ck = ck.hovered();
         let check = match leaving { Some(t) => 0.5 + t * 0.5, None => if hov_ck { 0.3 } else { 0.0 } };
         theme::sketch_box(&pt, bx, 18.0, 0, if hov_ck { p.ink } else { p.t3 }, check, p.ink);
-        let tx = r.left() + 40.0;
-        let when = if v.over { format!("was due {}", model::day_name(v.d).replace("Yesterday", "yesterday")) } else { let t = model::time_of(v.d); match (v.k == "test", model::day_diff(v.d)) { (true, 0) => "test today".into(), (true, 1) => "test tomorrow".into(), (true, _) => format!("test {}", model::day_name(v.d)), (false, _) => if t.is_empty() { model::day_name(v.d) } else { format!("{} {}", model::day_name(v.d), t) } } };
+        let tx = r.left() + 42.0;
+        let late = (Local::now().date_naive() - v.d.date_naive()).num_days();
+        let when = if v.over { match late { 0 => { let t = model::time_of(v.d); if t.is_empty() { "due today".into() } else { format!("was due at {t}") } } 1 => "1 day late".into(), n => format!("{n} days late") } } else { let t = model::time_of(v.d); match (v.k == "test", model::day_diff(v.d)) { (true, 0) => "test today".into(), (true, 1) => "test tomorrow".into(), (true, _) => format!("test {}", model::day_name(v.d)), (false, _) => if t.is_empty() { model::day_name(v.d) } else { format!("{} {}", model::day_name(v.d), t) } } };
         let urgent = v.over || (v.k == "test" && model::day_diff(v.d) <= 1);
         let cname = self.cname(&v.it.course);
         let ccol = theme::readable(cc, p.dark);
@@ -535,7 +626,6 @@ impl App {
         let mut extra = vec![];
         if self.st.has("alarms", &v.it.id) { extra.push("alarm set".to_string()); }
         if let Some(n) = self.st.obj("notes").and_then(|m| m.get(&v.it.id)) { let subs = n.get("subs").and_then(|s| s.as_array()).map(|a| (a.iter().filter(|x| x.get("d").and_then(|d| d.as_bool()).unwrap_or(false)).count(), a.len())).unwrap_or((0, 0)); if subs.1 > 0 { extra.push(format!("{}/{} steps", subs.0, subs.1)); } }
-        if v.it.typ == "doc" { extra.push("teacher's doc".into()); }
         if compact {
             // one line: title on the left, class and when on the right
             let right = format!("{}{}", if show_class { format!("{cname}  ·  ") } else { String::new() }, when);
@@ -544,7 +634,7 @@ impl App {
             let tw = g.size().x;
             pt.galley(Pos2::new(tx, r.center().y - g.size().y / 2.0), g, tcol);
             let mut x = r.right() - 8.0 - rw;
-            if show_class { let cr = pt.text(Pos2::new(x, r.center().y), Align2::LEFT_CENTER, format!("{cname}  ·  "), meta_f.clone(), ccol); x = cr.right(); }
+            if show_class { let cr = pt.text(Pos2::new(x, r.center().y), Align2::LEFT_CENTER, format!("{cname}  ·  "), meta_f.clone(), p.t2); x = cr.right(); let _ = ccol; }
             pt.text(Pos2::new(x, r.center().y), Align2::LEFT_CENTER, &when, meta_f, if urgent { p.red } else { p.t2 });
             if let Some(t) = leaving { theme::strike(&pt, tx, tx + tw * t, r.center().y, p.t3, 0); }
         } else {
@@ -554,7 +644,7 @@ impl App {
             pt.galley(Pos2::new(tx, ty), g, tcol);
             let y2 = r.center().y + 11.0;
             let mut mx = tx;
-            if show_class { let cr = pt.text(Pos2::new(mx, y2), Align2::LEFT_CENTER, &cname, meta_f.clone(), ccol); mx = cr.right() + 10.0; }
+            if show_class { pt.circle_filled(Pos2::new(mx + 3.0, y2), 3.0, cc); let cr = pt.text(Pos2::new(mx + 11.0, y2), Align2::LEFT_CENTER, &cname, meta_f.clone(), p.t2); mx = cr.right() + 10.0; let _ = ccol; }
             let wr = pt.text(Pos2::new(mx, y2), Align2::LEFT_CENTER, &when, meta_f.clone(), if urgent { p.red } else { p.t2 });
             if !extra.is_empty() { pt.text(Pos2::new(wr.right() + 10.0, y2), Align2::LEFT_CENTER, extra.join("  ·  "), meta_f, p.t3); }
             if let Some(t) = leaving { theme::strike(&pt, tx, tx + tw * t, ty + 10.0, p.t3, 0); }
@@ -677,7 +767,7 @@ impl App {
                     if running { ui.label(egui::RichText::new("running").font(note(14.0)).color(p.ink)); }
                 });
                 // Steps
-                field(ui, p, "Steps");
+                let steps_l = field(ui, p, "Steps");
                 let subs: Vec<(String, bool)> = self.st.obj("notes").and_then(|m| m.get(&id)).and_then(|n| n.get("subs")).and_then(|s| s.as_array()).map(|a| a.iter().map(|x| (x.get("t").and_then(|t| t.as_str()).unwrap_or("").to_string(), x.get("d").and_then(|d| d.as_bool()).unwrap_or(false))).collect()).unwrap_or_default();
                 let mut flip = None; let mut del = None;
                 for (i, (t, d)) in subs.iter().enumerate() {
@@ -691,8 +781,10 @@ impl App {
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| { if ui.add(egui::Button::new(egui::RichText::new("×").size(16.0)).frame(false)).on_hover_text("Delete step").clicked() { del = Some(i); } });
                     });
                 }
-                let te = ui.add(egui::TextEdit::singleline(&mut self.det.step).hint_text("Add a step, then press Enter").desired_width(f32::INFINITY));
-                let add_step = te.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) && !self.det.step.trim().is_empty();
+                let step_id = egui::Id::new(("stepin", &id));
+                let enter = ui.memory(|m| m.has_focus(step_id)) && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                let te = ui.add(egui::TextEdit::singleline(&mut self.det.step).id(step_id).hint_text("Add a step, then press Enter").desired_width(f32::INFINITY)).labelled_by(steps_l.id);
+                let add_step = enter && !self.det.step.trim().is_empty();
                 if flip.is_some() || del.is_some() || add_step {
                     let step = self.det.step.trim().to_string();
                     let n = self.note_mut(&id);
@@ -704,8 +796,8 @@ impl App {
                     self.commit(&ctx);
                 }
                 // Notes
-                field(ui, p, "Notes");
-                let te = ui.add(egui::TextEdit::multiline(&mut self.det.note).hint_text("Anything to remember about this").desired_rows(4).desired_width(f32::INFINITY));
+                let notes_l = field(ui, p, "Notes");
+                let te = ui.add(egui::TextEdit::multiline(&mut self.det.note).hint_text("Anything to remember about this").desired_rows(4).desired_width(f32::INFINITY)).labelled_by(notes_l.id);
                 if te.lost_focus() { let t = self.det.note.clone(); self.note_mut(&id).insert("text".into(), t.into()); self.commit(&ctx); }
             });
             ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
@@ -748,6 +840,7 @@ impl App {
         });
         egui::Window::new("add").title_bar(false).collapsible(false).resizable(false).order(egui::Order::Foreground).anchor(Align2::CENTER_CENTER, Vec2::ZERO).frame(egui::Frame::window(&ctx.global_style()).fill(p.sheet).inner_margin(egui::Margin::same(22))).show(ctx, |ui| {
             ui.set_width(380.0);
+            let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
             ui.label(egui::RichText::new("Add to your list").font(hand(32.0)).color(p.t1));
             ui.add_space(6.0);
             let f = self.add.as_mut().unwrap();
@@ -774,7 +867,7 @@ impl App {
             if !f.err.is_empty() { ui.label(egui::RichText::new(&f.err).font(note(14.0)).color(p.red)); }
             ui.add_space(10.0);
             ui.horizontal(|ui| {
-                if pill(ui, p, "Add", Pill::Ink, None).clicked() || ui.input(|i| i.key_pressed(egui::Key::Enter)) { close_add = true; }
+                if pill(ui, p, "Add", Pill::Ink, None).clicked() || enter { close_add = true; }
                 if pill(ui, p, "Cancel", Pill::Ghost, None).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) { cancel = true; }
             });
         });
@@ -840,7 +933,7 @@ impl App {
 }
 
 /// A label above a field in the details panel.
-fn field(ui: &mut Ui, p: &Pal, label: &str) { ui.add_space(4.0); ui.label(egui::RichText::new(label).font(note_b(14.5)).color(p.t2)); }
+fn field(ui: &mut Ui, p: &Pal, label: &str) -> Response { ui.add_space(4.0); ui.label(egui::RichText::new(label).font(note_b(14.5)).color(p.t2)) }
 
 pub fn empty(ui: &mut Ui, p: &Pal, title: &str, sub: &str) {
     let (r, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 120.0), Sense::hover());

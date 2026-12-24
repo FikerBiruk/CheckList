@@ -107,14 +107,15 @@ impl App {
                     let t = ui.input(|i| i.time) as f32;
                     let (r, _) = ui.allocate_exact_size(Vec2::new(60.0, 20.0), Sense::hover());
                     for k in 0..3 { let y = (t * 5.0 + k as f32 * 0.8).sin() * 3.0; ui.painter().circle_filled(Pos2::new(r.left() + 10.0 + k as f32 * 14.0, r.center().y + y), 4.0, alpha(p.ink, 180)); }
-                    ctx.request_repaint_after(std::time::Duration::from_millis(60));
+                    self.waker.wake_in(80);
                 }
             });
             ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
                 let can = self.sync_cfg.is_some() && !self.checky.busy;
                 ui.horizontal(|ui| {
-                    let te = ui.add_enabled(self.sync_cfg.is_some(), egui::TextEdit::multiline(&mut self.checky.input).hint_text("Ask Checky…").desired_rows(2).desired_width(ui.available_width() - 70.0).return_key(None));
-                    let enter = te.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter) && !i.modifiers.shift);
+                    let qid = egui::Id::new("checkyq");
+                    let enter = ui.memory(|m| m.has_focus(qid)) && ui.input(|i| i.key_pressed(egui::Key::Enter) && !i.modifiers.shift);
+                    let te = ui.add_enabled(self.sync_cfg.is_some(), egui::TextEdit::multiline(&mut self.checky.input).id(qid).hint_text("Ask Checky…").desired_rows(2).desired_width(ui.available_width() - 70.0).return_key(egui::KeyboardShortcut::new(egui::Modifiers::SHIFT, egui::Key::Enter)));
                     if enter { self.checky.input = self.checky.input.trim_end_matches('\n').to_string(); }
                     if (ui.add_enabled(can, egui::Button::new("Ask")).clicked() || enter) && can { send = Some(self.checky.input.clone()); }
                     if self.checky.log.is_empty() && self.sync_cfg.is_some() { te.request_focus(); }

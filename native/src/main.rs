@@ -15,6 +15,7 @@ mod sync;
 mod theme;
 mod ui;
 mod update;
+mod waker;
 
 use chrono::Local;
 #[cfg(test)]
@@ -43,7 +44,7 @@ enum Msg {
 
 /// What Undo puts back.
 #[derive(Clone)]
-enum Undo { Done(String), Hidden(String), Deleted(usize, Value) }
+enum Undo { Done(String), DoneMany(Vec<String>), Hidden(String), Deleted(usize, Value) }
 
 struct Snack { text: String, undo: Option<Undo>, until: Instant }
 
@@ -98,6 +99,7 @@ struct App {
     doc_cur: Option<(String, Instant)>,
     doc_visible: bool,
     doc_last: Option<Instant>,
+    waker: waker::Waker,
 }
 
 impl App {
@@ -109,7 +111,7 @@ impl App {
             last_remind: Instant::now() - Duration::from_secs(60), last_update_check: None, updated: None, tray_ready: false,
             names: HashMap::new(), details: None, det: Default::default(), leaving: vec![], drag: None, plan_week: 0, set: Default::default(),
             ctx: Some(ctx.clone()), mod_cache: None, has_token: canvas::token().is_some(), timer_open: false, checky_open: false, checky: Default::default(), pad: Default::default(), pad_prev: None,
-            started: Instant::now(), doc_win: None, doc_queue: vec![], doc_cur: None, doc_visible: false, doc_last: None };
+            started: Instant::now(), doc_win: None, doc_queue: vec![], doc_cur: None, doc_visible: false, doc_last: None, waker: waker::Waker::new(if go_online { Some(ctx.clone()) } else { None }) };
         a.recompute();
         // For screenshots in tests: open a panel at start (only with a test data folder).
         if std::env::var_os("CHECKLIST_DIR").is_some() {
@@ -158,7 +160,7 @@ impl App {
     fn changed(&mut self, ctx: &egui::Context) {
         if self.sync_cfg.is_none() { return; }
         self.sync_soon = Some(Instant::now() + Duration::from_secs(3));
-        let c = ctx.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(3200)); c.request_repaint(); });
+        let _ = ctx; self.waker.wake_in(3200);
     }
 
     fn sync_start(&mut self, ctx: &egui::Context) {
@@ -226,7 +228,7 @@ impl App {
     fn commit(&mut self, ctx: &egui::Context) { self.st.save(); self.recompute(); self.changed(ctx); }
     fn snack(&mut self, text: String, undo: Option<Undo>, ctx: &egui::Context) {
         self.snack = Some(Snack { text, undo, until: Instant::now() + Duration::from_secs(5) });
-        let c = ctx.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(5100)); c.request_repaint(); });
+        let _ = ctx; self.waker.wake_in(5100);
     }
     fn view(&self) -> String { let v = self.st.str("view"); if v.is_empty() { "today".into() } else { v } }
     fn go(&mut self, v: &str) { self.st.s.insert("view".into(), v.into()); self.st.save(); }
@@ -278,6 +280,7 @@ impl App {
     fn undo(&mut self, u: Undo, ctx: &egui::Context) {
         match u {
             Undo::Done(id) => { self.st.set_done(&id, false); self.leaving.retain(|l| l.0.it.id != id); self.canvas_mark(&id, false, ctx); }
+            Undo::DoneMany(ids) => { for id in ids { self.st.set_done(&id, false); self.canvas_mark(&id, false, ctx); } }
             Undo::Hidden(id) => { self.st.obj_mut("hidden").remove(&id); }
             Undo::Deleted(i, v) => { if let Some(Value::Array(a)) = self.st.s.get_mut("manual") { a.insert(i.min(a.len()), v); } }
         }
@@ -439,5 +442,44 @@ mod tests {
         assert_eq!(model::short_course(&st, "2", "CERAMIC SCULPTURE - Lee"), "Ceramic Sculpture");
         assert_eq!(model::short_course(&st, "3", "Spanish 4 (2026) S1"), "Spanish 4");
         assert!(model::is_test_name("5.1-5.7 Test") && !model::is_test_name("Gallery Walk"));
+    }
+
+    fn saved(d: &tempfile::TempDir) -> Value { serde_json::from_str(&std::fs::read_to_string(d.path().join("state.json")).unwrap()).unwrap() }
+
+    /// Walks through the app like a person would: every page, details, steps, plan, alarm, notes, settings.
+    #[test]
+    fn use_the_app_like_a_person() {
+        let d = sample_dir();
+        std::env::set_var("CHECKLIST_DIR", d.path());
+        let ctx = egui::Context::default();
+        let app = App::with_store(&ctx, Store::load(), false);
+        let mut h = Harness::builder().with_size(Vec2::new(1180.0, 780.0)).build_ui_state(|ui, app: &mut App| app.draw(ui), app);
+        h.run_steps(4);
+        for page in ["Plan", "Notes", "Assignments", "Tests", "Everything", "Announcements", "Grades", "Settings", "Today"] { h.get_by_label(page).click(); h.run_steps(4); }
+        // details
+        h.get_by_label("Open Rolling without Slipping").click(); h.run_steps(4);
+        h.get_by_label("Test or quiz").click(); h.run_steps(4);
+        assert_eq!(saved(&d)["kind"]["assignment:2"], "test", "type changed");
+        h.get_by_label("Tomorrow").click(); h.run_steps(4);
+        assert!(saved(&d)["plan"]["assignment:2"].is_string(), "planned");
+        h.get_by_label("Tonight 8 PM").click(); h.run_steps(4);
+        assert!(saved(&d)["alarms"]["assignment:2"]["at"].is_string(), "alarm set");
+        h.get_by_role_and_label(egui::accesskit::Role::TextInput, "Steps").click(); h.run_steps(2);
+        h.get_by_role_and_label(egui::accesskit::Role::TextInput, "Steps").type_text("read the notes"); h.run_steps(2);
+        h.key_press(egui::Key::Enter); h.run_steps(4);
+        assert_eq!(saved(&d)["notes"]["assignment:2"]["subs"][0]["t"], "read the notes", "step added");
+        h.get_by_label("Close details").click(); h.run_steps(4);
+        // notes page keeps the old note and saves edits as html
+        h.get_by_label("Notes").click(); h.run_steps(4);
+        h.get_by_label("New note").click(); h.run_steps(4);
+        assert_eq!(saved(&d)["pads"].as_array().unwrap().len(), 2, "a new note");
+        // settings
+        h.get_by_label("Settings").click(); h.run_steps(4);
+        h.get_by_label("Light").click(); h.run_steps(4);
+        assert_eq!(saved(&d)["ui"]["look"], "light");
+        h.get_by_label("Compact").click(); h.run_steps(4);
+        h.get_by_label("Today").click(); h.run_steps(4);
+        assert!(h.query_by_label("Check off Rolling without Slipping").is_some(), "still on Today in compact rows");
+        assert_eq!(saved(&d)["pads"][1]["html"], "<h1>Keep me</h1>", "old note untouched");
     }
 }
